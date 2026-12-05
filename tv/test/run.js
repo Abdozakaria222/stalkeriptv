@@ -1,0 +1,258 @@
+/* Scenario runner: the same tests against any build (before / after), measured from outside the app.
+ * usage: node run.js <unpacked build dir> <label> [out.json] [only=scenario1,scenario2]
+ * needs: playwright (Chromium). Results are wall-clock times in a desktop Chromium with the mock server + AVPlay simulator,
+ * so they compare builds fairly with each other; they are NOT TV numbers (the TV CPU is slower, real AVPlay/network differ). */
+'use strict';
+var path = require('path'), cp = require('child_process'), fs = require('fs');
+var pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/npm-tools/node_modules/playwright'); }
+var BUILD = path.resolve(process.argv[2]), LABEL = process.argv[3] || 'build', OUT = process.argv[4] || '', ONLY = (process.argv[5] || '').replace(/^only=/, '').split(',').filter(Boolean);
+var PORT = 8700 + Math.floor(Math.random() * 200), BASE = 'http://127.0.0.1:' + PORT + '/';
+var R = { label: LABEL, scen: {}, errors: [], viol: [] };
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function get(p) { return new Promise(function (res, rej) { require('http').get(BASE + p, function (r) { var b = ''; r.on('data', function (d) { b += d; }); r.on('end', function () { try { res(JSON.parse(b)); } catch (e) { res(b); } }); }).on('error', rej); }); }
+function cfg(o) { return get('__cfg?' + Object.keys(o).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&')); }
+function want(n) { return !ONLY.length || ONLY.indexOf(n) >= 0; }
+
+var ACCS = function () { return [
+  { id: 'a1', name: 'Test Stalker', type: 'stalker', portal: BASE + 'stalker/c/', mac: '00:1A:79:12:34:56', sn: '', dev1: '', dev2: '' },
+  { id: 'a2', name: 'Test Xtream', type: 'xtream', portal: BASE + 'xt', user: 'u1', pass: 'p1', fmt: 'ts' }]; };
+function seedScript(extra) {
+  var seed = { accounts: ACCS(), lastAcc: 'a1', lastCh_a1: '1005', lastCh_a2: '1005', lang: 'en', vpnMode: 'off' }, k;
+  for (k in (extra || {})) seed[k] = extra[k];
+  return '(' + function (seed) {
+    try { if (!localStorage.getItem('__seeded')) { for (var k in seed) localStorage.setItem(k, JSON.stringify(seed[k])); localStorage.setItem('__seeded', '1'); } } catch (e) {}
+    window.__keys = []; document.addEventListener('keydown', function (e) { window.__keys.push({ k: e.keyCode, t: performance.now() }); }, true);
+    window.__simCfg = {};
+  } + ')(' + JSON.stringify(seed) + ');';
+}
+async function newCtx(browser, extra) {
+  var ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  await ctx.addInitScript(seedScript(extra));
+  return ctx;
+}
+async function open(ctx) {
+  var page = await ctx.newPage();
+  page.on('pageerror', function (e) { R.errors.push(String(e && e.message || e).slice(0, 200)); });
+  await page.goto(BASE + 'index.html');
+  return page;
+}
+function scr(page) { return page.evaluate(function () { return window.__stalker && window.__stalker.S.screen; }); }
+async function waitScr(page, names, ms) {
+  names = [].concat(names); var t0 = Date.now();
+  while (Date.now() - t0 < (ms || 15000)) { var s = await scr(page); if (names.indexOf(s) >= 0) return s; await sleep(25); }
+  throw new Error('timeout waiting for screen ' + names.join('/') + ' (now ' + (await scr(page)) + ')');
+}
+function frames(page) { return page.evaluate(function () { return window.__sim.frames.slice(); }); }
+async function waitFrame(page, after, ms, urlPart) {
+  var t0 = Date.now();
+  while (Date.now() - t0 < (ms || 15000)) {
+    var f = await page.evaluate(function (a) { var l = window.__sim.frames; for (var i = 0; i < l.length; i++) if (l[i].t > a.after && (!a.u || l[i].url.indexOf(a.u) >= 0)) return l[i]; return null; }, { after: after, u: urlPart || '' });
+    if (f) return f; await sleep(20);
+  }
+  return null;
+}
+async function press(page, key) { await page.keyboard.press(key); return page.evaluate(function () { var k = window.__keys; return k.length ? k[k.length - 1].t : performance.now(); }); }
+function pnow(page) { return page.evaluate(function () { return performance.now(); }); }
+function counts(page) { return page.evaluate(function () { return JSON.parse(JSON.stringify(window.__sim.counts)); }); }
+async function viol(page, tag) { var v = await page.evaluate(function () { return window.__sim.viol.splice(0); }); v.forEach(function (x) { R.viol.push(tag + ': ' + x.fn + ' in ' + x.state); }); return v.length; }
+async function heap(page) {
+  var s = await page.context().newCDPSession(page);
+  await s.send('HeapProfiler.collectGarbage'); await sleep(200); await s.send('HeapProfiler.collectGarbage');
+  await s.send('Performance.enable'); var m = (await s.send('Performance.getMetrics')).metrics, o = {};
+  m.forEach(function (x) { o[x.name] = x.value; }); await s.detach();
+  return { heapMB: +(o.JSHeapUsedSize / 1048576).toFixed(1), nodes: o.Nodes, listeners: o.JSEventListeners };
+}
+function diff(a, b) { var o = {}, k; for (k in b) if ((b[k] || 0) - (a[k] || 0)) o[k] = (b[k] || 0) - (a[k] || 0); return o; }
+function hidden(page, on) {
+  return page.evaluate(function (on) { Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return on; } }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return on ? 'hidden' : 'visible'; } }); document.dispatchEvent(new Event('visibilitychange')); }, on);
+}
+async function setPref(page, k, v) { await page.evaluate(function (a) { var p = JSON.parse(localStorage.getItem('prefs') || '{}'); p[a.k] = a.v; localStorage.setItem('prefs', JSON.stringify(p)); }, { k: k, v: v }); }
+
+/* ---------- scenarios ---------- */
+async function startup(browser, accIdx, n) {
+  await cfg({ n: n, down: 0, dead: '' });
+  var ctx = await newCtx(browser, { lastAcc: accIdx ? 'a2' : 'a1' }), out = {};
+  for (var run = 0; run < 2; run++) {                                   // run 0 = first launch (empty cache), run 1 = second launch
+    await get('__reset'); var page = await open(ctx);
+    await waitScr(page, 'accounts');
+    var tAcc = await press(page, 'Enter');                              // focus starts on the last used account
+    await waitScr(page, 'hub', 20000); await sleep(50);
+    var tLive = await press(page, 'Enter');                             // focus starts on the Live tile
+    await waitScr(page, 'browse', 60000); var tList = await pnow(page);
+    var f = await waitFrame(page, tLive, 30000);
+    var st = await get('__stats');
+    out[run ? 'warm' : 'cold'] = { accToFrame: f ? Math.round(f.t - tAcc) : null, liveToList: Math.round(tList - tLive), liveToFrame: f ? Math.round(f.t - tLive) : null,
+      requests: Object.keys(st).reduce(function (a, k) { return a + (k === 'stream' ? 0 : st[k]); }, 0), listReq: (st['stalker:itv:get_all_channels'] || 0) + (st['xtream:get_live_streams'] || 0) };
+    if (run === 1) out.mem = await heap(page);
+    await sleep(3000);                                                  // a few seconds of watching before the app is closed
+    await viol(page, 'startup'); await page.close();
+  }
+  await ctx.close(); return out;
+}
+async function autoStart(browser) {
+  await cfg({ n: 3000, down: 0 });
+  var ctx = await newCtx(browser, { prefs: { startLast: true } }), out = {};
+  for (var run = 0; run < 2; run++) {
+    var page = await open(ctx);
+    var f = await waitFrame(page, 0, 30000), s = await scr(page);
+    out[run ? 'warm' : 'cold'] = { launchToFrame: f ? Math.round(f.t) : null, screen: s };
+    await sleep(3000); await viol(page, 'autostart'); await page.close();
+  }
+  await ctx.close(); return out;
+}
+/* opens account a1 and lands in the channel list with channel 1005 playing */
+async function toLive(browser, n, extra) {
+  await cfg({ n: n || 3000, down: 0, dead: '' });
+  var ctx = await newCtx(browser, extra), page = await open(ctx);
+  await waitScr(page, 'accounts'); await press(page, 'Enter'); await waitScr(page, 'hub', 20000); await sleep(300);
+  var t = await press(page, 'Enter'); await waitScr(page, 'browse', 60000); await waitFrame(page, t, 30000); await sleep(400);
+  return { ctx: ctx, page: page };
+}
+async function chanOpen(browser) {
+  var x = await toLive(browser), page = x.page, res = [];
+  for (var i = 0; i < 3; i++) {
+    await press(page, 'ArrowDown'); await sleep(700);                   // like a person: look at the channel, then OK
+    var c0 = await counts(page), t = await press(page, 'Enter'), f = await waitFrame(page, t, 15000), c1 = await counts(page);
+    res.push({ ms: f ? Math.round(f.t - t) : null, calls: diff(c0, c1) });
+    await sleep(500);
+  }
+  await viol(page, 'chanOpen'); await x.ctx.close();
+  return { okToFrame: res.map(function (r) { return r.ms; }), calls: res[1].calls };
+}
+async function zapping(browser, xt) {
+  var x = await toLive(browser, 3000, xt ? { lastAcc: 'a2' } : null), page = x.page, out = {};
+  await press(page, 'ArrowLeft'); await waitScr(page, 'full'); await sleep(800);
+  var single = [];
+  for (var i = 0; i < 3; i++) {
+    var c0 = await counts(page), t = await press(page, 'PageDown'), f = await waitFrame(page, t, 15000), c1 = await counts(page);
+    single.push({ ms: f ? Math.round(f.t - t) : null, calls: diff(c0, c1) }); await sleep(1200);
+  }
+  out.chSwitch = single.map(function (r) { return r.ms; }); out.chSwitchCalls = single[1].calls;
+  /* rapid zapping: 10 presses, 90 ms apart */
+  await sleep(800);
+  var startId = await page.evaluate(function () { return window.__stalker.S.playing.id; });
+  var b0 = await counts(page), tFirst = await pnow(page), tLast = 0;
+  for (var j = 0; j < 10; j++) { tLast = await press(page, 'ArrowDown'); await sleep(90); }
+  var want = String(Number(startId) + 10), fz = await waitFrame(page, tLast, 15000, '/' + want + '.');
+  await sleep(600); var b1 = await counts(page);
+  var endId = await page.evaluate(function () { return window.__stalker.S.playing.id; });
+  out.rapid = { presses: 10, lastPressToFrame: fz ? Math.round(fz.t - tLast) : null, burstToFrame: fz ? Math.round(fz.t - tFirst) : null, calls: diff(b0, b1), landedOn: endId, expected: want };
+  await viol(page, 'zapping'); await x.ctx.close(); return out;
+}
+/* each fault in its own fresh session, so one recovery does not influence the next */
+async function oneFault(browser, kind) {
+  var x = await toLive(browser), page = x.page, r;
+  await press(page, 'ArrowLeft'); await waitScr(page, 'full'); await sleep(1200);
+  var t0 = await pnow(page), f;
+  if (kind === 'drop') {          // server unreachable for 4 s, the player reports CONNECTION_FAILED after 1.5 s
+    await cfg({ down: 1 }); await page.evaluate(function () { window.__sim.drop(1500); });
+    setTimeout(function () { cfg({ down: 0 }); }, 4000);
+    f = await waitFrame(page, t0, 25000); r = f ? Math.round(f.t - t0) : 'no recovery (25 s)';
+  } else if (kind === 'end') {    // the server closes the live stream
+    await page.evaluate(function () { window.__sim.end(); });
+    f = await waitFrame(page, t0, 15000); r = f ? Math.round(f.t - t0) : 'no recovery (15 s)';
+  } else {                        // the picture freezes: buffering forever, no error from the player
+    await page.evaluate(function () { window.__sim.stall(); });
+    f = await waitFrame(page, t0, 30000); r = f ? Math.round(f.t - t0) : 'no recovery (30 s)';
+  }
+  await cfg({ down: 0 }); await viol(page, 'fault-' + kind); await x.ctx.close(); return r;
+}
+async function faults(browser) {
+  return { netDrop4s: await oneFault(browser, 'drop'), streamEnd: await oneFault(browser, 'end'), freeze: await oneFault(browser, 'stall') };
+}
+/* app sent to the background for 3 s and back (fresh session, so earlier faults do not interfere) */
+async function background(browser) {
+  var x = await toLive(browser), page = x.page;
+  await press(page, 'ArrowLeft'); await waitScr(page, 'full'); await sleep(1500);
+  var c0 = await counts(page); await hidden(page, true); await sleep(3000); var tv = await pnow(page); await hidden(page, false);
+  var f = await waitFrame(page, tv, 15000); await sleep(1200); var p1 = await page.evaluate(function () { return webapis.avplay.getCurrentTime(); }); await sleep(1600);
+  var p2 = await page.evaluate(function () { return webapis.avplay.getCurrentTime(); }), c1 = await counts(page);
+  var out = { reopenedWithNewLink: !!f, returnToFrame: f ? Math.round(f.t - tv) : null, playingAfter: p2 > p1, calls: diff(c0, c1) };
+  await viol(page, 'background'); await x.ctx.close(); return out;
+}
+async function epgTest(browser) {
+  var x = await toLive(browser), page = x.page, out = {}, st;
+  await sleep(1500); await get('__reset');
+  for (var i = 0; i < 40; i++) { await press(page, 'ArrowDown'); await sleep(110); }
+  await sleep(2500); st = await get('__stats'); out.scrollDown40 = st['stalker:itv:get_short_epg'] || 0;
+  await get('__reset');
+  for (i = 0; i < 40; i++) { await press(page, 'ArrowUp'); await sleep(110); }
+  await sleep(2500); st = await get('__stats'); out.scrollBack40 = st['stalker:itv:get_short_epg'] || 0;
+  /* second launch: how many guide requests before the list is usable */
+  await x.page.close(); await get('__reset'); var p2 = await open(x.ctx);
+  await waitScr(p2, 'accounts'); await press(p2, 'Enter'); await waitScr(p2, 'hub', 20000); await sleep(300); await press(p2, 'Enter'); await waitScr(p2, 'browse', 30000); await sleep(150);
+  out.nowCardAtOpen = await p2.evaluate(function () { var n = document.querySelector('#now .nt'); return n ? 'filled' : 'waiting'; });
+  await sleep(3000); st = await get('__stats'); out.relaunchEpgReq = st['stalker:itv:get_short_epg'] || 0;
+  await viol(p2, 'epg'); await x.ctx.close(); return out;
+}
+async function bigList(browser) { var r = await startup(browser, 0, 20000); return r; }
+async function vod(browser) {
+  var x = await toLive(browser), page = x.page, out = { steps: [] };
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await sleep(300);
+  await press(page, 'ArrowRight'); await sleep(150); await press(page, 'Enter'); await waitScr(page, 'lib', 8000); await sleep(1500);
+  await press(page, 'ArrowRight'); await sleep(600); await press(page, 'Enter'); await waitScr(page, 'detail', 8000); await sleep(800);
+  var c0 = await counts(page), t = await press(page, 'Enter'); await waitScr(page, 'vod', 8000);
+  var f = await waitFrame(page, t, 20000); out.okToFrame = f ? Math.round(f.t - t) : null;
+  await sleep(1200); await press(page, 'ArrowRight'); await sleep(1500); var c1 = await counts(page);
+  out.calls = diff(c0, c1); await press(page, 'Escape'); out.after = await waitScr(page, ['detail', 'hub'], 8000);
+  out.state = await page.evaluate(function () { return window.__sim.state; });
+  await viol(page, 'vod'); await x.ctx.close(); return out;
+}
+async function longRun(browser) {
+  var x = await toLive(browser), page = x.page, out = {};
+  await press(page, 'ArrowLeft'); await waitScr(page, 'full'); await sleep(1000);
+  var m0 = await heap(page);
+  for (var i = 0; i < 120; i++) { await press(page, i % 2 ? 'PageUp' : 'PageDown'); await sleep(i % 10 === 9 ? 1500 : 450); }
+  await sleep(2500); var m1 = await heap(page);
+  out.before = m0; out.after120zaps = m1; out.growthMB = +(m1.heapMB - m0.heapMB).toFixed(1); out.nodeGrowth = m1.nodes - m0.nodes;
+  out.state = await page.evaluate(function () { return window.__sim.state; });
+  await viol(page, 'longRun'); await x.ctx.close(); return out;
+}
+/* remote-control tour of every main screen: each step checks where the app ended up */
+async function navTour(browser) {
+  var x = await toLive(browser), page = x.page, steps = [], ok = true;
+  function S_(f) { return page.evaluate(f); }
+  async function step(key, expect, wait) { await press(page, key); await sleep(wait || 350); var s = await scr(page); var pass = [].concat(expect).indexOf(s) >= 0; if (!pass) ok = false; steps.push(key + '→' + s + (pass ? '' : ' ✗(want ' + expect + ')')); return s; }
+  async function check(name, cond) { var v = await S_(cond); steps.push(name + '=' + v); return v; }
+  async function focusAct(act, keys, max) { for (var i = 0; i < (max || 40); i++) { var a = await S_(function () { var n = window.__stalker.Nav.cur; return n && n.getAttribute('data-act'); }); if (a === act) return true; await press(page, keys[i % keys.length]); await sleep(90); } return false; }
+  await step('ArrowDown', 'browse'); await step('ArrowUp', 'browse');
+  await step('ArrowRight', 'browse'); if (await check('zone', function () { return window.__stalker.S.zone; }) !== 'cat') ok = false;
+  await step('ArrowDown', 'browse', 400); await step('ArrowUp', 'browse', 400);
+  if (await check('cat', function () { return window.__stalker.S.catIdx; }) !== 0) ok = false;
+  await step('ArrowLeft', 'browse'); if (await check('zone', function () { return window.__stalker.S.zone; }) !== 'chan') ok = false;
+  await step('ArrowLeft', 'full', 600); await step('ArrowUp', 'full', 1500); await step('KeyI', 'full');
+  await step('Enter', 'browse', 500); await step('Enter', 'full', 700); await step('Escape', 'browse', 500);
+  await step('PageDown', 'browse', 1500); await step('KeyG', 'browse'); if (await check('zone', function () { return window.__stalker.S.zone; }) !== 'search') ok = false;
+  await step('ArrowDown', 'browse'); await step('Escape', 'hub', 700);
+  await step('ArrowRight', 'hub'); await step('ArrowLeft', 'hub');
+  if (!(await focusAct('settings', ['ArrowDown', 'ArrowDown', 'ArrowLeft'], 12))) { ok = false; steps.push('no settings chip'); }
+  else {
+    await step('Enter', 'settings', 600); await step('ArrowDown', 'settings'); await step('ArrowDown', 'settings'); await step('ArrowUp', 'settings');
+    if (await focusAct('perfdiag', ['ArrowDown'], 45)) {
+      await step('Enter', 'settings', 500); await check('diagPage', function () { return document.querySelector('#s-settings .rtitle').textContent.indexOf('📊') >= 0; });
+      await step('ArrowDown', 'settings'); await step('Escape', 'settings', 500); await check('backToSettings', function () { var n = window.__stalker.Nav.cur; return n && n.getAttribute('data-act'); });
+    } else steps.push('perfdiag: n/a');
+    await step('Escape', 'hub', 600);
+  }
+  await step('Escape', 'accounts', 600); await step('ArrowRight', 'accounts'); await step('ArrowLeft', 'accounts');
+  await viol(page, 'nav'); await x.ctx.close(); return { ok: ok, steps: steps.join('  ') };
+}
+
+(async function () {
+  var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise(function (r) { srv.stdout.once('data', r); });
+  var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
+  var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
+    ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['longRun', longRun], ['nav', navTour]];
+  for (var i = 0; i < list.length; i++) {
+    if (!want(list[i][0])) continue;
+    var t0 = Date.now();
+    try { R.scen[list[i][0]] = await list[i][1](browser); } catch (e) { R.scen[list[i][0]] = { error: String(e.message || e).slice(0, 300) }; }
+    console.log('[' + LABEL + '] ' + list[i][0] + ' (' + Math.round((Date.now() - t0) / 1000) + ' s): ' + JSON.stringify(R.scen[list[i][0]]));
+  }
+  console.log('[' + LABEL + '] page errors: ' + R.errors.length + (R.errors.length ? ' ' + JSON.stringify(R.errors.slice(0, 5)) : ''));
+  console.log('[' + LABEL + '] AVPlay state violations: ' + R.viol.length + (R.viol.length ? ' ' + JSON.stringify(R.viol.slice(0, 12)) : ''));
+  if (OUT) fs.writeFileSync(OUT, JSON.stringify(R, null, 1));
+  await browser.close(); srv.kill();
+})().catch(function (e) { console.error(e); process.exit(1); });

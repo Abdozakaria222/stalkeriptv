@@ -4,7 +4,7 @@ permissions:
 on:
   push:
     branches: [main]
-    paths-ignore: ['pc/**', 'pc-ci/**', '.github/workflows/build-pc.yml', 'docs/**']
+    paths-ignore: ['pc/**', 'pc-ci/**', '.github/workflows/build-pc.yml', 'docs/**', 'tv/**', '.github/workflows/build-tv.yml']
   workflow_dispatch:
 jobs:
   build:

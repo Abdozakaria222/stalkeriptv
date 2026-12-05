@@ -19,7 +19,13 @@ var AR = {
   hintRows: 'للتفاصيل', hintSeek: 'تقديم / ترجيع', hintPause: 'إيقاف مؤقت', hintMenu: 'الجودة والصوت', playingNext: 'الحلقة التالية…', changed: 'الجودة', retryHint: 'تعذّر التشغيل. جرّب جودة أخرى (▲) أو ارجع.',
   tools: 'أدوات', streamInfo: 'معلومات البث', siEngine: 'المشغّل', siVideo: 'الصورة', siAudio: 'الصوت', siRate: 'سرعة البث', siBuf: 'المخزّن مقدماً', siDrop: 'إطارات ضايعة', siOf: 'من', siServer: 'السيرفر', siKind: 'النوع', siLive: 'بث مباشر', siVod: 'فيلم / حلقة', siCh: 'قناة', siSec: 'ث', siClose: 'أي زرار للإغلاق',
   subT: 'الاشتراك', subUntil: 'حتى', subLeft: 'باقي', subDays: 'يوم', subToday: 'بينتهي النهارده', subEnded: 'منتهي', subUnlimited: 'غير محدود', subDev: 'أجهزة', subTrial: 'تجريبي', subWarn: 'الاشتراك هينتهي خلال',
-  hello: 'أهلاً بك', q1080: '1080p', watched: 'تمت المشاهدة', sNum: 'م', eNum: 'ح'
+  hello: 'أهلاً بك', q1080: '1080p', watched: 'تمت المشاهدة', sNum: 'م', eNum: 'ح',
+  startLast: 'ابدأ بآخر قناة', startLastNote: 'التطبيق يفتح على آخر حساب وآخر قناة على طول. القائمة تظهر من المحفوظ على الشاشة وتتحدّث لوحدها في الخلفية.',
+  dgT: 'تشخيص الأداء', dgNote: 'أرقام من الشاشة نفسها: سرعة فتح القنوات، التقطيع، إعادة الاتصال، الكاش ومدة طلبات السيرفر. مفيهاش لينكات ولا باسوردات ولا MAC.',
+  dgBoot: 'من فتح التطبيق لأول صورة', dgLast: 'آخر قناة: لحد أول صورة', dgSteps: 'اللينك / التحضير / الصورة', dgProto: 'نوع البث', dgBufP: 'البافر (بداية / بعد التقطيع)', dgBuf: 'التقطيع',
+  dgRc: 'إعادة الاتصال', dgTunes: 'قنوات اتفتحت / بث اتفتح', dgList: 'قائمة القنوات', dgFrom: 'القائمة جت من', dgLoad: 'وقت تحميلها · عدد القنوات', dgRev: 'تحديث القائمة في الخلفية', dgRevNote: '✓ = مفيش تغيير عند السيرفر،  ↻ = القائمة اتحدّثت (عدد القنوات)،  ✗ = السيرفر مردّش', dgCache: 'الكاش (محفوظ / سيرفر)', dgReq: 'آخر طلبات السيرفر',
+  dgMem: 'الذاكرة', dgErr: 'آخر الأخطاء', dgReset: 'تصفير العدادات', dgCacheW: 'المحفوظ', dgSrvW: 'السيرفر', dgLinks: 'لينكات', dgEpgW: 'الدليل', dgListW: 'القائمة',
+  siOpen: 'وقت الفتح', siProto: 'نوع البث', siStall: 'التقطيع', siRc: 'إعادة الاتصال'
 };
 var EN = {
   hubLive: 'Live TV', hubMovies: 'Movies', hubSeries: 'Series', hubFavs: 'Favorites', continueW: 'Continue watching', settingsT: 'Settings', switchAcc: 'Switch account',
@@ -33,7 +39,13 @@ var EN = {
   hintRows: 'Details', hintSeek: 'Seek', hintPause: 'Pause', hintMenu: 'Quality & audio', playingNext: 'Next episode…', changed: 'Quality', retryHint: 'Could not play. Try another quality (▲) or go back.',
   tools: 'Tools', streamInfo: 'Stream info', siEngine: 'Player', siVideo: 'Video', siAudio: 'Audio', siRate: 'Bitrate', siBuf: 'Buffered ahead', siDrop: 'Dropped frames', siOf: 'of', siServer: 'Server', siKind: 'Type', siLive: 'Live', siVod: 'Movie / episode', siCh: 'ch', siSec: 's', siClose: 'any key to close',
   subT: 'Subscription', subUntil: 'until', subLeft: '', subDays: 'days left', subToday: 'ends today', subEnded: 'expired', subUnlimited: 'unlimited', subDev: 'devices', subTrial: 'trial', subWarn: 'Subscription ends in',
-  hello: 'Welcome', q1080: '1080p', watched: 'Watched', sNum: 'S', eNum: 'E'
+  hello: 'Welcome', q1080: '1080p', watched: 'Watched', sNum: 'S', eNum: 'E',
+  startLast: 'Start with the last channel', startLastNote: 'The app opens straight on the last account and its last channel. The list comes from the TV\'s saved copy and refreshes itself in the background.',
+  dgT: 'Performance diagnostics', dgNote: 'Numbers from this TV: channel opening speed, stalls, reconnects, cache and server request times. No links, passwords or MAC are shown.',
+  dgBoot: 'App start to first picture', dgLast: 'Last channel: to first picture', dgSteps: 'Link / prepare / picture', dgProto: 'Stream type', dgBufP: 'Buffer (start / after a stall)', dgBuf: 'Stalls',
+  dgRc: 'Reconnects', dgTunes: 'Channels tuned / streams opened', dgList: 'Channel list', dgFrom: 'List came from', dgLoad: 'Load time · channels', dgRev: 'Background list refresh', dgRevNote: '✓ = no change on the server,  ↻ = list updated (channels),  ✗ = no reply', dgCache: 'Cache (saved / server)', dgReq: 'Last server requests',
+  dgMem: 'Memory', dgErr: 'Last errors', dgReset: 'Reset counters', dgCacheW: 'saved', dgSrvW: 'server', dgLinks: 'links', dgEpgW: 'guide', dgListW: 'list',
+  siOpen: 'Opened in', siProto: 'Stream type', siStall: 'Stalls', siRc: 'Reconnects'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
 
@@ -309,6 +321,7 @@ function updateCounts() {
   });
   c = $('#cnt-fav'); if (c) { var n = Fav.count(); c.textContent = n ? n + ' ' + t('itemsWord') : ''; }
 }
+T.liveChanged = function () { updateCounts(); };
 function prefetch() {
   var acc = S.acc;
   T.loadLive().catch(noop).then(function () { if (S.acc !== acc) return; updateCounts(); return loadKind('movie').catch(noop); })
@@ -735,11 +748,13 @@ function playEpisode(si, ei, ms) {
 }
 function startVod(ctx, ms) {
   var tok = ++V.tok; V.ctx = ctx; V.info = null; V.dur = 0; V.paused = false; V.seekAcc = 0; V.lastSave = 0; T.Subs.reset();
+  T.Diag.cur = { name: ctx.title, t0: Date.now(), buf: 0, bufMs: 0, rc: 0, proto: '' };
   if (!Prefs.resume) ms = 0; V.startMs = ms || 0;
   go('vod'); renderVod(); T.stageMsg('load', t('tuning')); showVodOsd(true);
   if (!vodMeta().plot) { var it0 = ctx.item; (it0.kind === 'series' ? S.portal.seriesInfo(it0) : S.portal.vodInfo(it0)).then(function (inf) { if (tok !== V.tok || !inf) return; V.info = inf; refreshVodMeta(); }).catch(function () {}); }
   S.portal.vodLink(ctx.meta).then(function (url) {
     if (tok !== V.tok) return;
+    if (T.Diag.cur) T.Diag.cur.tLink = Date.now();
     Player.play(url, {
       onState: function (st) { if (tok !== V.tok) return; if (st === 'buffering') T.stageMsg('load', t('buffering')); else if (st === 'playing') { T.stageMsg(null); showVodOsd(); } },
       onError: function () { if (tok !== V.tok) return; T.stageMsg('err', t('playErr') + '\n' + t('retryHint')); showVodOsd(true); },
@@ -931,6 +946,13 @@ function infoRows() {
   if (o.buf >= 0) row('siBuf', (o.buf / 1000).toFixed(1) + ' ' + t('siSec'));
   if (o.dropped >= 0) row('siDrop', o.dropped + (o.shown > 0 ? ' ' + t('siOf') + ' ' + o.shown : ''));
   row('siKind', o.live ? t('siLive') : t('siVod') + (o.dur ? '  ·  ' + fmtMs(o.pos) + ' / ' + fmtMs(o.dur) : ''));
+  var dc = T.Diag && T.Diag.cur;
+  if (dc && dc.name) {
+    row('siProto', dc.proto);
+    if (dc.tFirst) row('siOpen', fmtD(dc.tFirst - dc.t0));
+    if (dc.buf) row('siStall', dc.buf + ' × · ' + fmtD(dc.bufMs));
+    if (dc.rc) row('siRc', String(dc.rc));
+  }
   row('siServer', o.host);
   return '<div class="sit">ℹ ' + esc(t('streamInfo')) + '</div>' + r.join('') + '<div class="sih">' + esc(t('siClose')) + '</div>';
 }
@@ -960,20 +982,20 @@ var ASPK = ['fit', 'fill', 'zoom', '169', '43', '219'], ASPT = { fit: 'aspFit', 
 function aspLabel(k) { return t(ASPT[k] || 'aspFit'); }
 function pcEngine() { var e = Store.get('pcplayer', 'vlc'); return e === 'builtin' ? 'ffmpeg' : (e === 'ffmpeg' || e === 'vlcwin' ? e : 'vlc'); }
 function openSettings(pref) {
-  var y0 = pref && S.screen === 'settings' && !St.pick && !St.vpn && !St.os ? St.sy : 0;     // changing a value keeps the list where it was
-  St.pick = false; St.vpn = false; St.os = false; go('settings'); T.applyLang(); var s = $('#s-settings');
+  var y0 = pref && S.screen === 'settings' && !St.pick && !St.vpn && !St.os && !St.dg ? St.sy : 0;     // changing a value keeps the list where it was
+  St.pick = false; St.vpn = false; St.os = false; St.dg = false; go('settings'); T.applyLang(); var s = $('#s-settings');
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
   function onOff(v) { return v ? t('on') : t('off'); }
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('settingsT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   h += '<div class="sh">' + esc(t('playback')) + '</div>' + row('quality', t('defQuality'), qLabel(Prefs.quality), t('qualNote')) + row('autonext', t('autoNext'), onOff(Prefs.autonext), '') +
-    row('resume', t('resumePlay'), onOff(Prefs.resume), '') + row('fast', t('fastStart'), onOff(Prefs.fast), t('fastNote')) + (window.ANDROID_APP ? row('engine', t('engine'), Store.get('aengine', 'vlc') === 'exo' ? 'ExoPlayer' : 'VLC', t('aEngineNote')) : T.hasAV ? row('engine', t('engine'), ({ auto: t('engAuto'), html5: 'HTML5', avplay: 'AVPlay' })[T.engineMode()], t('engineNote')) : (window.PC && window.PC.vlc ? row('engine', t('engine'), ({ vlc: 'VLC', vlcwin: t('engVlcWin'), ffmpeg: 'ffmpeg' })[pcEngine()], t('pcPlayerNote')) : '')) + row('aspect', t('aspect'), aspLabel(Prefs.aspect), t('aspNote')) + row('hist', t('clearHist'), '', '');
+    row('resume', t('resumePlay'), onOff(Prefs.resume), '') + row('fast', t('fastStart'), onOff(Prefs.fast), t('fastNote')) + row('startLast', t('startLast'), onOff(Prefs.startLast), t('startLastNote')) + (window.ANDROID_APP ? row('engine', t('engine'), Store.get('aengine', 'vlc') === 'exo' ? 'ExoPlayer' : 'VLC', t('aEngineNote')) : T.hasAV ? row('engine', t('engine'), ({ auto: t('engAuto'), html5: 'HTML5', avplay: 'AVPlay' })[T.engineMode()], t('engineNote')) : (window.PC && window.PC.vlc ? row('engine', t('engine'), ({ vlc: 'VLC', vlcwin: t('engVlcWin'), ffmpeg: 'ffmpeg' })[pcEngine()], t('pcPlayerNote')) : '')) + row('aspect', t('aspect'), aspLabel(Prefs.aspect), t('aspNote')) + row('hist', t('clearHist'), '', '');
   h += '<div class="sh">' + esc(t('subsT')) + '</div>' + row('subs', t('subAuto'), onOff(Prefs.subs), t('subNote')) + row('subLang', t('subTo'), T.Subs.langName(Prefs.subLang), '') + row('subBoth', t('subBoth'), onOff(Prefs.subBoth), '') + row('subSize', t('subSize'), t(Prefs.subSize === 'xl' ? 'sizeXL' : Prefs.subSize === 'l' ? 'sizeL' : 'sizeM'), '') +
     row('osub', '🌐 ' + t('osRow'), Store.get('osKey', '') ? t('osOnV') : t('osOffV'), t('osRowNote'));
   h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) +
     (T.ptCan && T.ptCan() ? row('ptype', t('ptRow'), onOff(Store.get('ptype', true) !== false), t('ptNote')) : '') +
     (T.phoneBox ? row('pmode', '📱 ' + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
       (T.phoneBox.mode() === 'github' ? row('ghBox', t('ghRow'), T.phoneBox.label(), t('ghRowNote')) + row('ghKey', '🔐 ' + t('keyRow'), t('keyNew'), t('keyNote')) : '') : '');
-  h += '<div class="sh">' + esc(t('conn')) + '</div>' + row('vpn', t('vpnT'), vpnLabel(), t('vpnAbout')) + row('relay', t('relayRow'), '', '') + row('diag', t('diagT'), diagVal(), diagDesc());
+  h += '<div class="sh">' + esc(t('conn')) + '</div>' + row('vpn', t('vpnT'), vpnLabel(), t('vpnAbout')) + row('relay', t('relayRow'), '', '') + row('diag', t('diagT'), diagVal(), diagDesc()) + row('perfdiag', '📊 ' + t('dgT'), '', t('dgNote'));
   h += '<div class="sh">' + esc(t('accountT')) + '</div>' + row('edit', t('editAcc'), S.acc ? S.acc.name : '', '') + row('accounts', t('switchAcc'), '', '');
   h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('open')], ['', '⟲', t('back')]]);
   s.innerHTML = h; St.sy = y0;
@@ -982,7 +1004,7 @@ function openSettings(pref) {
 var VPNM = ['auto', 'always', 'off'], VPNT = { auto: 'vpnAuto', always: 'vpnAlways', off: 'vpnOff' };
 function vpnLabel() { var m = Store.get('vpnMode', 'auto'), r = T.normRelay(Store.get('relay', '')); return r ? t(VPNT[m] || 'vpnAuto') : t('vpnNone'); }
 function openVpn(from, pref) {
-  St.vpn = true; St.os = false; St.vpnFrom = from || St.vpnFrom || 'settings'; St.pick = false; go('settings'); T.applyLang();
+  St.vpn = true; St.os = false; St.dg = false; St.vpnFrom = from || St.vpnFrom || 'settings'; St.pick = false; go('settings'); T.applyLang();
   var s = $('#s-settings'), m = Store.get('vpnMode', 'auto'), rel = T.normRelay(Store.get('relay', ''));
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">🛡 ' + esc(t('vpnT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
@@ -1009,7 +1031,7 @@ function vpnKey(k) {
 }
 /* internet subtitles (OpenSubtitles): key, optional free account, automatic search */
 function openOsub(pref) {
-  St.os = true; St.vpn = false; St.pick = false; go('settings'); T.applyLang();
+  St.os = true; St.vpn = false; St.dg = false; St.pick = false; go('settings'); T.applyLang();
   var s = $('#s-settings'), k = String(Store.get('osKey', '') || ''), u = String(Store.get('osUser', '') || '');
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">🌐 ' + esc(t('osT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
@@ -1045,7 +1067,7 @@ function osKeyH(k) {
   }
 }
 function openLangPick() {
-  go('settings'); St.pick = true; var s = $('#s-settings');
+  go('settings'); St.pick = true; St.dg = false; var s = $('#s-settings');
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('subTo')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   T.Subs.LANGS.forEach(function (x) { h += '<div class="srow f" data-lang="' + esc(x[0]) + '" data-desc=""><span class="sl">' + esc(x[1]) + '</span><span class="sv">' + (Prefs.subLang === x[0] ? '✓' : '') + '</span></div>'; });
   h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('open')], ['', '⟲', t('back')]]);
@@ -1057,6 +1079,7 @@ function settingsScroll() {
   sin.style.transform = 'translateY(' + (-St.sy) + 'px)'; var d = $('#sdesc'); if (d) d.textContent = c.getAttribute('data-desc') || '';
 }
 function settingsKey(k) {
+  if (St.dg) { dgKey(k); return; }
   if (St.vpn) { vpnKey(k); return; }
   if (St.os) { osKeyH(k); return; }
   if (St.pick) {
@@ -1091,7 +1114,8 @@ function settingsKey(k) {
   else if (a === 'engine' && window.ANDROID_APP) { Store.set('aengine', Store.get('aengine', 'vlc') === 'exo' ? 'vlc' : 'exo'); openSettings(a); }
   else if (a === 'engine' && !T.hasAV) { Store.set('pcplayer', ({ vlc: 'ffmpeg', ffmpeg: 'vlcwin', vlcwin: 'vlc' })[pcEngine()]); openSettings(a); }
   else if (a === 'engine') { Store.set('engine', ({ avplay: 'auto', auto: 'html5', html5: 'avplay' })[T.engineMode()]); Store.set('h5fail_vod', 0); Store.set('h5fail_live', 0); openSettings(a); }
-  else if (a === 'autonext' || a === 'resume' || a === 'fast') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
+  else if (a === 'autonext' || a === 'resume' || a === 'fast' || a === 'startLast') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
+  else if (a === 'perfdiag') openDiag();
   else if (a === 'diag') { Store.set('crash', null); Store.set('lastErr', null); openSettings(a); }
   else if (a === 'hist') { Hist.clear(); toast(t('histCleared'), 1600); }
   else if (a === 'lang') { T.setLang(T.getLang() === 'ar' ? 'en' : 'ar'); openSettings('lang'); }
@@ -1099,6 +1123,51 @@ function settingsKey(k) {
   else if (a === 'vpn') openVpn('settings');
   else if (a === 'edit') T.showForm(S.acc);
   else if (a === 'accounts') T.showAccounts(S.acc.id);
+}
+
+/* ---------- performance diagnostics page (Settings): timings and counters only, nothing secret ---------- */
+function fmtD(ms) { return ms == null || isNaN(ms) || ms < 0 ? '–' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + ' s'; }
+function hms(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+function openDiag(pref) {
+  St.dg = true; St.vpn = false; St.os = false; St.pick = false; go('settings'); T.applyLang();
+  var D = T.Diag, s = $('#s-settings'), c = D.cur || {}, hit = D.hit, h, i;
+  function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv" dir="ltr">' + esc(val) + '</span></div>'; }
+  function rel(x) { return x && c.t0 ? x - c.t0 : null; }
+  h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">📊 ' + esc(t('dgT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
+  h += '<div class="sh">' + esc(t('playback')) + '</div>';
+  h += row('i1', t('dgBoot'), D.first ? fmtD(D.first - D.boot) : '–', '');
+  h += row('i2', t('dgLast'), c.name ? fmtD(rel(c.tFirst)) + '  ·  ' + c.name : '–', '');
+  h += row('i3', t('dgSteps'), c.name ? fmtD(rel(c.tLink)) + ' / ' + fmtD(rel(c.tReady)) + ' / ' + fmtD(rel(c.tFirst)) : '–', '');
+  h += row('i4', t('dgProto'), c.proto || '–', '');
+  h += row('i5', t('dgBufP'), D.bufParam, '');
+  h += row('i6', t('dgBuf'), D.bufEv + '×  ·  ' + fmtD(D.bufMs), '');
+  h += row('i7', t('dgRc'), String(D.reconnects), '');
+  h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
+  h += '<div class="sh">' + esc(t('dgList')) + '</div>';
+  h += row('i9', t('dgFrom'), D.list === 'cache' ? t('dgCacheW') : D.list === 'server' ? t('dgSrvW') : '–', '');
+  h += row('i9b', t('dgLoad'), fmtD(D.listMs) + '  ·  ' + S.channels.length, '');
+  h += row('i10', t('dgRev'), D.revalid, t('dgRevNote'));
+  h += row('i11', t('dgCache') + ': ' + t('dgListW'), hit.list + ' / ' + hit.listMiss, '');
+  h += row('i12', t('dgCache') + ': ' + t('dgEpgW'), hit.epg + ' / ' + hit.epgMiss, '');
+  h += row('i13', t('dgCache') + ': ' + t('dgLinks'), hit.link + ' / ' + hit.linkMiss, '');
+  h += '<div class="sh">' + esc(t('dgReq')) + '</div>';
+  var rq = D.req.slice(-6).reverse(); if (!rq.length) h += row('r0', '–', '', '');
+  for (i = 0; i < rq.length; i++) h += row('r' + (i + 1), rq[i].n, fmtD(rq[i].ms) + (rq[i].ok ? '' : '  ✗'), '');
+  var mem = '–'; try { var pm = performance.memory; if (pm && pm.usedJSHeapSize) mem = Math.round(pm.usedJSHeapSize / 1048576) + ' / ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB'; } catch (e) {}
+  h += '<div class="sh">' + esc(t('dgMem')) + '</div>' + row('m1', 'JS heap', mem, '') + row('m2', 'DOM', document.getElementsByTagName('*').length + ' nodes', '');
+  h += '<div class="sh">' + esc(t('dgErr')) + '</div>';
+  var er = D.err.slice(-5).reverse(); if (!er.length) h += row('e0', '–', '', '');
+  for (i = 0; i < er.length; i++) h += row('e' + (i + 1), hms(er[i].t), er[i].m, '');
+  h += row('dgReset', '↺ ' + t('dgReset'), '', '');
+  h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('dgReset')], ['', '⟲', t('back')]]);
+  s.innerHTML = h; St.sy = 0; Nav.init(s, pref ? '[data-act="' + pref + '"]' : null); settingsScroll();
+}
+function dgKey(k) {
+  if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
+  if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
+  if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = 0; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+  }
 }
 
 /* ======================================================================

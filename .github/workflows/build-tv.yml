@@ -1,0 +1,32 @@
+name: Build TV (.wgt)
+permissions:
+  contents: write
+on:
+  push:
+    branches: [main]
+    paths: ['tv/**', '.github/workflows/build-tv.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tools (same versions as the release builds)
+        run: npm install -g esbuild@0.28.2 acorn@8.18.0
+      - name: Build (strict ES5 check + bundle + package)
+        run: |
+          export ACORN="$(npm root -g)/acorn"
+          bash tv/build-wgt.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StalkerTV-wgt
+          path: tv/dist/*.wgt
+      - name: Publish the .wgt to the tv-build branch
+        run: |
+          mkdir /tmp/pub && cp tv/dist/*.wgt /tmp/pub/
+          cd /tmp/pub && git init -q -b tv-build && git config user.name actions && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -q -m "TV build for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" tv-build

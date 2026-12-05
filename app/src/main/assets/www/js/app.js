@@ -13,6 +13,50 @@ var Store = {
   get: function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
+/* IndexedDB key/value store for the big things (channel lists, guide) - localStorage stays small (accounts, settings).
+ * Never blocks the app: if the database is missing or broken every call simply resolves to null. */
+var IDB = {
+  p: null,
+  open: function () {
+    if (this.p) return this.p;
+    this.p = new Promise(function (res) {
+      var idb = null, rq, done = false; function fin(v) { if (!done) { done = true; res(v); } }
+      try { idb = window.indexedDB; } catch (e) {}
+      if (!idb) { fin(null); return; }
+      try { rq = idb.open('stalkertv', 1); } catch (e) { fin(null); return; }
+      rq.onupgradeneeded = function () { try { rq.result.createObjectStore('kv'); } catch (e) {} };
+      rq.onsuccess = function () { fin(rq.result); };
+      rq.onerror = rq.onblocked = function () { fin(null); };
+      setTimeout(function () { fin(null); }, 2500);
+    });
+    return this.p;
+  },
+  run: function (mode, fn) {
+    return this.open().then(function (db) {
+      return new Promise(function (res) {
+        if (!db) { res(null); return; }
+        try { var tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); rq.onsuccess = function () { res(rq.result == null ? null : rq.result); }; rq.onerror = function () { res(null); }; }
+        catch (e) { res(null); }
+      });
+    });
+  },
+  get: function (k) { return this.run('readonly', function (s) { return s.get(k); }); },
+  set: function (k, v) { return this.run('readwrite', function (s) { return s.put(v, k); }); },
+  del: function (k) { return this.run('readwrite', function (s) { return s['delete'](k); }); }
+};
+/* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
+var Diag = {
+  boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
+  hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
+  reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
+  error: function (what) { this.err.push({ t: Date.now(), m: String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]').slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
+  proto: function (u) {
+    u = String(u || '').toLowerCase();
+    if (/^(rtmp|rtsp|udp|rtp)/.test(u)) return u.split(':')[0].toUpperCase();
+    if (/\.m3u8(\?|#|$)/.test(u)) return 'HLS'; if (/\.mpd(\?|#|$)/.test(u)) return 'DASH'; if (/\.ts(\?|#|$)/.test(u)) return 'MPEG-TS';
+    var m = u.match(/\.(mp4|mkv|avi|mov|mpg|webm|flv)(\?|#|$)/); return m ? m[1].toUpperCase() : 'HTTP';
+  }
+};
 
 var I18N = {
   ar: {
@@ -22,7 +66,7 @@ var I18N = {
     test: 'اختبار الاتصال', save: 'حفظ', cancel: 'إلغاء', del: 'حذف', delSure: 'اضغط مرة أخرى للتأكيد', lang: 'English', last: 'آخر استخدام',
     connecting: 'جاري الاتصال بالسيرفر…', loadingCh: 'جاري تحميل القنوات…', retry: 'إعادة المحاولة', back: 'رجوع',
     all: 'كل القنوات', favs: 'المفضلة', search: 'بحث', searchPh: 'ابحث عن قناة…', noCh: 'لا توجد قنوات هنا', noEpg: 'لا يوجد دليل برامج لهذه القناة',
-    now: 'الآن', guide: 'الدليل', today: 'اليوم', toCats: 'التصنيفات', next: 'التالي', tuning: 'جاري فتح القناة…', buffering: 'تحميل البث…', playErr: 'تعذّر تشغيل هذه القناة', pickCh: 'اختر قناة للتشغيل',
+    now: 'الآن', guide: 'الدليل', today: 'اليوم', toCats: 'التصنيفات', next: 'التالي', tuning: 'جاري فتح القناة…', buffering: 'تحميل البث…', playErr: 'تعذّر تشغيل هذه القناة', reconn: 'جاري إعادة الاتصال…', retryOk: 'اضغط OK للمحاولة مرة أخرى', pickCh: 'اختر قناة للتشغيل',
     chan: 'قناة', open: 'فتح', edit: 'تعديل', play: 'تشغيل', full: 'ملء الشاشة', fav: 'مفضلة', accts: 'الحسابات', reload: 'تحديث', ch: 'القنوات',
     zap: 'تغيير القناة', list: 'القائمة', exit: 'خروج',
     errNet: 'تعذّر الوصول للسيرفر. تأكد من الرابط ومن اتصال الإنترنت.',
@@ -44,7 +88,7 @@ var I18N = {
     test: 'Test connection', save: 'Save', cancel: 'Cancel', del: 'Delete', delSure: 'Press again to confirm', lang: 'عربي', last: 'Last used',
     connecting: 'Connecting to server…', loadingCh: 'Loading channels…', retry: 'Retry', back: 'Back',
     all: 'All channels', favs: 'Favorites', search: 'Search', searchPh: 'Search channels…', noCh: 'No channels here', noEpg: 'No program guide for this channel',
-    now: 'NOW', guide: 'Guide', today: 'Today', toCats: 'Categories', next: 'NEXT', tuning: 'Opening channel…', buffering: 'Buffering…', playErr: 'Could not play this channel', pickCh: 'Pick a channel to play',
+    now: 'NOW', guide: 'Guide', today: 'Today', toCats: 'Categories', next: 'NEXT', tuning: 'Opening channel…', buffering: 'Buffering…', playErr: 'Could not play this channel', reconn: 'Reconnecting…', retryOk: 'Press OK to try again', pickCh: 'Pick a channel to play',
     chan: 'Channel', open: 'Open', edit: 'Edit', play: 'Play', full: 'Fullscreen', fav: 'Favorite', accts: 'Accounts', reload: 'Reload', ch: 'Channels',
     zap: 'Change channel', list: 'List', exit: 'Exit',
     errNet: 'Could not reach the server. Check the URL and your internet connection.',
@@ -137,11 +181,13 @@ Portal.prototype.call = function (type, action, params, auth, timeout) {
   var url = this.api + (this.api.indexOf('?') < 0 ? '?' : '&') + q;
   var hd = this.headers(auth), rel = (this.via === 'relay' || vpnMode() === 'always') ? this.relayUrl() : '';
   if (rel) { url = rel + '/?u=' + encodeURIComponent(url) + '&h=' + encodeURIComponent(JSON.stringify(hd)); hd = {}; }
+  var t0 = Date.now(), nm = type + '.' + action + (rel ? ' (relay)' : '');
   return xhr(url, hd, timeout).then(function (txt) {
+    Diag.reqDone(nm, Date.now() - t0, true);
     var j; try { j = JSON.parse(String(txt).replace(/^﻿/, '')); } catch (e) { throw mkErr('parse'); }
     if (!j || typeof j !== 'object') throw mkErr('parse');
     return j.js;
-  });
+  }, function (e) { Diag.reqDone(nm, Date.now() - t0, false); throw e; });
 };
 var ERR_RANK = { net: 0, http: 0, parse: 1, auth: 2 };
 function betterErr(a, b) { if (!a) return b; return (ERR_RANK[b.code] || 0) > (ERR_RANK[a.code] || 0) ? b : a; }
@@ -253,9 +299,11 @@ Xtream.prototype.req = function (action, params, timeout) {
   for (k in (params || {})) q += '&' + k + '=' + encodeURIComponent(params[k]);
   var url = this.base + '/player_api.php?' + q, rel = (this.via === 'relay' || vpnMode() === 'always') ? this.relayUrl() : '';
   if (rel) url = rel + '/?u=' + encodeURIComponent(url) + '&h=' + encodeURIComponent('{}');
+  var t0 = Date.now(), nm = (action || 'login') + (rel ? ' (relay)' : '');
   return xhr(url, {}, timeout || 30000).then(function (txt) {
+    Diag.reqDone(nm, Date.now() - t0, true);
     var j; try { j = JSON.parse(String(txt).replace(/^﻿/, '')); } catch (e) { throw mkErr('parse'); } return j;
-  });
+  }, function (e) { Diag.reqDone(nm, Date.now() - t0, false); throw e; });
 };
 Xtream.prototype.connectOnce = function () {
   var self = this, p = String(this.acc.portal || '').trim();
@@ -309,14 +357,14 @@ var PREV = { x: 970 + CW - 1920, y: 0, w: 950, h: 534 }, FULL = { x: 0, y: 0, w:
 
 /* ---- user preferences (Netflix-style settings) ---- */
 var Prefs = Store.get('prefs', null) || {};
-(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true });
+(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false });
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
 var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9 };
 
 /* ---- HLS quality (variant playlists) ---- */
 var Quality = {
-  cache: {},
+  cache: {}, keys: [],
   isHls: function (u) { return /\.m3u8(\?|#|$)/i.test(u || ''); },
   parse: function (txt, base) {
     var lines = String(txt).split(/\r?\n/), out = [], i, j;
@@ -335,7 +383,7 @@ var Quality = {
     var self = this;
     if (!this.isHls(url)) return Promise.resolve([]);
     if (this.cache[url]) return Promise.resolve(this.cache[url]);
-    return xhr(url, {}, 8000).then(function (txt) { var v = self.parse(txt, url); self.cache[url] = v; return v; }).catch(function () { return []; });
+    return xhr(url, {}, 8000).then(function (txt) { var v = self.parse(txt, url); if (!self.cache[url]) self.keys.push(url); self.cache[url] = v; while (self.keys.length > 20) delete self.cache[self.keys.shift()]; return v; }).catch(function () { return []; });
   },
   choose: function (vs, pref) {
     if (!vs.length || pref === 'auto') return null;
@@ -397,9 +445,31 @@ var Player = {
   },
   stop: function () {
     if (hasAV) document.documentElement.classList.remove('h5');   // page goes back to the light transparent layer over the AVPlay plane
-    this.gen++; clearTimeout(this._wd); this.active = false; this.onTime = null; this.onSub = null; this.paused = false; this._sk = 0; this._skp = null;
-    if (this.av) { try { webapis.avplay.stop(); } catch (e) {} try { webapis.avplay.close(); } catch (e2) {} }
+    this.gen++; clearTimeout(this._wd); this._watch(false); this.active = false; this.onTime = null; this.onSub = null; this.paused = false; this._sk = 0; this._skp = null; this.firstAt = 0;
+    if (this.av) this._release();
     else { vid.onplaying = vid.onwaiting = vid.onerror = vid.onloadedmetadata = vid.ontimeupdate = vid.onended = null; try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e3) {} }
+  },
+  /* AVPlay: stop + close only when there is something to close (the state is tracked here and, where the TV offers it, checked with getState) */
+  st: 'NONE',
+  _release: function () {
+    var a = window.webapis && webapis.avplay; if (!a) return;
+    if (this.st === 'NONE') { var real = 'NONE'; try { if (a.getState) real = a.getState() || 'NONE'; } catch (e) {} if (real === 'NONE') return; }
+    try { a.stop(); } catch (e1) {} try { a.close(); } catch (e2) {}
+    this.st = 'NONE'; this.suspended = false;
+  },
+  /* live playback health: a stream that keeps "buffering" or stops sending time updates for 15 s, or never gets ready in 25 s, is reported to h.onStall */
+  _watch: function (on, h, gen) {
+    clearInterval(this._wt); this._wt = 0; if (!on) return;
+    var self = this, me; self._t0 = Date.now(); self.lastTick = 0; self.lastProg = 0; self.bufSince = 0;
+    me = self._wt = setInterval(function () {
+      if (gen !== self.gen || !h.onStall) { clearInterval(me); return; }
+      if (self.paused || self.suspended || document.hidden) return;
+      var n = Date.now(), why = '';
+      if (self.st !== 'PLAYING' && self.st !== 'PAUSED') { if (n - self._t0 > 25000) why = 'start timeout'; }
+      else if (self.bufSince && n - self.bufSince > 15000 && n - (self.lastProg || 0) > 15000) why = 'buffering 15 s';
+      else if (!self.bufSince && self.lastTick && n - self.lastTick > 15000) why = 'no data 15 s';
+      if (why) { clearInterval(me); h.onStall(why); }
+    }, 2000);
   },
   play: function (url, h, opts) {
     this.opts = opts || {};
@@ -422,36 +492,48 @@ var Player = {
     this._open(url, h, opts, gen);
   },
   _open: function (url, h, opts, gen) {
-    var self = this, r = this.rect; this.url = url; url = vpnWrap(url);
+    var self = this; this.url = url; url = vpnWrap(url);
     function ok() { return gen === self.gen; }
     function end() { if (!ok()) return; if (h.onEnd) h.onEnd(); else h.onError('ended'); }
+    Diag.opens++; if (Diag.cur) { Diag.cur.tOpen = Date.now(); Diag.cur.proto = Diag.proto(this.url); }
     if (this.av) {
       try {
-        var a = webapis.avplay; a.open(url); this.active = true;
-        try {
-          // live: small buffers = fast zapping. Movies / series: buffer far ahead (the player keeps filling it while you watch), so a slow moment on the line or a jump forward does not stall again and again
-          var bp = opts.vod ? (Prefs.fast ? [4, 15] : [8, 30]) : (Prefs.fast ? [1, 2] : [4, 6]);
-          try { a.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[0]); } catch (e1) {}
-          try { a.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[1]); } catch (e2) {}
-        } catch (e) {}
+        var a = webapis.avplay, lastMs = -1;
+        this._release();                                   // normally already NONE (stop() released it): never open on top of a live player
+        a.open(url); this.st = 'IDLE'; this.active = true;
+        // initial / after-stall buffer in seconds. Samsung: "The time buffer size must be at least 4 seconds" (IDLE state only); smaller values throw and the TV falls back to its default (10 s).
+        // live: the minimum for a fast start, a little more for resuming after a stall. Movies / series: buffer far ahead so a slow moment on the line does not stall again and again.
+        var bp = opts.vod ? (Prefs.fast ? [4, 15] : [8, 30]) : (Prefs.fast ? [4, 6] : [6, 12]), bok = 0;
+        try { a.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[0]); bok++; } catch (e1) { Diag.error(e1); }
+        try { a.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[1]); bok++; } catch (e2) { Diag.error(e2); }
+        Diag.bufParam = bp[0] + ' / ' + bp[1] + ' s' + (bok === 2 ? ' ✓' : ' ✗ (' + bok + '/2)');
         a.setListener({
-          onbufferingstart: function () { if (ok()) h.onState('buffering'); },
-          onbufferingcomplete: function () { if (ok()) h.onState('playing'); },
+          onbufferingstart: function () {                  // only a stall AFTER the first picture counts (the start's own buffering is not a stall)
+            if (!ok()) return; if (self.firstAt && !self.bufSince) { self.bufSince = Date.now(); Diag.bufEv++; if (Diag.cur) Diag.cur.buf++; } h.onState('buffering');
+          },
+          onbufferingcomplete: function () { if (!ok()) return; if (self.bufSince) { var d = Date.now() - self.bufSince; Diag.bufMs += d; if (Diag.cur) Diag.cur.bufMs += d; } self.bufSince = 0; h.onState('playing'); },
           onstreamcompleted: end,
-          onerror: function (e) { if (ok()) h.onError(e); },
-          oncurrentplaytime: function (ms) { if (!ok()) return; self.ms = ms; if (self.onTime) self.onTime(ms); },
+          onerror: function (e) { if (!ok()) return; Diag.error(e); h.onError(e); },
+          oncurrentplaytime: function (ms) {
+            if (!ok()) return; var n = Date.now(); self.lastTick = n; if (ms !== lastMs) self.lastProg = n;
+            if (!self.firstAt) { self.firstAt = n; if (!Diag.first) Diag.first = n; if (Diag.cur && !Diag.cur.tFirst) Diag.cur.tFirst = n; }
+            if (self.bufSince && lastMs >= 0 && ms !== lastMs) { Diag.bufMs += n - self.bufSince; if (Diag.cur) Diag.cur.bufMs += n - self.bufSince; self.bufSince = 0; h.onState('playing'); }   // time moves again: the stall is over even if the TV never said so
+            lastMs = ms; self.ms = ms; if (self.onTime) self.onTime(ms);
+          },
           onevent: function () {}, onsubtitlechange: function (dur, text) { if (ok() && self.onSub) self.onSub(text, dur); }, ondrmevent: function () {}
         });
-        a.setDisplayRect(r.x, r.y, r.w, r.h); self.applyAspect();
+        self.applyAspect();                                 // display rect + display mode, once
+        if (!opts.vod && h.onStall) self._watch(true, h, gen);
         a.prepareAsync(function () {
           if (!ok()) return;
+          self.st = 'READY'; if (Diag.cur) Diag.cur.tReady = Date.now();
           try {
-            self.dur = a.getDuration() || 0; a.play();
+            self.dur = a.getDuration() || 0; a.play(); self.st = 'PLAYING';
             if (opts.startMs > 5000) { try { a.seekTo(opts.startMs); } catch (e) {} }
             h.onState('playing'); if (h.onReady) h.onReady();
-          } catch (e) { h.onError(e); }
-        }, function (e) { if (ok()) h.onError(e); });
-      } catch (e) { h.onError(e); }
+          } catch (e) { Diag.error(e); h.onError(e); }
+        }, function (e) { if (ok()) { Diag.error(e); h.onError(e); } });
+      } catch (e) { this.st = 'UNKNOWN'; Diag.error(e); h.onError(e); }
     } else {
       var kind = opts.vod ? 'vod' : 'live'; self._played = false; clearTimeout(self._wd);
       function toAV() {
@@ -460,7 +542,7 @@ var Player = {
         vid.onplaying = vid.onwaiting = vid.onerror = vid.onloadedmetadata = vid.ontimeupdate = vid.onended = null; try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e3) {}
         self.av = true; document.documentElement.classList.remove('h5'); self._open(self.url, h, opts, gen); return true;
       }
-      vid.onplaying = function () { if (ok()) { self._played = true; clearTimeout(self._wd); h.onState('playing'); } };
+      vid.onplaying = function () { if (ok()) { self._played = true; clearTimeout(self._wd); if (!self.firstAt) { self.firstAt = Date.now(); if (!Diag.first) Diag.first = self.firstAt; if (Diag.cur && !Diag.cur.tFirst) Diag.cur.tFirst = self.firstAt; } h.onState('playing'); } };
       vid.onwaiting = function () { if (ok()) h.onState('buffering'); };
       vid.onerror = function () { if (ok() && !toAV()) h.onError(vid.error); };
       if (hasAV) self._wd = setTimeout(function () { if (ok() && !self._played) toAV(); }, 9000);
@@ -475,8 +557,8 @@ var Player = {
       self.applyAspect(); vid.src = url; var p = vid.play(); if (p && p.catch) p.catch(function () {});
     }
   },
-  pause: function () { this.paused = true; if (this.av) { try { webapis.avplay.pause(); } catch (e) {} } else { try { vid.pause(); } catch (e2) {} } },
-  resume: function () { this.paused = false; if (this.av) { try { webapis.avplay.play(); } catch (e) {} } else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } },
+  pause: function () { this.paused = true; if (this.av) { try { webapis.avplay.pause(); if (this.st === 'PLAYING') this.st = 'PAUSED'; } catch (e) {} } else { try { vid.pause(); } catch (e2) {} } },
+  resume: function () { this.paused = false; if (this.av) { try { webapis.avplay.play(); if (this.st === 'PAUSED' || this.st === 'READY') this.st = 'PLAYING'; } catch (e) {} } else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } },
   toggle: function () { if (this.paused) this.resume(); else this.pause(); return this.paused; },
   seek: function (ms) {
     var max = this.dur ? this.dur - 1500 : ms; ms = Math.max(0, Math.min(ms, max)); this.ms = ms;
@@ -537,7 +619,7 @@ function stageMsg(kind, text) {
 var S = {
   screen: '', accounts: Store.get('accounts', []), last: Store.get('lastAcc', ''),
   acc: null, portal: null, channels: [], genres: [], cats: [], catIdx: 0, list: [], chIdx: 0, query: '', zone: 'chan',
-  favs: {}, playing: null, epg: {}, loadTok: 0, numBuf: ''
+  favs: {}, playing: null, epg: {}, epgOrd: [], loadTok: 0, numBuf: '', linkCache: {}
 };
 function saveAccounts() { Store.set('accounts', S.accounts); }
 
@@ -725,13 +807,14 @@ function formAct(act) {
   if (act === 'cancel') { showAccounts(F.acc && F.acc.id); return; }
   if (act === 'del') {
     if (!F.confirmDel) { F.confirmDel = true; Nav.cur.textContent = t('delSure'); return; }
-    S.accounts = S.accounts.filter(function (a) { return a.id !== F.acc.id; }); saveAccounts(); Store.set('fav_' + F.acc.id, null);
+    S.accounts = S.accounts.filter(function (a) { return a.id !== F.acc.id; }); saveAccounts(); Store.set('fav_' + F.acc.id, null); LiveCache.drop(F.acc);
     showAccounts(); toast(t('deleted')); return;
   }
   var err = validateForm();
   if (err) { formStatus('bad', err); return; }
   if (act === 'save') {
     var acc = accountFromForm();
+    if (F.acc && LiveCache.key(F.acc) !== LiveCache.key(acc)) LiveCache.drop(F.acc);      // other server / MAC / user: the saved list is not this account's any more
     if (F.acc) S.accounts = S.accounts.map(function (a) { return a.id === acc.id ? acc : a; }); else S.accounts.push(acc);
     saveAccounts(); showAccounts(acc.id); toast(t('saved')); return;
   }
@@ -756,27 +839,95 @@ function renderLoading(step, errMsg) {
     (errMsg ? '<div class="btns"><div class="btn pri f" data-act="retry">' + esc(t('retry')) + '</div><div class="btn f" data-act="back">' + esc(t('back')) + '</div></div>' : '') + '</div>';
   if (errMsg) Nav.init(s, '[data-act="retry"]');
 }
-function openAccount(acc) {
+function openAccount(acc, opt) {
+  opt = opt || {};
   S.acc = acc; S.last = acc.id; Store.set('lastAcc', acc.id);
   var tok = ++S.loadTok, p = makeClient(acc); S.portal = p;
-  S.channels = []; S.genres = []; S.liveLoaded = false; S.livePromise = null; S.epg = {}; S.playing = null; S.linkCache = {}; S.data = {};
+  S.channels = []; S.genres = []; S.liveLoaded = false; S.livePromise = null; S.epg = {}; S.epgOrd = []; S.playing = null; S.linkCache = {}; S.data = {};
+  S.liveForce = !!opt.force; clearTimeout(revalidate.t);
   S.favs = Store.get('fav_' + acc.id, null) || {};
   go('loading'); renderLoading(t('connecting'));
+  if (!opt.force) LiveCache.peek(acc); else { LiveCache.pk = ''; LiveCache.pp = null; }   // read the saved list from the TV's storage while we connect
   p.connect().then(function () {
     if (tok !== S.loadTok) return;
-    if (T.openHub) T.openHub(); else enterLive();
+    if (opt.resume) { S.pendingCh = Store.get('lastCh_' + acc.id, null); enterLive(); }    // "start with the last channel"
+    else if (T.openHub) T.openHub(); else enterLive();
   }).catch(function (e) { if (tok === S.loadTok && S.screen === 'loading') renderLoading('', errText(e)); });
+}
+
+/* ---- saved channel lists: one per account in IndexedDB. Shown at once on the next start, then refreshed quietly
+ *      in the background (at most every 15 min); the screen only changes if the server's list really changed.
+ *      Only the list is saved (names, numbers, logos, categories) - never stream data, never passwords. ---- */
+var LIVE_FRESH = 15 * 60000, LIVE_MAX_AGE = 7 * 86400000;
+function hashStr(x) { var h = 5381, i; x = String(x); for (i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+var LiveCache = {
+  pk: '', pp: null,
+  key: function (acc) { return 'live:' + acc.id + ':' + hashStr([acc.type || '', acc.portal || '', acc.mac || '', acc.user || ''].join('|')); },
+  peek: function (acc) { var k = this.key(acc); if (this.pk !== k || !this.pp) { this.pk = k; this.pp = IDB.get(k); } return this.pp; },
+  put: function (acc, d) { var k = this.key(acc); this.pk = k; this.pp = Promise.resolve(d); return IDB.set(k, d); },
+  drop: function (acc) { if (!acc) return; var k = this.key(acc); if (this.pk === k) { this.pk = ''; this.pp = null; } IDB.del(k); IDB.del(k.replace(/^live:/, 'epg:')); try { localStorage.removeItem('liveChk_' + acc.id); } catch (e) {} }
+};
+function fetchLive(p) {
+  return Promise.all([p.genres().catch(function () { return []; }), p.channels()]).then(function (r) {
+    var chans = p.normalize(r[1] || []); if (!chans.length) throw mkErr('empty');
+    return { v: 1, t: Date.now(), genres: r[0], channels: chans };
+  });
 }
 function loadLive() {
   if (S.liveLoaded) return Promise.resolve();
   if (S.livePromise) return S.livePromise;
-  var p = S.portal, acc = S.acc;
-  S.livePromise = Promise.all([p.genres().catch(function () { return []; }), p.channels()]).then(function (r) {
+  var p = S.portal, acc = S.acc, force = S.liveForce, t0 = Date.now(); S.liveForce = false;
+  var saved = force ? Promise.resolve(null) : Promise.race([LiveCache.peek(acc), new Promise(function (r) { setTimeout(function () { r(null); }, 1500); })]);   // a slow storage never holds the list back
+  S.livePromise = saved.then(function (c) {
     if (S.acc !== acc) return;
-    var chans = p.normalize(r[1] || []); if (!chans.length) throw mkErr('empty');
-    S.genres = r[0]; S.channels = chans; S.liveLoaded = true;
+    if (c && c.v === 1 && c.channels && c.channels.length && Date.now() - c.t < LIVE_MAX_AGE) {
+      Diag.hit.list++; Diag.list = 'cache'; Diag.listMs = Date.now() - t0;
+      S.genres = c.genres || []; S.channels = c.channels; S.liveLoaded = true;
+      loadEpgCache(acc);
+      if (Date.now() - Store.get('liveChk_' + acc.id, 0) > LIVE_FRESH) { clearTimeout(revalidate.t); revalidate.t = setTimeout(function () { revalidate(acc); }, 3000); }
+      return;
+    }
+    Diag.hit.listMiss++; Diag.list = 'server';
+    return fetchLive(p).then(function (d) {
+      if (S.acc !== acc) return;
+      Diag.listMs = Date.now() - t0;
+      S.genres = d.genres; S.channels = d.channels; S.liveLoaded = true; Store.set('liveChk_' + acc.id, Date.now());
+      loadEpgCache(acc);
+      setTimeout(function () { if (S.acc === acc) LiveCache.put(acc, d); }, 1500);   // saved once the channel has started opening, not in the middle of loading the list
+    });
   }).catch(function (e) { S.livePromise = null; throw e; });
   return S.livePromise;
+}
+function sameLive(d) {
+  var a = S.channels, b = d.channels, i, x, y;
+  if (a.length !== b.length || S.genres.length !== d.genres.length) return false;
+  for (i = 0; i < S.genres.length; i++) if (S.genres[i].id !== d.genres[i].id || S.genres[i].title !== d.genres[i].title) return false;
+  for (i = 0; i < a.length; i++) { x = a[i]; y = b[i]; if (x.id !== y.id || x.name !== y.name || x.number !== y.number || x.cmd !== y.cmd || x.logo !== y.logo || x.genre !== y.genre || x.epg !== y.epg) return false; }
+  return true;
+}
+function revalidate(acc) {
+  if (S.acc !== acc || !S.portal || revalidate.busy) return;
+  revalidate.busy = true; var t0 = Date.now();
+  fetchLive(S.portal).then(function (d) {
+    revalidate.busy = false; if (S.acc !== acc) return;
+    Store.set('liveChk_' + acc.id, Date.now());
+    if (sameLive(d)) { Diag.revalid = '✓  ' + (Date.now() - t0) + ' ms'; return; }
+    Diag.revalid = '↻  ' + d.channels.length;
+    applyFresh(d); setTimeout(function () { if (S.acc === acc) LiveCache.put(acc, d); }, 1500);
+  }, function () { revalidate.busy = false; Diag.revalid = '✗'; });
+}
+/* a newer list arrived while the old one is on screen: swap it in, keeping the category, the focused channel and the playing channel */
+function applyFresh(d) {
+  var pl = S.playing, i, k;
+  if (pl) for (i = 0; i < d.channels.length; i++) if (d.channels[i].id === pl.id) { for (k in d.channels[i]) pl[k] = d.channels[i][k]; d.channels[i] = pl; break; }
+  S.genres = d.genres; S.channels = d.channels;
+  if (chList && catList && (S.screen === 'browse' || S.screen === 'full')) {
+    var cat = S.cats[S.catIdx], catId = cat && cat.id, fc = curCh(), focId = fc && fc.id, ci = 0, fi = 0;
+    buildCats(); for (i = 0; i < S.cats.length; i++) if (S.cats[i].id === catId) ci = i;
+    S.catIdx = ci; filterList(); for (i = 0; i < S.list.length; i++) if (S.list[i].id === focId) fi = i;
+    catList.setItems(S.cats, ci); chList.setItems(S.list, fi); renderNone(); if (S.screen === 'browse') renderNow();
+  }
+  if (T.liveChanged) T.liveChanged();
 }
 function enterLive() {
   var tok = ++S.loadTok;
@@ -849,22 +1000,66 @@ function chRow(c) {
   var r = el('div', 'row ch');
   r.innerHTML = '<span class="num">' + c.number + '</span><span class="logo">' + logoHtml(c) + '</span><span class="meta"><b>' + esc(c.name) + '</b><em class="ev">' + evHtml(c) + '</em></span>' +
     '<span class="pb"><u style="width:' + pbPct(c).toFixed(0) + '%"></u></span><span class="star">' + (isFav(c) ? '★' : '') + '</span><span class="eq"><u></u><u></u><u></u></span>';
-  if (!S.epg[c.id]) rowEpg(c, r);
+  if (!epgFresh(S.epg[c.id])) rowEpg(c, r);
   return r;
+}
+/* ---- programme guide cache: a channel's guide stays valid until its current programme ends (2 - 30 min),
+ *      "no guide" is asked again after 10 min, at most 700 channels are kept in memory, and the guide of the
+ *      channels you looked at is saved so it shows at once on the next start ---- */
+var EPG_MAX = 700;
+function epgExp(l) {
+  var n = Date.now(), s = n / 1000, i, e;
+  if (!l || !l.length) return n + 600000;
+  for (i = 0; i < l.length; i++) { e = l[i]; if (e.start && e.stop && e.start <= s && s < e.stop) return Math.max(n + 120000, Math.min(e.stop * 1000, n + 1800000)); }
+  return n + 300000;
+}
+function epgFresh(l) { return !!(l && l._x && Date.now() < l._x); }
+function epgPut(id, l, quiet) {
+  l._x = l._x || epgExp(l);
+  if (!S.epg[id]) S.epgOrd.push(id);
+  S.epg[id] = l;
+  if (S.epgOrd.length > EPG_MAX) {
+    var pid = S.playing && S.playing.id, drop = S.epgOrd.splice(0, S.epgOrd.length - EPG_MAX + 150), i;
+    for (i = 0; i < drop.length; i++) { if (drop[i] === pid) S.epgOrd.push(pid); else delete S.epg[drop[i]]; }
+  }
+  if (!quiet) epgSaveSoon();
+}
+function epgSaveSoon() { if (!epgSaveSoon.t) epgSaveSoon.t = setTimeout(function () { epgSaveSoon.t = 0; epgSave(); }, 8000); }
+function epgSave() {
+  var acc = S.acc; if (!acc || !S.epgOrd) return;
+  var out = {}, n = 0, s = Date.now() / 1000, ids = S.epgOrd, i, j, l, keep;
+  for (i = ids.length - 1; i >= 0 && n < 400; i--) {
+    l = S.epg[ids[i]]; if (!l || !l.length) continue; keep = [];
+    for (j = 0; j < l.length && keep.length < 4; j++) if (l[j].stop > s) keep.push({ name: l[j].name, start: l[j].start, stop: l[j].stop, desc: String(l[j].desc || '').slice(0, 300) });
+    if (keep.length) { out[ids[i]] = keep; n++; }
+  }
+  IDB.set(LiveCache.key(acc).replace(/^live:/, 'epg:'), { t: Date.now(), m: out });
+}
+function loadEpgCache(acc) {
+  IDB.get(LiveCache.key(acc).replace(/^live:/, 'epg:')).then(function (d) {
+    if (!d || !d.m || S.acc !== acc) return;
+    var s = Date.now() / 1000, k, l, n = 0;
+    for (k in d.m) { if (S.epg[k]) continue; l = (d.m[k] || []).filter(function (e) { return e.stop > s; }); if (!l.length) continue; l._t = d.t; epgPut(k, l, true); n++; }
+    Diag.epgSaved = n;
+    if (n && S.screen === 'browse') { renderNow(); if (chList) { chList.clear(); chList.render(); } }
+  });
 }
 /* lazy per-row EPG: only visible rows, 3 at a time, stale rows skipped */
 var epgQ = [], epgBusy = 0, epgInfl = {};
 function epgFetch(ch, cb) {
-  var have = S.epg[ch.id]; if (have && have._t && Date.now() - have._t < 120000) { cb(have); return; }
+  var have = S.epg[ch.id]; if (epgFresh(have)) { Diag.hit.epg++; cb(have); return; }
   if (epgInfl[ch.id]) { epgInfl[ch.id].push(cb); return; }
-  epgInfl[ch.id] = [cb];
-  var done = function (l) { l = l || []; l._t = Date.now(); S.epg[ch.id] = l; var cbs = epgInfl[ch.id]; delete epgInfl[ch.id]; for (var i = 0; i < cbs.length; i++) cbs[i](l); };
+  epgInfl[ch.id] = [cb]; Diag.hit.epgMiss++;
+  var done = function (l) { l = l || []; l._t = Date.now(); l._x = 0; epgPut(ch.id, l); var cbs = epgInfl[ch.id]; delete epgInfl[ch.id]; for (var i = 0; i < cbs.length; i++) cbs[i](l); };
   try { S.portal.epg(ch).then(function (l) { return (l && l.length) || !T.epgMore ? l : T.epgMore(ch); }).then(done, function () { done([]); }); } catch (e) { done([]); }
 }
 function rowEpg(c, r) {
-  r.__c = c; epgQ.push(r); clearTimeout(rowEpg.t); rowEpg.t = setTimeout(pumpEpg, 180);
+  r.__c = c; epgQ.push(r); rowEpg.last = Date.now(); clearTimeout(rowEpg.t); rowEpg.t = setTimeout(pumpEpg, 180);
+  if (epgQ.length > 60) epgQ = epgQ.filter(function (x) { return !!x.parentNode; });
 }
 function pumpEpg() {
+  var quiet = Date.now() - (rowEpg.last || 0);
+  if (quiet < 250) { clearTimeout(rowEpg.t); rowEpg.t = setTimeout(pumpEpg, 260 - quiet); return; }   // still scrolling: only the rows you stop on are asked for
   while (epgBusy < 3 && epgQ.length) {
     var r = epgQ.shift(); if (!r.parentNode || S.screen !== 'browse') continue;
     (function (r, c) { epgBusy++; epgFetch(c, function () { epgBusy--; var ev = r.parentNode && r.querySelector('.ev'); if (ev) { ev.innerHTML = evHtml(c); var pu = r.querySelector('.pb u'); if (pu) pu.style.width = pbPct(c).toFixed(0) + '%'; } pumpEpg(); }); })(r, r.__c);
@@ -974,12 +1169,15 @@ function renderNow() {
     h += '</div>';
   }
   box.innerHTML = h;
-  if (!S.epg[c.id]) epgFetch(c, function () { if (S.screen === 'browse' && (curCh() || {}).id === c.id) renderNow(); });
+  clearTimeout(renderNow.e);
+  if (!epgFresh(S.epg[c.id])) renderNow.e = setTimeout(function () {                  // the focus has to rest a moment: no guide request for every row passed while scrolling
+    if (c !== curCh() && c !== S.playing) return;
+    epgFetch(c, function () { if (S.screen === 'browse' && (curCh() || {}).id === c.id) renderNow(); });
+  }, S.screen === 'browse' && c !== S.playing ? 300 : 0);
   if (S.screen === 'full') renderOsd();
 }
 function loadEpg(ch) {
-  var have = S.epg[ch.id]; if (have && have._t && Date.now() - have._t < 120000) return;
-  S.portal.epg(ch).then(function (l) { return (l && l.length) || !T.epgMore ? l : T.epgMore(ch); }).then(function (l) { l = l || []; l._t = Date.now(); S.epg[ch.id] = l; if (S.playing && S.playing.id === ch.id) { renderNow(); if (S.screen === 'full' && $('#s-full').classList.contains('show')) renderOsd(); } });
+  epgFetch(ch, function () { if (S.playing && S.playing.id === ch.id) { renderNow(); if (S.screen === 'full' && $('#s-full').classList.contains('show')) renderOsd(); } });
 }
 function clock() {
   var c = $('#clock'); if (!c) return; var d = new Date(); c.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); var dv = $('#datev'); if (dv) dv.textContent = dateTxt();
@@ -988,33 +1186,77 @@ function clock() {
 
 /* tuning (link cache + prefetch => no waiting on create_link) */
 function getLink(ch) {
-  var c = S.linkCache[ch.id], n = Date.now();
-  if (c && n - c.t < 40000) return c.p;
-  var p = S.portal.link(ch); S.linkCache[ch.id] = { t: n, p: p }; p.catch(function () { delete S.linkCache[ch.id]; }); return p;
+  var c = S.linkCache[ch.id], n = Date.now(), k;
+  if (c && n - c.t < 40000) { Diag.hit.link++; return c.p; }
+  Diag.hit.linkMiss++;
+  var p = S.portal.link(ch); S.linkCache[ch.id] = { t: n, p: p }; p.catch(function () { delete S.linkCache[ch.id]; });
+  getLink.n = (getLink.n || 0) + 1; if (getLink.n % 25 === 0) for (k in S.linkCache) if (n - S.linkCache[k].t > 40000) delete S.linkCache[k];
+  return p;
 }
 function schedulePrefetch() {
   clearTimeout(schedulePrefetch.t);
   schedulePrefetch.t = setTimeout(function () { var c = chList && curCh(); if (c && S.acc && S.acc.type !== 'xtream') getLink(c); }, 160);
 }
-function tune(ch, now) {
+function afterPaint(fn) { if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(fn, 0); }); else setTimeout(fn, 16); }
+/* OK / number keys open a channel at once. CH+/CH- (and ▲▼ in full screen) show the new channel at once but only open
+ * its stream when the presses stop for ZAP_MS: ten quick presses = one stream opened, not ten.
+ * A live stream that fails, ends or freezes is reopened with a fresh link: 3 quick tries (1 s, 3 s, 6 s), then every 15 s
+ * for about two more minutes while the channel stays on screen. A channel that never started gets one retry only. */
+var ZAP_MS = 250, RETRY_MS = [1000, 3000, 6000], RETRY_SLOW = 15000, RETRY_MAX = 11;
+function tune(ch, now, attempt) {
+  attempt = attempt || 0;
   S.playing = ch; clearTimeout(tune.s); tune.s = setTimeout(function () { Store.set('lastCh_' + S.acc.id, ch.id); }, 600);
-  if (S.screen === 'full') S.listDirty = true; else { chList.render(); renderNow(); clearTimeout(tune.o); tune.o = setTimeout(function () { if (S.screen !== 'full' && S.playing === ch) renderOsd(); }, 700); }
-  clearTimeout(tune.t); Player.stop(); stageMsg('load', t('tuning'));
-  tune.t = setTimeout(function () {
-    var gen0 = ++tune.n;
+  if (!attempt) {
+    tune.rc = 0; tune.played = false; tune.okAt = 0; tune.failed = false; Diag.tunes++;
+    if (S.screen === 'full') S.listDirty = true; else { chList.render(); renderNow(); clearTimeout(tune.o); tune.o = setTimeout(function () { if (S.screen !== 'full' && S.playing === ch) renderOsd(); }, 700); }
+  }
+  clearTimeout(tune.t); clearTimeout(tune.pf);
+  var gen0 = ++tune.n, rc = Diag.cur && attempt ? Diag.cur.rc : 0;
+  Diag.cur = { name: ch.name, t0: Date.now(), buf: 0, bufMs: 0, rc: attempt ? Math.max(rc, attempt) : 0, proto: '' };
+  stageMsg('load', attempt ? t('reconn') + ' (' + attempt + ')' : t('tuning'));
+  if (now || attempt) { Player.stop(); start(); }
+  else {
+    if (!tune.freed) { tune.freed = true; afterPaint(function () { if (tune.freed) Player.stop(); }); }   // the old channel is left: free it (and its server connection) once, right after this key's screen update
+    if (S.acc.type !== 'xtream') tune.pf = setTimeout(function () { if (gen0 === tune.n) getLink(ch); }, 110);
+    tune.t = setTimeout(start, ZAP_MS);
+  }
+  function start() {
+    if (gen0 !== tune.n || S.playing !== ch) return;
+    var dc = Diag.cur; tune.freed = false;
     getLink(ch).then(function (url) {
       if (gen0 !== tune.n || S.playing !== ch) return;
+      if (dc) dc.tLink = Date.now();
       if (T.Subs) T.Subs.reset();
       Player.play(url, {
-        onState: function (st) { if (st === 'buffering') stageMsg('load', t('buffering')); else if (st === 'playing') stageMsg(null); },
+        onState: function (st) {
+          if (gen0 !== tune.n) return;
+          if (st === 'buffering') stageMsg('load', t('buffering'));
+          else if (st === 'playing') { stageMsg(null); if (!tune.okAt) { tune.played = true; tune.okAt = Date.now(); } }
+        },
         onReady: function () { if (gen0 === tune.n && T.Subs) T.Subs.ready(); },
-        onError: function () { stageMsg('err', t('playErr')); if (S.screen === 'full') showOsd(6000); }
+        onError: function (e) { tuneFail(ch, gen0, e); },
+        onStall: function (why) { tuneFail(ch, gen0, why); }
       }, { onSub: function (txt, d) { if (gen0 === tune.n && T.Subs) T.Subs.cue(txt, d); } });
-    });
+    }, function (e) { tuneFail(ch, gen0, e || 'link'); });
     loadEpg(ch);
-  }, now ? 0 : 45);
+  }
 }
 tune.n = 0;
+function tuneFail(ch, gen0, why) {
+  if (gen0 !== tune.n || S.playing !== ch) return;
+  Diag.error(why);
+  if (tune.okAt && Date.now() - tune.okAt > 20000) tune.rc = 0;          // it played fine for a while: a fresh set of attempts
+  var max = tune.played ? RETRY_MAX : 1;
+  if (tune.rc < max) {
+    var n = tune.rc++; Diag.reconnects++; tune.okAt = 0;
+    delete S.linkCache[ch.id]; Player.stop();
+    stageMsg('load', t('reconn') + ' (' + (n + 1) + ')');
+    clearTimeout(tune.t); tune.t = setTimeout(function () { if (gen0 === tune.n && S.playing === ch) tune(ch, true, n + 1); }, n < RETRY_MS.length ? RETRY_MS[n] : RETRY_SLOW);
+    return;
+  }
+  tune.failed = true; Player.stop();
+  stageMsg('err', t('playErr') + '\n' + t('retryOk')); if (S.screen === 'full') showOsd(6000);
+}
 
 /* ---- fullscreen ---- */
 var osdTimer;
@@ -1063,6 +1305,7 @@ function showOsd(ms) {
 function ensureQ(cb) {
   var u = Player.master || Player.url, p0 = S.playing;
   if (!u || Quality.cache[u] || !Quality.isHls(u)) { if (cb) cb(); return; }
+  if (!cb && !Player.firstAt) { clearTimeout(ensureQ.t); ensureQ.t = setTimeout(function () { if (S.playing === p0 && S.screen === 'full') ensureQ(); }, 1500); return; }   // let the stream start first
   Quality.load(u).then(function () { if (S.playing === p0 && S.screen === 'full' && $('#s-full').classList.contains('show')) renderOsd(); if (cb) cb(); });
 }
 /* ◄ lower / ► raise the quality while watching live (restarts the stream on the chosen variant; remembered as the default) */
@@ -1113,7 +1356,7 @@ function browseKey(k) {
   if (k === 'red') { toggleFav(z === 'chan' ? curCh() : null); return; }
   if (k === 'green') { setZone('search'); return; }
   if (k === 'yellow') { toHub(); return; }
-  if (k === 'blue') { Player.stop(); openAccount(S.acc); return; }
+  if (k === 'blue') { Player.stop(); openAccount(S.acc, { force: true }); return; }
   if (k === 'chup') { zap(-1); return; }
   if (k === 'chdown') { zap(1); return; }
   if (k === 'info') { return; }
@@ -1122,7 +1365,7 @@ function browseKey(k) {
     else if (k === 'down') { chList.setFocus(chList.focus + 1); soonNow(); }
     else if (k === 'right') setZone('cat');
     else if (k === 'left') { if (S.playing) goFull(); }
-    else if (k === 'ok') { var c = curCh(); if (!c) return; if (S.playing && S.playing.id === c.id) goFull(); else tune(c, true); }
+    else if (k === 'ok') { var c = curCh(); if (!c) return; if (S.playing && S.playing.id === c.id && !tune.failed) goFull(); else tune(c, true); }
   } else if (z === 'cat') {
     if (k === 'up') { if (S.catIdx > 0) applyCat(S.catIdx - 1); }
     else if (k === 'down') { if (S.catIdx < S.cats.length - 1) applyCat(S.catIdx + 1); }
@@ -1137,7 +1380,7 @@ function fullKey(k) {
   if (k === 'back') { leaveFull(); return; }
   if (k === 'up' || k === 'chup') { zap(-1); return; }
   if (k === 'down' || k === 'chdown') { zap(1); return; }
-  if (k === 'ok') { leaveFull(); return; }
+  if (k === 'ok') { if (tune.failed && S.playing) { tune(S.playing, true); return; } leaveFull(); return; }
   if (k === 'left') { qStep(-1); return; }
   if (k === 'right') { qStep(1); return; }
   if (k === 'info') { showOsd(6000); return; }
@@ -1242,12 +1485,22 @@ document.addEventListener('keydown', function (e) {
   if (e.repeat) { var nw = Date.now(); if (nw - lastRep < 70) return; lastRep = nw; }
   handle(k);
 });
+/* leaving the app: a LIVE channel on the TV is closed (frees the tuner/decoder and the provider's connection) and reopened
+ * with a fresh link on return - Stalker links expire. Movies keep AVPlay's suspend / restore so they continue at the same second. */
+var bgLive = null;
 document.addEventListener('visibilitychange', function () {
   flushRun();
   if (document.hidden) { var rr = Store.get('run', null); if (rr) { rr.bg = 1; Store.set('run', rr); } }
   else { var r2 = Store.get('run', null); if (r2 && r2.bg) { delete r2.bg; Store.set('run', r2); } }
-  if (document.hidden) { if (Player.av) { try { webapis.avplay.suspend(); } catch (e) {} } }
-  else if (Player.av && Player.active) { try { webapis.avplay.restore(); } catch (e) {} }
+  if (!Player.av) return;
+  if (document.hidden) {
+    var live = S.playing && (S.screen === 'browse' || S.screen === 'full') && !(Player.opts && Player.opts.vod);
+    if (live && !window.ANDROID_APP) { bgLive = S.playing; clearTimeout(tune.t); tune.n++; Player.stop(); }
+    else if (Player.active && (Player.st === 'PLAYING' || Player.st === 'PAUSED' || Player.st === 'READY')) { try { webapis.avplay.suspend(); Player.suspended = true; } catch (e) {} }
+  } else if (bgLive) {
+    var c = bgLive; bgLive = null;
+    if (S.playing === c && (S.screen === 'browse' || S.screen === 'full')) tune(c, true);
+  } else if (Player.suspended) { Player.suspended = false; try { webapis.avplay.restore(); } catch (e) {} }
 });
 
 /* ---- shared API for media.js ---- */
@@ -1257,7 +1510,8 @@ var T = window.__tv = {
   showAccounts: showAccounts, saveAccounts: saveAccounts, enterLive: enterLive, loadLive: loadLive, openAccount: openAccount, showRelay: showSettings, showFields: showFields,
   showForm: showForm, Portal: Portal, Xtream: Xtream, cleanCmd: cleanCmd, stageMsg: stageMsg, SCREENS: SCREENS, errText: errText,
   scale: function () { return SCALE; }, cw: function () { return CW; }, scrollLive: scrollLive, tapLive: tapLive, swipeLive: swipeLive, handleKey: handle, hasAV: hasAV, engineMode: engineMode, engineIsAV: engineIsAV, applyEngine: applyEngine, getLang: function () { return lang; }, setLang: function (l) { lang = l; Store.set('lang', l); applyLang(); },
-  loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null
+  loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null,
+  Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null
 };
 
 /* ---- boot (+ crash diagnostics: if the last run never exited cleanly, remember on which screen) ---- */
@@ -1269,7 +1523,10 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
 })();
 applyLang();
 T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2;
-showAccounts();
+/* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */
+var lastA = Prefs.startLast && !T.crashed && S.last ? S.accounts.filter(function (a) { return a.id === S.last; })[0] : null;
+if (lastA) { go('loading'); renderLoading(t('connecting')); setTimeout(function () { openAccount(lastA, { resume: true }); }, 0); }
+else showAccounts();
 if (T.crashed) setTimeout(function () { toast(t('crashed') + ' (' + T.crashed + ')', 4500); }, 800);
 window.__stalker = { S: S, Nav: Nav };
 })();

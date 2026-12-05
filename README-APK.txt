@@ -20,3 +20,8 @@ Internet subtitles: Settings -> Subtitles -> Internet subtitles (OpenSubtitles) 
 (GitHub Pages of this repo) that encrypts the text on the phone with this device's own key and writes it to phone.txt
 (branch "phone"); the app reads and decrypts it within about 15 seconds. One-time: Settings -> Pages -> Branch: main, /docs.
 An optional GitHub token saved in that page makes sending one tap. Settings can switch this back to ntfy.
+Speed (3.7.0): the channel list of each account is saved on the device and shows at once on the next start (it refreshes itself
+in the background, at most every 15 minutes; the Blue key in the list forces a full reload). Quick CH+/CH- presses open only the
+channel you stop on. A live channel that drops, ends or freezes reconnects by itself (3 tries). Settings -> Playback ->
+"Start with the last channel" opens the last account and channel straight away. Settings -> Performance diagnostics shows
+opening times, stalls, reconnects, cache use and server request times (no links, passwords or MAC).
