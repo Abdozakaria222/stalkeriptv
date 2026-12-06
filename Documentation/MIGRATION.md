@@ -19,9 +19,12 @@
   profile as last time). Never uninstall first: uninstalling deletes the app's data. The app id has never changed.
   If the installer reports *author certificate not match*, stop: the old app was signed with another certificate.
 - **Android**: install the new APK over the old one (same package `com.abdo.stalkertv`, same signing key from CI).
-- **Windows**: the installer keeps the `profile` folder; the zip version keeps it if you unpack over the old folder.
-  Moving from the zip folder to the installed folder: save a backup in the old one and restore it in the new one
-  (or copy the `profile` folder).
+- **Windows**: your data is the `profile` folder next to `StalkerTV.exe`. Unpacking a new zip over the old folder keeps
+  it, and so does installing a new version with the installer over an earlier install.
+  Moving from the zip folder to the installer (installed to `%LOCALAPPDATA%\Programs\StalkerTV`): from 3.8.0 on, save a
+  backup in the old folder and restore it in the installed app. Coming from 3.7.0 or older (no backup button yet): close
+  the app, install, then copy the old `profile` folder into the install folder before the first start.
+  The installer is not code-signed, so Windows SmartScreen may warn: *More info → Run anyway*.
 
 The data format did not change in 3.7.0 / 3.8.0 (only keys were added), so no migration step runs.
 
