@@ -238,13 +238,83 @@ async function navTour(browser) {
   await viol(page, 'nav'); await x.ctx.close(); return { ok: ok, steps: steps.join('  ') };
 }
 
+/* ---------- 3.8: M3U playlists, account options, backup ---------- */
+function navTo(page, sel) { return page.evaluate(function (q) { var r = document.querySelector('#s-' + window.__stalker.S.screen); var e = document.querySelector(q); if (!e) return false; window.__stalker.Nav.init(r, q); return true; }, sel); }
+function txt(page, sel) { return page.evaluate(function (q) { var e = document.querySelector(q); return e ? e.textContent : null; }, sel); }
+async function waitTxt(page, sel, re, ms) { var t0 = Date.now(), v = ''; while (Date.now() - t0 < (ms || 15000)) { v = await txt(page, sel); if (v && re.test(v)) return v; await sleep(50); } return 'TIMEOUT: ' + v; }
+async function m3uFlow(browser) {
+  var ok = await (async function () { var c = await newCtx(browser), p = await open(c); var has = await p.evaluate(function () { return !!(window.__tv && window.__tv.M3U); }); await c.close(); return has; })();
+  if (!ok) return 'n/a (no M3U in this build)';
+  await cfg({ n: 500, vod: 20, m3uOrder: 'fwd', m3uExtra: 0, down: 0 });
+  var ctx = await newCtx(browser, { accounts: [], lastAcc: '' }), page = await open(ctx), out = {};
+  await waitScr(page, 'accounts');
+  await navTo(page, '.card.add'); await press(page, 'Enter'); await waitScr(page, 'form');
+  await navTo(page, '[data-act="type"][data-v="m3u"]'); await press(page, 'Enter'); await sleep(200);
+  out.formHasUrl = await page.evaluate(function () { return !!document.querySelector('#in-portal') && !document.querySelector('#in-mac'); });
+  await page.evaluate(function (u) { document.querySelector('#in-name').value = 'My M3U'; document.querySelector('#in-portal').value = u; }, BASE + 'm3u/list.m3u');
+  await navTo(page, '[data-act="test"]'); var t0 = Date.now(); await press(page, 'Enter');
+  out.test = await waitTxt(page, '#fstatus', /✓|✗/, 20000); out.testMs = Date.now() - t0;
+  await navTo(page, '[data-act="save"]'); await press(page, 'Enter'); await waitScr(page, 'accounts'); await sleep(200);
+  out.card = await txt(page, '.card[data-act="open"] .tag');
+  await navTo(page, '.card[data-act="open"]'); await press(page, 'Enter'); await waitScr(page, 'hub', 20000); await sleep(300);
+  t0 = Date.now(); await press(page, 'Enter'); await waitScr(page, 'browse', 30000); out.liveListMs = Date.now() - t0;
+  out.channels = await page.evaluate(function () { return window.__stalker.S.channels.length; });
+  out.groups = await page.evaluate(function () { return window.__stalker.S.genres.length; });
+  var tE = await press(page, 'Enter'); var f = await waitFrame(page, tE, 15000); out.okToFrame = f ? Math.round(f.t - tE) : null;
+  out.guide = await (async function () { var t1 = Date.now(); while (Date.now() - t1 < 15000) { var g = await page.evaluate(function () { var S = window.__stalker.S, l = S.playing && S.epg[S.playing.id]; return l && l.length ? l[0].name : ''; }); if (g) return g; await sleep(200); } return 'none'; })();
+  await press(page, 'ArrowDown'); await sleep(300); await press(page, 'F1'); await sleep(300);           // red = favourite
+  var fav = await page.evaluate(function () { return Object.keys(window.__stalker.S.favs); });
+  out.favId = fav[0] || null;
+  /* the provider reorders the list and adds channels; "refresh" from the account options */
+  await cfg({ m3uOrder: 'rev', m3uExtra: 3 });
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await press(page, 'Escape'); await waitScr(page, 'accounts', 8000); await sleep(200);
+  await navTo(page, '.card[data-act="open"]'); await press(page, 'F3'); await waitScr(page, 'form'); await sleep(150);   // yellow = options
+  out.menu = await page.evaluate(function () { return [].map.call(document.querySelectorAll('#s-form .btn'), function (b) { return b.getAttribute('data-act'); }).join(','); });
+  await navTo(page, '[data-act="am-refresh"]'); await press(page, 'Enter'); out.refresh = await waitTxt(page, '#fstatus', /✓|✗/, 20000);
+  await navTo(page, '[data-act="am-test"]'); await press(page, 'Enter'); out.menuTest = await waitTxt(page, '#fstatus', /✓.*ms|✗/, 20000);
+  await navTo(page, '[data-act="am-def"]'); await press(page, 'Enter'); await sleep(150);
+  await press(page, 'Escape'); await waitScr(page, 'accounts'); out.defaultTag = await txt(page, '.card[data-act="open"] .tag'); out.status = await txt(page, '.card[data-act="open"] .st');
+  await navTo(page, '.card[data-act="open"]'); await press(page, 'Enter'); await waitScr(page, 'hub', 20000); await sleep(300); await press(page, 'Enter'); await waitScr(page, 'browse', 30000); await sleep(400);
+  out.afterRefresh = await page.evaluate(function (id) { var S = window.__stalker.S; return { channels: S.channels.length, favKept: !!S.favs[id] && S.channels.some(function (c) { return c.id === id; }) }; }, out.favId);
+  /* movies and series from the playlist */
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await sleep(300);
+  await press(page, 'ArrowRight'); await sleep(150); await press(page, 'Enter'); await waitScr(page, 'lib', 8000); await sleep(1200);
+  out.movieCats = await page.evaluate(function () { return [].map.call(document.querySelectorAll('#s-lib .row, #s-lib .cat, #s-lib .li'), function (e) { return e.textContent.trim(); }).slice(0, 6).join(' | '); });
+  await press(page, 'ArrowRight'); await sleep(500); await press(page, 'Enter'); await waitScr(page, 'detail', 8000); await sleep(600);
+  var tm = await press(page, 'Enter'); await waitScr(page, 'vod', 8000); f = await waitFrame(page, tm, 20000); out.movieToFrame = f ? Math.round(f.t - tm) : null;
+  out.movieUrl = await page.evaluate(function () { return window.__sim.url.replace(/^.*\/movie\//, '/movie/'); });
+  await press(page, 'Escape'); await sleep(800);
+  await viol(page, 'm3u'); await ctx.close(); return out;
+}
+async function backupTest(browser) {
+  var ok = await (async function () { var c = await newCtx(browser), p = await open(c); var has = await p.evaluate(function () { return !!(window.__tv && window.__tv.Backup); }); await c.close(); return has; })();
+  if (!ok) return 'n/a (no backup in this build)';
+  var ctx = await newCtx(browser, { fav_a1: { '1005': 1, '1010': 1 }, hist_a1: [{ id: 'm1' }] }), page = await open(ctx), out = {};
+  await waitScr(page, 'accounts');
+  var made = await page.evaluate(function () { return Promise.all([window.__tv.Backup.make(''), window.__tv.Backup.make('s3cret!')]); });
+  out.plainHasData = /"accounts"/.test(made[0]); out.lockedHidesData = !/u1|00:1A:79/.test(made[1]) && /AES-GCM/.test(made[1]);
+  out.wrongPass = await page.evaluate(function (x) { return window.__tv.Backup.read(x, 'nope').then(function () { return 'opened?!'; }, function (e) { return e.message; }); }, made[1]);
+  out.rightPass = await page.evaluate(function (x) { return window.__tv.Backup.read(x, 's3cret!').then(function (d) { return Object.keys(d).length; }, function (e) { return 'ERR ' + e.message; }); }, made[1]);
+  await ctx.close();
+  /* restore into a TV that already has one of the two accounts + its own favourite */
+  var ctx2 = await newCtx(browser, { accounts: [ACCS()[1]], fav_a2: { '77': 1 }, lastAcc: 'a2' }), p2 = await open(ctx2);
+  await waitScr(p2, 'accounts');
+  out.restore = await p2.evaluate(function (x) {
+    return window.__tv.Backup.read(x, 's3cret!').then(function (d) {
+      var added = window.__tv.Backup.apply(d), acc = JSON.parse(localStorage.getItem('accounts'));
+      return { added: added, total: acc.length, favA1: JSON.parse(localStorage.getItem('fav_a1') || '{}'), favA2: JSON.parse(localStorage.getItem('fav_a2') || '{}') };
+    });
+  }, made[1]);
+  await ctx2.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['longRun', longRun], ['nav', navTour]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

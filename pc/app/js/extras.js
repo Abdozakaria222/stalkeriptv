@@ -68,6 +68,9 @@ function parseAccount(text) {
     var o = m[0].match(/^(https?:\/\/[^\/]+)/i);
     return { type: 'xtream', name: name, portal: o ? o[1] : '', user: qparam(m[0], 'username'), pass: qparam(m[0], 'password'), mac: '' };
   }
+  // a plain M3U / M3U8 playlist: "m3u: http://..." or a link that ends in .m3u / .m3u8 (Xtream get.php links were handled above)
+  m = text.match(/(?:^|\s)m3u8?\s*[:=]\s*(https?:\/\/\S+)/i) || text.match(/(https?:\/\/[^\s]+?\.m3u8?(?:\?[^\s]*)?)(?:\s|$)/i);
+  if (m) { var eg = text.match(/(?:^|\s)(?:epg|xmltv)\s*[:=]\s*(https?:\/\/\S+)/i); return { type: 'm3u', name: name, portal: m[1], mac: '', epgUrl: eg ? eg[1] : '' }; }
   var free = [], i;
   rest.join(' ').replace(/[|,;]/g, ' ').split(/\s+/).forEach(function (x) {
     var lm = x.match(/^(name|server|host|portal|url|user|username|login|pass|password|pwd|mac)[:=](\S+)$/i);
@@ -383,12 +386,13 @@ function poll(tok, first) {
     }, function () { if (tok !== Q.tok || S.screen !== 'qr') return; Q.vi = (idx + 1) % pu.list.length; if (++Q.fails >= pu.list.length) setNote(t('qrNoNet') + ' — ' + Q.err, true); poll(tok); });
   }, first ? 1200 : Q.fails > 0 && Q.fails < n ? 1500 : Q.fails ? 8000 : 5000);   // ntfy allows 60 requests, then about one every 10 s per home connection
 }                                                                                   // (more gets "429" and a pause); a failed way is retried at once another way
-function same(a, b) { return a.type === b.type && String(a.portal).toLowerCase() === String(b.portal).toLowerCase() && (a.type === 'xtream' ? a.user === b.user : String(a.mac).toUpperCase() === String(b.mac).toUpperCase()); }
+function same(a, b) { return a.type === b.type && String(a.portal).toLowerCase() === String(b.portal).toLowerCase() && (a.type === 'xtream' ? a.user === b.user : a.type === 'm3u' ? true : String(a.mac).toUpperCase() === String(b.mac).toUpperCase()); }
 function received(list) {
   stopPoll(); var last = '', n = 0, i;
   list.forEach(function (a, k) {
     var acc = { id: 'a' + Date.now().toString(36) + k, type: a.type, name: String(a.name || '').trim(), portal: String(a.portal).trim() };
     if (acc.type === 'xtream') { acc.user = a.user; acc.pass = a.pass; acc.fmt = 'ts'; acc.mac = ''; }
+    else if (acc.type === 'm3u') { acc.src = 'url'; acc.mac = ''; acc.epgUrl = a.epgUrl || ''; }
     else { acc.mac = a.mac; acc.sn = ''; acc.dev1 = ''; acc.dev2 = ''; acc.relay = ''; }
     if (!acc.name) acc.name = 'IPTV ' + (S.accounts.length + 1);
     var found = -1; for (i = 0; i < S.accounts.length; i++) if (same(S.accounts[i], acc)) found = i;
@@ -493,5 +497,5 @@ T.keys.qr = function (k) {
   if (k === 'ok' && Q.pending && Q.pending.length) { var l = Q.pending; Q.pending = null; received(l); return; }
   if (k === 'yellow') openQr();
 };
-if (S.screen === 'accounts') T.showAccounts(S.last);
+if (S.screen === 'accounts') T.showAccounts();   // focus: the default account, else the last one
 })();

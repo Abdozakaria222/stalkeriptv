@@ -7,14 +7,14 @@ It serves the very same app that runs on the Samsung TV and adds two things a br
 ffmpeg is optional: without it only files the browser can play by itself (mp4 / webm) work.
 Run:  python StalkerTV.py        (options: --port N, --no-browser, --keep, --app)
 """
-import os, sys, json, time, ssl, socket, shutil, subprocess, threading, webbrowser
+import os, re, sys, json, time, ssl, socket, shutil, subprocess, threading, webbrowser
 import urllib.request, urllib.parse, urllib.error, zipfile, tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FROZEN = getattr(sys, 'frozen', False)          # True when packed as StalkerTV.exe (PyInstaller)
 HERE = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(getattr(sys, '_MEIPASS', HERE), 'app') if FROZEN else os.path.join(HERE, 'app')
-VERSION = '3.7.0-pc'
+VERSION = '3.8.0-pc'
 if sys.stdout is None or sys.stderr is None:    # windowless exe (no console): keep prints from crashing, log to a file instead
     try:
         _lf = open(os.path.join(HERE, 'StalkerTV.log'), 'w', encoding='utf-8', buffering=1)
@@ -64,9 +64,25 @@ MIME = {'.html': 'text/html; charset=utf-8', '.js': 'application/javascript; cha
         '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon', '.xml': 'application/xml'}
 
 
+_MASKS = [
+    (re.compile(r'(/(?:live|movie|series|timeshift)/)[^/\s]+/[^/\s]+/', re.I), r'\1***/***/'),          # Xtream stream paths: /live/USER/PASS/
+    (re.compile(r'((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"\']+', re.I), r'\1***'),
+    (re.compile(r'\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b'), '**:**:**:**:**:**'),                    # MAC addresses
+    (re.compile(r'(Bearer\s+)[^\s"\']+', re.I), r'\1***'),
+]
+
+
+def mask(text):
+    """logs never show passwords, tokens or MAC addresses"""
+    text = str(text)
+    for rx, rep in _MASKS:
+        text = rx.sub(rep, text)
+    return text
+
+
 def log(*a):
     try:
-        print(*a, flush=True)
+        print(*[mask(x) for x in a], flush=True)
     except Exception:
         pass
 
@@ -955,6 +971,8 @@ class H(BaseHTTPRequestHandler):
             body = self.rfile.read(n) if n > 0 else b''
             if u.path == '/p':
                 return self.proxy(q, body)
+            if u.path == '/api/save':
+                return self.save_file(q, body)
             self.send_response(404)
             self.cors()
             self.end_headers()
@@ -968,6 +986,16 @@ class H(BaseHTTPRequestHandler):
                 self.wfile.write(str(e).encode('utf-8', 'replace'))
             except Exception:
                 pass
+
+    def save_file(self, q, body):
+        """backups from the app: written to Downloads\\StalkerTV (never anywhere else)"""
+        name = re.sub(r'[\\/:*?"<>|\x00-\x1f]', '_', (q.get('name') or ['backup.json'])[0])[:120] or 'backup.json'
+        folder = os.path.join(os.path.expanduser('~'), 'Downloads', 'StalkerTV')
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, name)
+        with open(path, 'wb') as f:
+            f.write(body or b'')
+        self.send_json({'ok': True, 'path': path})
 
     def proxy(self, q, body=None):
         url = (q.get('u') or [''])[0]
@@ -1505,7 +1533,7 @@ if __name__ == '__main__':
         rc = 0
     except BaseException:
         import traceback
-        text = traceback.format_exc()
+        text = mask(traceback.format_exc())
         print('\n*** Stalker TV stopped because of an error ***\n' + text)
         try:
             with open(os.path.join(HERE, 'error.log'), 'w', encoding='utf-8') as f:

@@ -9,7 +9,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 var APP = path.resolve(process.argv[2] || '.'), PORT = Number(process.argv[3] || 8765), SIM = path.join(__dirname, 'avplay-sim.js');
-var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40 };
+var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0 };
 var STATS = {}, LOG = [];
 function count(k) { STATS[k] = (STATS[k] || 0) + 1; }
 var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
@@ -78,6 +78,24 @@ function xtream(q, res) {
   if (a === 'get_simple_data_table') return send(res, 200, { epg_listings: [] }, null, a);
   return send(res, 200, [], null, a);
 }
+/* M3U playlist: live channels (with tvg-id / logo / group), movies, series episodes, a url-tvg guide; m3uOrder=rev reverses it */
+function m3u() {
+  var base = 'http://127.0.0.1:' + PORT, out = ['#EXTM3U url-tvg="' + base + '/m3u/epg.xml"'], live = [], i, g;
+  for (i = 1; i <= CFG.n; i++) { g = GEN[i % GEN.length]; live.push('#EXTINF:-1 tvg-id="ch' + i + '.tv" tvg-name="Channel ' + i + ' HD" tvg-logo="" group-title="' + g + '",Channel ' + i + ' HD\n' + base + '/stream/' + (1000 + i) + '.ts'); }
+  for (i = 1; i <= CFG.m3uExtra; i++) live.push('#EXTINF:-1 group-title="New",New ' + i + '\n' + base + '/stream/' + (9000 + i) + '.ts');
+  if (CFG.m3uOrder === 'rev') live.reverse();
+  out = out.concat(live);
+  for (i = 1; i <= CFG.vod; i++) out.push('#EXTINF:-1 tvg-logo="" group-title="' + (i % 2 ? 'Action' : 'Drama') + '",Movie ' + i + ' (20' + (10 + i % 14) + ')\n' + base + '/movie/u/p/vod' + (5000 + i) + '.mp4');
+  for (i = 1; i <= 6; i++) out.push('#EXTINF:-1 group-title="Series",Show A S01 E0' + i + '\n' + base + '/series/u/p/ep' + (7000 + i) + '.mp4');
+  return out.join('\n') + '\n';
+}
+function xmltv() {
+  var now = Math.floor(Date.now() / 1000), s0 = now - (now % 1800), out = ['<?xml version="1.0" encoding="UTF-8"?>', '<tv>'], i, k;
+  function ts(x) { return new Date(x * 1000).toISOString().replace(/[-:T]/g, '').slice(0, 14) + ' +0000'; }
+  for (i = 1; i <= Math.min(CFG.n, 60); i++) out.push('<channel id="ch' + i + '.tv"><display-name>Channel ' + i + ' HD</display-name></channel>');   // XMLTV: all channels first
+  for (i = 1; i <= Math.min(CFG.n, 60); i++) for (k = -1; k < 4; k++) out.push('<programme start="' + ts(s0 + k * 1800) + '" stop="' + ts(s0 + (k + 1) * 1800) + '" channel="ch' + i + '.tv"><title>Guide show ' + (k + 2) + '</title><desc>From XMLTV</desc></programme>');
+  out.push('</tv>'); return out.join('\n');
+}
 function stream(id, res) {
   count('stream');
   var dead = String(CFG.dead).split(',').filter(Boolean);
@@ -92,7 +110,9 @@ http.createServer(function (req, res) {
   if (p === '/__reset') { STATS = {}; res.writeHead(200); return res.end('ok'); }
   if (/\/portal\.php$/.test(p) || /\/load\.php$/.test(p)) return stalker(q, res);
   if (/\/player_api\.php$/.test(p)) return xtream(q, res);
-  var m = p.match(/^\/stream\/([\w]+)\.\w+$/) || p.match(/^\/xt\/live\/[^\/]+\/[^\/]+\/(\d+)\.\w+$/); if (m) return stream(m[1], res);
+  if (p === '/m3u/list.m3u') { count('m3u:list'); return send(res, 200, m3u(), 'audio/x-mpegurl', 'm3u'); }
+  if (p === '/m3u/epg.xml') { count('m3u:epg'); return send(res, 200, xmltv(), 'text/xml', 'epg'); }
+  var m = p.match(/^\/stream\/([\w]+)\.\w+$/) || p.match(/^\/xt\/live\/[^\/]+\/[^\/]+\/(\d+)\.\w+$/) || p.match(/^\/(?:movie|series)\/[^\/]+\/[^\/]+\/(\w+)\.\w+$/); if (m) return stream(m[1], res);
   if (p.indexOf('$WEBAPIS/webapis/webapis.js') >= 0) { res.writeHead(200, { 'Content-Type': MIME['.js'] }); return res.end(fs.readFileSync(SIM)); }
   var f = path.join(APP, p === '/' ? 'index.html' : p);
   if (f.indexOf(APP) !== 0 || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('nf'); }

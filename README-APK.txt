@@ -25,3 +25,6 @@ in the background, at most every 15 minutes; the Blue key in the list forces a f
 channel you stop on. A live channel that drops, ends or freezes reconnects by itself (3 tries). Settings -> Playback ->
 "Start with the last channel" opens the last account and channel straight away. Settings -> Performance diagnostics shows
 opening times, stalls, reconnects, cache use and server request times (no links, passwords or MAC).
+3.8.0: M3U / M3U8 playlists (a link, or a file from the phone with the system file picker), account options on Yellow
+(test, refresh the list, edit, default, delete) with the last connection on every card, and Settings -> Backup (save /
+restore everything, optionally with a password). The account screen's settings (gear) also has backup and restore.

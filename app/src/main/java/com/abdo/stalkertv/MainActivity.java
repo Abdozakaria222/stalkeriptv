@@ -1,6 +1,9 @@
 package com.abdo.stalkertv;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.provider.OpenableColumns;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -44,6 +47,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
@@ -133,6 +138,7 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.addJavascriptInterface(new PlayerApi(), "AndroidPlayer");
         web.addJavascriptInterface(new NetApi(), "AndroidNet");
+        web.addJavascriptInterface(new FileApi(), "AndroidFiles");
         web.loadUrl("file:///android_asset/www/index.html");
         hideSystemUi();
         ui.postDelayed(ticker, 500);
@@ -599,5 +605,87 @@ public class MainActivity extends Activity {
         conns.remove(id);
         final int st = status; final String hh = hdrs; final int rid = id;
         js("window.__net&&__net.done(" + rid + "," + st + "," + JSONObject.quote(hh) + ")");
+    }
+
+    /* ---- files: pick an M3U playlist or a backup, save a backup. Storage Access Framework, so no storage permission is needed.
+     *      Boxes without a document picker: saving falls back to the app's own folder, picking reports "nopicker". ---- */
+    private static final int REQ_OPEN = 7101, REQ_SAVE = 7102;
+    private static final long MAX_FILE = 80L * 1024 * 1024;
+    private final ConcurrentHashMap<Integer, String> fileBodies = new ConcurrentHashMap<>();
+    private int fileSeq = 0, pendingFile = 0;
+    private String pendingText = null;
+
+    private void jsFiles(String fn, int id, String a) {
+        js("window.__files&&__files." + fn + "(" + id + "," + JSONObject.quote(a == null ? "" : a) + ")");
+    }
+    private String nameOf(Uri u) {
+        String n = null;
+        try (Cursor c = getContentResolver().query(u, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null)) {
+            if (c != null && c.moveToFirst()) n = c.getString(0);
+        } catch (Exception ignored) {}
+        return n != null ? n : String.valueOf(u.getLastPathSegment());
+    }
+    private void saveInAppFolder(final int id, final String name, final String text) {
+        pool.execute(new Runnable() { @Override public void run() {
+            try {
+                File dir = getExternalFilesDir(null); if (dir == null) dir = getFilesDir();
+                File f = new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "_"));
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(text.getBytes(StandardCharsets.UTF_8)); }
+                jsFiles("saved", id, f.getAbsolutePath());
+            } catch (Exception e) { jsFiles("failed", id, String.valueOf(e.getMessage())); }
+        } });
+    }
+    class FileApi {
+        @JavascriptInterface public int open() {
+            final int id = ++fileSeq;
+            ui.post(new Runnable() { @Override public void run() {
+                pendingFile = id;
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
+                    startActivityForResult(i, REQ_OPEN);
+                } catch (Exception e) {
+                    try {
+                        Intent g = new Intent(Intent.ACTION_GET_CONTENT); g.addCategory(Intent.CATEGORY_OPENABLE); g.setType("*/*");
+                        startActivityForResult(Intent.createChooser(g, "Stalker TV"), REQ_OPEN);
+                    } catch (Exception e2) { jsFiles("failed", id, "nopicker"); }
+                }
+            } });
+            return id;
+        }
+        @JavascriptInterface public int save(final String name, final String text) {
+            final int id = ++fileSeq;
+            ui.post(new Runnable() { @Override public void run() {
+                pendingFile = id; pendingText = text;
+                try {
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("application/octet-stream");
+                    i.putExtra(Intent.EXTRA_TITLE, name);
+                    startActivityForResult(i, REQ_SAVE);
+                } catch (Exception e) { pendingText = null; saveInAppFolder(id, name, text); }
+            } });
+            return id;
+        }
+        @JavascriptInterface public String body(int id) { String s = fileBodies.remove(id); return s == null ? "" : s; }
+    }
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_OPEN && req != REQ_SAVE) return;
+        final int id = pendingFile, rq = req; final Uri uri = res == RESULT_OK && data != null ? data.getData() : null;
+        final String text = pendingText; pendingText = null;
+        if (uri == null) { jsFiles("failed", id, "cancel"); return; }
+        pool.execute(new Runnable() { @Override public void run() {
+            try {
+                if (rq == REQ_OPEN) {
+                    try (InputStream in = getContentResolver().openInputStream(uri)) {
+                        ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[65536]; int n; long tot = 0;
+                        while ((n = in.read(buf)) > 0) { bo.write(buf, 0, n); tot += n; if (tot > MAX_FILE) throw new Exception("big"); }
+                        fileBodies.put(id, new String(bo.toByteArray(), StandardCharsets.UTF_8));
+                    }
+                    jsFiles("picked", id, nameOf(uri));
+                } else {
+                    try (OutputStream o = getContentResolver().openOutputStream(uri)) { o.write((text == null ? "" : text).getBytes(StandardCharsets.UTF_8)); }
+                    jsFiles("saved", id, nameOf(uri));
+                }
+            } catch (Exception e) { jsFiles("failed", id, String.valueOf(e.getMessage())); }
+        } });
     }
 }

@@ -35,7 +35,7 @@ function stalkerAll() {
   return All.busy;
 }
 function alt(ch) {
-  var p = S.portal; if (!p) return Promise.resolve([]);
+  var p = S.portal; if (!p || S.acc.type === 'm3u' || !p.call && !p.req) return Promise.resolve([]);   // a playlist has no server guide: XMLTV only
   if (S.acc.type === 'xtream') {
     return p.req('get_simple_data_table', { stream_id: ch.id }).then(function (j) {
       return pick(((j && j.epg_listings) || []).map(function (e) { return { name: b64(e.title), start: Number(e.start_timestamp) || 0, stop: Number(e.stop_timestamp || e.end_timestamp) || 0, desc: b64(e.description || '') }; }));
@@ -51,6 +51,8 @@ function alt(ch) {
 var X = { st: 'idle', t: 0, key: '', map: {}, tok: 0 };
 function xmltvUrl() {
   var u = String(Store.get('xmltv', '') || '').replace(/^\s+|\s+$/g, ''), a = S.acc;
+  if (a && a.type === 'm3u' && a.epgUrl) u = a.epgUrl;                       // the playlist's own guide URL (form) wins
+  if (!u && a && a.type === 'm3u') u = (S.portal && S.portal.tvgUrl) || (T.AccMeta && T.AccMeta.get(a.id).tvg) || '';   // url-tvg from the playlist header
   if (u) return /^https?:\/\//i.test(u) ? u : 'http://' + u;
   if (a && a.type === 'xtream' && S.portal && S.portal.base) return S.portal.base + '/xmltv.php?username=' + encodeURIComponent(a.user) + '&password=' + encodeURIComponent(a.pass);
   return '';
@@ -129,12 +131,15 @@ function load() {
     build(txt, tok, function (map, n) {
       if (tok !== X.tok) return; txt = null;
       X.map = map; X.st = n ? 'ready' : 'fail'; X.t = Date.now();
+      if (n) { var k; for (k in S.epg) { if (!S.epg[k] || !S.epg[k].length) delete S.epg[k]; } }    // channels that had no guide before the file arrived: ask again
       var c = S.playing; if (c) { delete S.epg[c.id]; T.loadEpg(c); }
+      if (n && T.epgRows) T.epgRows();
     });
   }, function () { if (tok === X.tok) { X.st = 'fail'; X.t = Date.now(); } });
 }
 function fromX(ch) { var l = X.map[ch.id]; return l && l.length ? pick(l) : []; }
 
+T.epgState = function () { var n = 0, k; for (k in X.map) n++; return { st: X.st, ch: n, age: X.t ? Date.now() - X.t : 0 }; };
 T.epgMore = function (ch) {
   return alt(ch).then(function (l) {
     if (l.length) return l;

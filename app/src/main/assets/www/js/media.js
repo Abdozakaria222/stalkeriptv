@@ -996,6 +996,8 @@ function openSettings(pref) {
     (T.phoneBox ? row('pmode', '📱 ' + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
       (T.phoneBox.mode() === 'github' ? row('ghBox', t('ghRow'), T.phoneBox.label(), t('ghRowNote')) + row('ghKey', '🔐 ' + t('keyRow'), t('keyNew'), t('keyNote')) : '') : '');
   h += '<div class="sh">' + esc(t('conn')) + '</div>' + row('vpn', t('vpnT'), vpnLabel(), t('vpnAbout')) + row('relay', t('relayRow'), '', '') + row('diag', t('diagT'), diagVal(), diagDesc()) + row('perfdiag', '📊 ' + t('dgT'), '', t('dgNote'));
+  h += '<div class="sh">' + esc(t('bkSec')) + '</div>' + row('bkExport', '💾 ' + (T.Files && T.Files.canSave() ? t('bkExport') : t('bkTv')), '', T.Files && T.Files.canSave() ? t('bkExportNote') : t('bkTvNote')) +
+    row('bkImport', '♻ ' + t('bkImport'), '', T.Files && T.Files.canPick() ? t('bkImportNote') : t('bkTvNote'));
   h += '<div class="sh">' + esc(t('accountT')) + '</div>' + row('edit', t('editAcc'), S.acc ? S.acc.name : '', '') + row('accounts', t('switchAcc'), '', '');
   h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('open')], ['', '⟲', t('back')]]);
   s.innerHTML = h; St.sy = y0;
@@ -1116,6 +1118,8 @@ function settingsKey(k) {
   else if (a === 'engine') { Store.set('engine', ({ avplay: 'auto', auto: 'html5', html5: 'avplay' })[T.engineMode()]); Store.set('h5fail_vod', 0); Store.set('h5fail_live', 0); openSettings(a); }
   else if (a === 'autonext' || a === 'resume' || a === 'fast' || a === 'startLast') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
   else if (a === 'perfdiag') openDiag();
+  else if (a === 'bkExport' && T.Backup) T.Backup.exportFile();
+  else if (a === 'bkImport' && T.Backup) T.Backup.importFile();
   else if (a === 'diag') { Store.set('crash', null); Store.set('lastErr', null); openSettings(a); }
   else if (a === 'hist') { Hist.clear(); toast(t('histCleared'), 1600); }
   else if (a === 'lang') { T.setLang(T.getLang() === 'ar' ? 'en' : 'ar'); openSettings('lang'); }

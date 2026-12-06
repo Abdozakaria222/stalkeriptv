@@ -10,7 +10,7 @@ HERE="$(pwd)"
 VER="$(sed -n 's/.*<widget[^>]*version="\([0-9.]*\)".*/\1/p' config.xml | head -1)"
 [ -n "$VER" ] || { echo "no version in config.xml"; exit 1; }
 ESBUILD="${ESBUILD:-$(command -v esbuild || echo /opt/npm-tools/node_modules/esbuild/bin/esbuild)}"
-JS_ORDER="app qr subs media extras osubs epg"
+JS_ORDER="app qr subs media extras osubs epg data"
 CSS_ORDER="style luxe"
 OUT="$HERE/dist"; STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$OUT" "$STAGE/js" "$STAGE/css"

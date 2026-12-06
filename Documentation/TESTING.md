@@ -1,0 +1,40 @@
+# Testing matrix — 3.8.0
+
+**Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
+state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
+trips). **PC server** = the real `pc/StalkerTV.py` server with the shared UI in Chromium. **Build only** = CI built it.
+**Not tested** = nobody ran it. Numbers are for comparing builds, not TV timings.
+
+| Area | Test | Result | Status |
+|---|---|---|---|
+| Startup | Stalker account → first picture, first / second launch | 2.9 s / 1.9 s (3.6.2: 4.7 s / 4.6 s) | simulated |
+| Startup | Xtream, first / second launch | 2.2 s / 1.5 s (3.6.2: 4.0 / 4.0 s) | simulated |
+| Startup | "Start with the last channel", launch → picture | 2.9 s / 1.9 s | simulated |
+| Live | OK on a channel → picture | 1.3 s (3.6.2: 2.9 s) | simulated |
+| Live | CH+ → picture | 1.6 s Stalker / 1.5 s Xtream (3.6.2: 3.2 / 3.0 s) | simulated |
+| Live | 10 quick CH+ presses (Xtream) | AVPlay opened and closed once (3.6.2: 10 opens, 20 stops, 20 closes) | simulated |
+| Live | network down 4 s / stream ended / picture frozen | back after 7.9 s / 2.6 s / 17.7 s (3.6.2: no recovery) | simulated |
+| Live | app to background and back | reopened with a fresh link, 1.3 s | simulated |
+| Large list | 20 000 channels, second launch → list / → picture | 0.05 s / 1.9 s (3.6.2: 3.5 s / 7.1 s) | simulated |
+| Guide | 40 rows down and back: requests; second launch | 27 (3.6.2: 35); 0 (3.6.2: 14) | simulated |
+| Guide | XMLTV from the playlist's url-tvg | programme shown on the playing channel | simulated |
+| AVPlay | calls made in a wrong state, all scenarios | 0 | simulated |
+| Memory | 120 channel changes | +0.2 MB heap, 0 new DOM nodes | simulated |
+| M3U | parser unit test (attributes, groups, duplicates, series, ids, HTML page refused) | 17 / 17 | `node tv/test/m3u-unit.js` |
+| M3U | 120 000-entry playlist (13.3 MB) | parsed in 0.75 s in Node, time-sliced | unit |
+| M3U | add from the form (URL), test, save, open, play, movies, series | all pass | simulated |
+| M3U | provider reorders + adds channels, Refresh from the account options | 503 channels, favourite kept | simulated |
+| M3U | playlist from a local file (file picker) | 300 channels, opens | PC server |
+| Accounts | options menu: test, refresh, default ★, delete; status on cards | pass | simulated |
+| Backup | plain / password file; wrong password refused; restore merges accounts and favourites | pass | simulated |
+| Backup | save through the PC server into Downloads\StalkerTV, restore in an empty profile | pass | PC server |
+| Remote | tour of accounts, hub, list, categories, search, full screen, info, settings, diagnostics | all keys land on the expected screen | simulated |
+| Errors | JavaScript errors in all runs | 0 | simulated |
+| Android | APK | built by CI | build only |
+| Windows | exe self-test in CI: plays a test file through VLC inside the window | result in `selftest-exe.txt` on the `pc-build` branch | build + CI self-test |
+| Windows | installer | built by CI | build only |
+| Real devices | Samsung UA43TU7000 (Tizen 5.5), Android phone / TV box, Windows PC | — | not tested by the developer |
+| Real providers | Stalker portals, Xtream panels, M3U providers | — | not tested by the developer |
+
+Unsupported: local M3U files on the TV (no file access), `#EXTVLCOPT` / `#KODIPROP` per-stream headers and DRM, TVs
+older than 2018 (Tizen < 4.0).

@@ -1,0 +1,49 @@
+# Project status
+
+Last update: 2026-12-07 · version 3.8.0
+
+## Decision (2026-12-07)
+
+The "complete rebuild" brief assumed the source code was lost. It is not: this repository holds the full source of all
+three builds, so nothing had to be decompiled. The owner chose to **evolve the existing app** instead of a native rewrite:
+one shared ES5 code base (TV web app = Android WebView UI = Windows app window), platform-specific players and shells.
+Reasons: every feature reaches the three platforms at once, no working feature is lost, and the Tizen app has to be a web
+app anyway. A native Kotlin/Compose or C#/WPF rewrite stays possible later; the protocol logic (Stalker, Xtream, M3U,
+XMLTV) is isolated enough to port.
+
+## Phases
+
+| # | Phase | State |
+|---|---|---|
+| 1-3 | Analysis of the three builds, feature inventory, recoverable data | done (source available; data kept in place) |
+| 4 | Backup and migration strategy | done: backup/restore file (+ password), TV accounts as QR, installs keep the app id |
+| 5 | Architecture | kept: shared core + platform shells (see README) |
+| 6 | Connection modules: Xtream, Stalker, **M3U/M3U8** | done (M3U new in 3.8.0) |
+| 7 | Unified content/data layer | done: one client interface (`connect, genres, channels, link, epg, vodCats, vodPage, vodInfo, seriesInfo, vodLink`) for the three types; IndexedDB caches |
+| 8-10 | Android / Tizen / Windows apps | existing apps updated; Windows installer added |
+| 11 | Players | AVPlay lifecycle work (3.7.0), ExoPlayer/libVLC, VLC/ffmpeg |
+| 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
+| 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
+| 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.0
+
+- M3U / M3U8 accounts: URL (all platforms) or a local file (Android, Windows); time-sliced parser (120 000 entries tested),
+  `#EXTM3U url-tvg`, `#EXTINF` tvg-id / tvg-name / tvg-logo / group-title / tvg-chno, `#EXTGRP`; live / movies / series
+  (by `/movie/`, `/series/`, video extensions, `SxxEyy`); duplicates (same URL) skipped and counted; ids stay the same
+  when the provider reorders the list, so favourites and history survive a refresh.
+- Connection manager: type badge, default account (★), last connection / refresh / error on each card; options menu with
+  test, refresh (without opening), edit, default, delete.
+- Backup / restore (all keys except caches and device-only keys), optional password, merge on restore (no deletion).
+- Credentials masked in Windows logs, crash notes and diagnostics.
+- Fix: guide rows stayed empty for up to 10 minutes when the XMLTV file finished loading after the rows were drawn (3.7.0).
+- Windows installer (Inno Setup, per user).
+
+## Open / next
+
+- Platform-specific layouts (a desktop layout for mouse/keyboard, a phone layout beyond the current touch support).
+- Custom channel order, playlist editing inside the app (today: edit the account, refresh).
+- Secure storage of credentials at rest (Android Keystore / Windows DPAPI; Tizen web apps have no keystore).
+- Android release build signing (today CI ships the debug-signed APK the owner installs).
+- `#EXTVLCOPT` / `#KODIPROP` headers (user-agent, referrer, DRM) are ignored; AVPlay has no per-stream header API we rely on.
+- Real-device verification of everything marked "simulated" in Documentation/TESTING.md.

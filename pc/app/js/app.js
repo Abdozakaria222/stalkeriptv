@@ -44,12 +44,17 @@ var IDB = {
   set: function (k, v) { return this.run('readwrite', function (s) { return s.put(v, k); }); },
   del: function (k) { return this.run('readwrite', function (s) { return s['delete'](k); }); }
 };
+/* passwords, tokens and MAC addresses never go into diagnostics or crash notes */
+function mask(x) {
+  return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
+    .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
+}
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
-  error: function (what) { this.err.push({ t: Date.now(), m: String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]').slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
+  error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
     u = String(u || '').toLowerCase();
     if (/^(rtmp|rtsp|udp|rtp)/.test(u)) return u.split(':')[0].toUpperCase();
@@ -60,6 +65,9 @@ var Diag = {
 
 var I18N = {
   ar: {
+    unlimited: 'غير محدود', stNew: 'لسه ما اتفتحش', agoNow: 'دلوقتي', agoM: 'من %1 د', agoH: 'من %1 س', agoD: 'من %1 يوم', chs: 'قناة', stFail: 'فشل',
+    amOpen: 'فتح', amTest: 'اختبار الاتصال', amRefresh: 'تحديث القائمة من السيرفر', amEdit: 'تعديل', amDef: '★ اجعله الافتراضي', amUndef: 'إلغاء الافتراضي', amDel: 'حذف', amDelSure: 'اضغط تاني للحذف',
+    amNote: 'الافتراضي هو اللي بيبقى عليه التحديد أول ما التطبيق يفتح، وهو اللي «ابدأ بآخر قناة» بيفتحه.', refreshing: 'جاري تحديث القائمة…', refreshed: 'القائمة اتحدّثت', menuK: 'خيارات',
     app: 'Stalker TV', accounts: 'حساباتي', pick: 'اختر حساباً للبدء أو أضف حساباً جديداً', addAccount: 'إضافة حساب',
     editAccount: 'تعديل الحساب', newAccount: 'حساب جديد', name: 'اسم الحساب', portal: 'رابط البورتال (Host)', mac: 'عنوان MAC',
     advanced: 'إعدادات متقدمة', sn: 'الرقم التسلسلي (SN)', dev1: 'Device ID', dev2: 'Device ID 2', relay: 'رابط الريلاي (اختياري)',
@@ -82,6 +90,9 @@ var I18N = {
     errParseRelay: 'البورتال رفض الطلب حتى عبر الريلاي. راجع الرابط والـ MAC.'
   },
   en: {
+    unlimited: 'Unlimited', stNew: 'Not opened yet', agoNow: 'just now', agoM: '%1 min ago', agoH: '%1 h ago', agoD: '%1 d ago', chs: 'channels', stFail: 'failed',
+    amOpen: 'Open', amTest: 'Test connection', amRefresh: 'Refresh the list from the server', amEdit: 'Edit', amDef: '★ Set as default', amUndef: 'Remove default', amDel: 'Delete', amDelSure: 'Press again to delete',
+    amNote: 'The default account is selected when the app opens, and "Start with the last channel" opens it.', refreshing: 'Refreshing the list…', refreshed: 'List refreshed', menuK: 'Options',
     app: 'Stalker TV', accounts: 'My accounts', pick: 'Pick an account to start, or add a new one', addAccount: 'Add account',
     editAccount: 'Edit account', newAccount: 'New account', name: 'Account name', portal: 'Portal URL (Host)', mac: 'MAC address',
     advanced: 'Advanced settings', sn: 'Serial number (SN)', dev1: 'Device ID', dev2: 'Device ID 2', relay: 'Relay URL (optional)',
@@ -347,7 +358,8 @@ Xtream.prototype.epg = function (ch) {
     return ((j && j.epg_listings) || []).map(function (e) { return { name: b64(e.title), start: Number(e.start_timestamp) || 0, stop: Number(e.stop_timestamp) || 0, desc: b64(e.description || '') }; });
   }).catch(function () { return []; });
 };
-function makeClient(acc) { return acc.type === 'xtream' ? new Xtream(acc) : new Portal(acc); }
+function makeClient(acc) { return acc.type === 'm3u' && T.M3U ? new T.M3U(acc) : acc.type === 'xtream' ? new Xtream(acc) : new Portal(acc); }
+function isStalker(acc) { return !!acc && acc.type !== 'xtream' && acc.type !== 'm3u'; }
 
 /* ======================================================================
  * Player (Samsung AVPlay, with <video> fallback)
@@ -682,18 +694,92 @@ function renderAccounts(prefId) {
   h += '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div>';
   h += '<div class="lang f" data-act="lang">🌐 ' + esc(t('lang')) + '</div><div class="lang set f" data-act="settings">⚙ ' + esc(t('relaySet')) + '</div><div class="lang qr f" data-act="qr">📱 ' + esc(t('qrAdd')) + '</div>';
   h += '<h1>' + esc(t('accounts')) + '</h1><div class="sub">' + esc(t('pick')) + '</div><div class="cards">';
+  var def = Store.get('defAcc', '');
   S.accounts.forEach(function (a) {
-    var hu = hue(a.name + (a.mac || a.user || ''));
+    var hu = hue(a.name + (a.mac || a.user || a.portal || '')), st = accStatus(a);
     h += '<div class="card f" data-act="open" data-id="' + esc(a.id) + '">' +
       '<div class="art" style="background:linear-gradient(135deg,hsl(' + hu + ',72%,46%),hsl(' + ((hu + 55) % 360) + ',70%,28%))">' +
-      '<span class="tag">' + (a.type === 'xtream' ? 'Xtream' : 'Stalker') + '</span>' + (a.id === S.last ? '<span class="last">' + esc(t('last')) + '</span>' : '') + '<div class="ini">' + esc(a.name.charAt(0)) + '</div></div>' +
-      '<div class="info"><div class="nm">' + esc(a.name) + '</div><div class="hs">' + esc(shortHost(a.portal)) + '</div><div class="mc">' + esc(a.type === 'xtream' ? a.user : maskMac(a.mac)) + '</div></div></div>';
+      '<span class="tag">' + typeName(a) + (a.id === def ? ' ★' : '') + '</span>' + (a.id === S.last ? '<span class="last">' + esc(t('last')) + '</span>' : '') + '<div class="ini">' + esc(a.name.charAt(0)) + '</div>' +
+      '<span class="st ' + st.c + '">' + esc(st.x) + '</span></div>' +
+      '<div class="info"><div class="nm">' + esc(a.name) + '</div><div class="hs">' + esc(a.type === 'm3u' && a.src === 'file' ? '📂 ' + (a.fileName || 'M3U') : shortHost(a.portal)) + '</div><div class="mc">' +
+      esc(a.type === 'xtream' ? a.user : a.type === 'm3u' ? (a.epgUrl ? 'EPG ✓' : '') : maskMac(a.mac)) + '</div></div></div>';
   });
   h += '<div class="card add f" data-act="add"><div class="plus">+</div><div class="tx">' + esc(t('addAccount')) + '</div></div></div>';
-  h += hintBar([['', 'OK', t('open')], ['y', '●', t('edit')], ['', '⟲', t('exit')]]);
+  h += hintBar([['', 'OK', t('open')], ['y', '●', t('menuK')], ['', '⟲', t('exit')]]);
   s.innerHTML = h;
-  Nav.init(s, prefId ? '[data-id="' + prefId + '"]' : (S.last ? '[data-id="' + S.last + '"]' : '.card.add'));
+  var first = prefId || def || S.last;
+  Nav.init(s, first && $('[data-id="' + first + '"]', s) ? '[data-id="' + first + '"]' : (S.accounts.length ? '.card' : '.card.add'));
 }
+function typeName(a) { return a.type === 'xtream' ? 'Xtream' : a.type === 'm3u' ? 'M3U' : 'Stalker'; }
+function ago(ts) {
+  var m = Math.round((Date.now() - ts) / 60000);
+  return m < 1 ? t('agoNow') : m < 60 ? t('agoM').replace('%1', m) : m < 2880 ? t('agoH').replace('%1', Math.round(m / 60)) : t('agoD').replace('%1', Math.round(m / 1440));
+}
+function accStatus(a) {
+  var m = AccMeta.get(a.id);
+  if (m.err && (!m.ok || m.err > m.ok)) return { c: 'bad', x: '✗ ' + ago(m.err) };
+  if (m.ok || m.ref) return { c: 'ok', x: '✓ ' + ago(Math.max(m.ok || 0, m.ref || 0)) + (m.n ? '  ·  ' + m.n + ' ' + t('chs') : '') };
+  return { c: '', x: t('stNew') };
+}
+
+/* ---- account options (Yellow on an account): open, test, refresh the list, edit, default, delete ---- */
+function showAccMenu(acc, pref) {
+  F = { mode: 'acc', acc: acc, confirmDel: false }; go('form'); applyLang();
+  var s = $('#s-form'), st = accStatus(acc), m = AccMeta.get(acc.id), def = Store.get('defAcc', '') === acc.id;
+  var h = '<div class="panel"><h2>' + esc(acc.name) + ' <span class="amtype">' + typeName(acc) + '</span></h2><div class="note amst ' + st.c + '">' + esc(st.x) + (m.err && st.c === 'bad' && m.why ? '  —  ' + esc(m.why) : '') + '</div><div class="btns col">';
+  h += '<div class="btn pri f" data-act="am-open">' + esc(t('amOpen')) + '</div><div class="btn f" data-act="am-test">' + esc(t('amTest')) + '</div>' +
+    '<div class="btn f" data-act="am-refresh">' + esc(t('amRefresh')) + '</div><div class="btn f" data-act="am-edit">' + esc(t('amEdit')) + '</div>' +
+    '<div class="btn f" data-act="am-def">' + esc(def ? t('amUndef') : t('amDef')) + '</div><div class="btn dan f" data-act="am-del">' + esc(t('amDel')) + '</div></div>' +
+    '<div class="note">' + esc(t('amNote')) + '</div><div class="status" id="fstatus"></div></div>';
+  s.innerHTML = h; Nav.init(s, pref ? '[data-act="' + pref + '"]' : '[data-act="am-open"]');
+}
+function deleteAccount(acc) {
+  S.accounts = S.accounts.filter(function (a) { return a.id !== acc.id; }); saveAccounts(); Store.set('fav_' + acc.id, null); LiveCache.drop(acc); AccMeta.drop(acc.id);
+  if (acc.type === 'm3u') { IDB.del('m3ufile:' + acc.id); IDB.del(LiveCache.key(acc).replace(/^live:/, 'm3uv:')); }
+  if (Store.get('defAcc', '') === acc.id) Store.set('defAcc', '');
+}
+function testAccount(acc) {
+  var ta = {}, k; for (k in acc) ta[k] = acc[k]; ta._tmp = true;
+  var p = makeClient(ta), t0 = Date.now();
+  return p.connect().then(function () { return p.accountInfo(); }).then(function (info) {
+    var msg = t('okConn') + (acc.type === 'm3u' ? '' : ' (' + t(p.via === 'relay' ? 'viaRelay' : 'viaDirect') + ')') + ' · ' + (Date.now() - t0) + ' ms';
+    if (acc.type === 'm3u' && p.stats) msg += '  ·  ' + p.stats() + (T.M3U.isXtreamLink(acc.portal) ? '\n' + t('m3uIsXt') : '');
+    if (info && (info.end_date || info.exp)) msg += '  ·  ' + t('expires') + ': ' + (info.unlimited ? t('unlimited') : info.end_date || '');
+    if (acc.id && !acc._new) AccMeta.set(acc.id, { ok: Date.now(), err: 0, why: '' });
+    return msg;
+  }, function (e) { if (acc.id && !acc._new) AccMeta.set(acc.id, { err: Date.now(), why: errText(e) }); throw e; });
+}
+/* the list again from the server, without opening the account */
+function refreshAccount(acc) {
+  var p = makeClient(acc);
+  return p.connect().then(function () { return fetchLive(p); }).then(function (d) {
+    LiveCache.put(acc, d); Store.set('liveChk_' + acc.id, Date.now()); AccMeta.set(acc.id, { ok: Date.now(), ref: Date.now(), n: d.channels.length, err: 0, why: '' });
+    return d.channels.length;
+  }, function (e) { AccMeta.set(acc.id, { err: Date.now(), why: errText(e) }); throw e; });
+}
+function accMenuAct(act) {
+  var acc = F.acc;
+  if (act === 'cancel') { showAccounts(acc.id); return; }
+  if (act === 'am-open') { openAccount(acc); return; }
+  if (act === 'am-edit') { showForm(acc); return; }
+  if (act === 'am-def') { Store.set('defAcc', Store.get('defAcc', '') === acc.id ? '' : acc.id); showAccMenu(acc, 'am-def'); return; }
+  if (act === 'am-del') {
+    if (!F.confirmDel) { F.confirmDel = true; Nav.cur.textContent = t('amDelSure'); return; }
+    deleteAccount(acc); showAccounts(); toast(t('deleted')); return;
+  }
+  if (act === 'am-test') {
+    formStatus('', t('testing'));
+    testAccount(acc).then(function (m) { if (S.screen === 'form' && F && F.acc === acc) { formStatus('ok', '✓ ' + m); var e = $('.amst'); if (e) { var st = accStatus(acc); e.className = 'note amst ' + st.c; e.textContent = st.x; } } },
+      function (e) { if (S.screen === 'form' && F && F.acc === acc) formStatus('bad', '✗ ' + errText(e)); });
+    return;
+  }
+  if (act === 'am-refresh') {
+    formStatus('', t('refreshing'));
+    refreshAccount(acc).then(function (n) { if (S.screen === 'form' && F && F.acc === acc) { formStatus('ok', '✓ ' + t('refreshed') + ' · ' + n + ' ' + t('chs')); showAccMenuStatus(acc); } },
+      function (e) { if (S.screen === 'form' && F && F.acc === acc) formStatus('bad', '✗ ' + errText(e)); });
+  }
+}
+function showAccMenuStatus(acc) { var e = $('.amst'); if (e) { var st = accStatus(acc); e.className = 'note amst ' + st.c; e.textContent = st.x; } }
 function showAccounts(prefId) { go('accounts'); renderAccounts(prefId); }
 
 /* ======================================================================
@@ -703,12 +789,13 @@ var F = null;
 function fmtMac(v) { var h = String(v).replace(/[^0-9a-fA-F]/g, '').toUpperCase().slice(0, 12); return h.replace(/(.{2})(?=.)/g, '$1:'); }
 function readForm() {
   if (!F) return;
-  ['name', 'portal', 'mac', 'sn', 'dev1', 'dev2', 'relay', 'xmltv', 'user', 'pass'].forEach(function (k) { var i = $('#in-' + k); if (i) F.vals[k] = i.value; });
+  ['name', 'portal', 'mac', 'sn', 'dev1', 'dev2', 'relay', 'xmltv', 'user', 'pass', 'epgUrl'].forEach(function (k) { var i = $('#in-' + k); if (i) F.vals[k] = i.value; });
 }
 function showForm(acc) {
   var a = acc || {};
-  F = { acc: acc || null, type: a.type === 'xtream' ? 'xtream' : 'stalker', adv: !!(a.sn || a.dev1 || a.dev2 || a.relay || a.fmt === 'm3u8'), confirmDel: false,
-    vals: { name: a.name || '', portal: a.portal || '', mac: a.mac || '00:1A:79:', sn: a.sn || '', dev1: a.dev1 || '', dev2: a.dev2 || '', relay: a.relay || '', user: a.user || '', pass: a.pass || '', fmt: a.fmt === 'm3u8' ? 'm3u8' : 'ts' } };
+  F = { acc: acc || null, type: a.type === 'xtream' || a.type === 'm3u' ? a.type : 'stalker', adv: !!(a.sn || a.dev1 || a.dev2 || a.relay || a.fmt === 'm3u8' || a.epgUrl), confirmDel: false, file: null,
+    vals: { name: a.name || '', portal: a.src === 'file' ? '' : (a.portal || ''), mac: a.mac || '00:1A:79:', sn: a.sn || '', dev1: a.dev1 || '', dev2: a.dev2 || '', relay: a.relay || '', user: a.user || '', pass: a.pass || '',
+      fmt: a.fmt === 'm3u8' ? 'm3u8' : 'ts', epgUrl: a.epgUrl || '', src: a.src === 'file' ? 'file' : 'url', fileName: a.fileName || '' } };
   go('form'); renderForm();
 }
 function fld(id, label, w, ph) {
@@ -716,14 +803,22 @@ function fld(id, label, w, ph) {
 }
 function renderForm(prefSel) {
   applyLang();
-  var s = $('#s-form'), xt = F.type === 'xtream', h = '<div class="panel"><h2>' + esc(F.acc ? t('editAccount') : t('newAccount')) + '</h2>';
-  h += '<div class="types"><div class="tchip f' + (xt ? '' : ' on') + '" data-act="type" data-v="stalker">' + esc(t('typeStalker')) + '</div><div class="tchip f' + (xt ? ' on' : '') + '" data-act="type" data-v="xtream">' + esc(t('typeXtream')) + '</div></div>';
+  var s = $('#s-form'), xt = F.type === 'xtream', mu = F.type === 'm3u', h = '<div class="panel"><h2>' + esc(F.acc ? t('editAccount') : t('newAccount')) + '</h2>';
+  function chip(v, label) { return '<div class="tchip f' + (F.type === v ? ' on' : '') + '" data-act="type" data-v="' + v + '">' + esc(label) + '</div>'; }
+  h += '<div class="types">' + chip('stalker', t('typeStalker')) + chip('xtream', t('typeXtream')) + chip('m3u', t('typeM3u')) + '</div>';
   h += '<div class="fields">';
   if (xt) h += fld('name', t('name'), false, 'Home IPTV') + fld('portal', t('server'), false, 'http://example.com:8080') + fld('user', t('user'), false) + fld('pass', t('pass'), false);
+  else if (mu) {
+    h += fld('name', t('name'), false, 'Home IPTV');
+    if (F.vals.src === 'file') h += '<div class="fld w"><label>' + esc(t('m3uFileOn')) + '</label><div class="inp f" data-act="pick">📂 ' + esc(F.vals.fileName || 'M3U') + '</div></div>';
+    else h += fld('portal', t('m3uUrl'), true, 'http://example.com/playlist.m3u');
+    if (T.Files && T.Files.canPick()) h += '<div class="fld w"><div class="inp f" data-act="' + (F.vals.src === 'file' ? 'useurl' : 'pick') + '">' + esc(F.vals.src === 'file' ? '🔗 ' + t('m3uUrl') : t('m3uFile')) + '</div></div>';
+  }
   else h += fld('name', t('name'), false, 'Home IPTV') + fld('mac', t('mac'), false, '00:1A:79:XX:XX:XX') + fld('portal', t('portal'), true, 'http://example.com:8080/c/');
   h += '</div><div class="adv f" data-act="adv">' + (F.adv ? '▾ ' : '▸ ') + esc(t('advanced')) + '</div>';
   if (F.adv) {
     if (xt) h += '<div class="fields"><div class="fld"><label>' + esc(t('fmt')) + '</label><div class="inp f fmt" data-act="fmt">' + (F.vals.fmt === 'm3u8' ? 'HLS (m3u8)' : 'MPEG-TS (ts)') + '</div></div></div>';
+    else if (mu) h += '<div class="fields">' + fld('epgUrl', t('epgUrl'), true, 'http://example.com/epg.xml.gz') + '</div>';
     else h += '<div class="fields">' + fld('sn', t('sn'), false) + fld('dev1', t('dev1'), false) + fld('dev2', t('dev2'), false) + fld('relay', t('relay'), false, 'http://192.168.1.10:8787') + '</div>';
   }
   h += '<div class="btns"><div class="btn pri f" data-act="save">' + esc(t('save')) + '</div><div class="btn f" data-act="test">' + esc(t('test')) + '</div><div class="btn f" data-act="cancel">' + esc(t('cancel')) + '</div>';
@@ -737,7 +832,8 @@ function showSettings(back) {
   F = { mode: 'settings', back: typeof back === 'function' ? back : null, vals: { relay: Store.get('relay', ''), xmltv: Store.get('xmltv', '') } }; go('form');
   var s = $('#s-form'); applyLang();
   s.innerHTML = '<div class="panel"><h2>' + esc(t('settings')) + '</h2><div class="fields">' + fld('relay', t('relayGlobal'), true, 'http://192.168.1.10:8787') + fld('xmltv', t('xmltvF'), true, 'http://example.com/epg.xml') + '</div>' +
-    '<div class="note">' + esc(t('relayNote')) + '</div><div class="note">' + esc(t('xmltvNote')) + '</div><div class="btns"><div class="btn pri f" data-act="save">' + esc(t('save')) + '</div><div class="btn f" data-act="test">' + esc(t('test')) + '</div><div class="btn f" data-act="cancel">' + esc(t('cancel')) + '</div></div><div class="status" id="fstatus"></div></div>';
+    '<div class="note">' + esc(t('relayNote')) + '</div><div class="note">' + esc(t('xmltvNote')) + '</div><div class="btns"><div class="btn pri f" data-act="save">' + esc(t('save')) + '</div><div class="btn f" data-act="test">' + esc(t('test')) + '</div><div class="btn f" data-act="cancel">' + esc(t('cancel')) + '</div></div>' +
+    (T.Backup ? '<div class="btns"><div class="btn f" data-act="bk-export">💾 ' + esc(T.Files.canSave() ? t('bkExport') : t('bkTv')) + '</div><div class="btn f" data-act="bk-import">♻ ' + esc(t('bkImport')) + '</div></div>' : '') + '<div class="status" id="fstatus"></div></div>';
   Nav.init(s, '[data-in="relay"]');
 }
 /* a small form of text fields (used for keys / logins of optional services): o = { title, fields: [[id, label, placeholder, value]], note, save(vals), test(vals) -> Promise<text>, back() } */
@@ -758,7 +854,7 @@ function fieldsAct(act) {
   o.fields.forEach(function (f) { var i = $('#in-' + f[0]); vals[f[0]] = F.vals[f[0]] = i ? String(i.value).replace(/^\s+|\s+$/g, '') : ''; });
   if (act === 'save') {
     var bad = o.save ? o.save(vals) : null; if (typeof bad === 'string') { formStatus('bad', '✗ ' + bad); return; }   // save() may refuse with a reason
-    if (o.back) o.back(); else showAccounts(); toast(t('saved')); return;
+    if (o.back) o.back(); else showAccounts(); if (!o.quiet) toast(t('saved')); return;
   }
   if (act === 'test' && o.test) {
     formStatus('', t('testing'));
@@ -767,7 +863,8 @@ function fieldsAct(act) {
   }
 }
 function settingsAct(act) {
-  if (act === 'input') { var i = $('#in-relay'); if (i) i.focus(); return; }
+  if (act === 'bk-export' || act === 'bk-import') { var bk = F.back; T.Backup[act === 'bk-export' ? 'exportFile' : 'importFile'](function () { showSettings(bk); }); return; }
+  if (act === 'input') { var i = $('#in-' + (Nav.cur.getAttribute('data-in') || 'relay')); if (i) i.focus(); return; }
   if (act === 'cancel') { if (F.back) F.back(); else showAccounts(); return; }
   readForm(); var v = normRelay(F.vals.relay);
   if (act === 'save') { Store.set('relay', v); var xo = Store.get('xmltv', ''), xn = String(F.vals.xmltv || '').replace(/^\s+|\s+$/g, ''); Store.set('xmltv', xn); if (xo !== xn && T.epgReset) T.epgReset(); if (F.back) F.back(); else showAccounts(); toast(t('saved')); return; }
@@ -780,6 +877,7 @@ function settingsAct(act) {
 function validateForm() {
   readForm(); var v = F.vals, errs = null;
   v.mac = fmtMac(v.mac);
+  if (F.type === 'm3u') return v.src === 'file' ? (F.file || (F.acc && F.acc.src === 'file') ? null : t('needM3u')) : (/\S/.test(v.portal) ? null : t('needM3u'));
   if (!String(v.portal).trim()) errs = F.type === 'xtream' ? t('needServer') : t('needPortal');
   else if (F.type === 'xtream') { if (!String(v.user).trim() || !String(v.pass).trim()) errs = t('needUser'); }
   else if (!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(v.mac)) errs = t('badMac');
@@ -790,18 +888,35 @@ function accountFromForm() {
   var v = F.vals;
   var base = { id: F.acc ? F.acc.id : 'a' + Date.now().toString(36), type: F.type, name: String(v.name).trim() || ('IPTV ' + (S.accounts.length + 1)), portal: String(v.portal).trim() };
   if (F.type === 'xtream') { base.user = String(v.user).trim(); base.pass = String(v.pass).trim(); base.fmt = v.fmt === 'm3u8' ? 'm3u8' : 'ts'; base.mac = ''; }
+  else if (F.type === 'm3u') {
+    base.mac = ''; base.src = v.src === 'file' ? 'file' : 'url'; base.epgUrl = String(v.epgUrl || '').trim();
+    if (base.src === 'file') { base.portal = ''; base.fileName = F.file ? F.file.name : (v.fileName || ''); }
+  }
   else { base.mac = v.mac; base.sn = String(v.sn).trim(); base.dev1 = String(v.dev1).trim(); base.dev2 = String(v.dev2).trim(); base.relay = String(v.relay).trim(); }
   return base;
 }
 function errText(e) {
   var c = e && e.code;
-  return c === 'auth' ? (e.xt ? t('badAuth') : t('errAuth')) : c === 'parse' ? (e.relayTried ? t('errParseRelay') : t('errParse')) : c === 'empty' ? t('errEmpty') : t('errNet');
+  return c === 'auth' ? (e.xt ? t('badAuth') : t('errAuth')) : c === 'parse' ? (e.relayTried ? t('errParseRelay') : t('errParse')) : c === 'empty' ? t('errEmpty') :
+    c === 'm3u' ? t('m3uBad') : c === 'm3ufile' ? t('m3uNoFile') : t('errNet');
 }
 function formAct(act) {
   if (F.mode === 'settings') { settingsAct(act); return; }
   if (F.mode === 'fields') { fieldsAct(act); return; }
+  if (F.mode === 'acc') { accMenuAct(act); return; }
+  if (F.mode === 'qrbk') { if (T.qrbkAct) T.qrbkAct(act); return; }
   if (act === 'type') { var nv = Nav.cur.getAttribute('data-v'); if (nv !== F.type) { readForm(); F.type = nv; renderForm('[data-act="type"][data-v="' + nv + '"]'); } return; }
   if (act === 'fmt') { F.vals.fmt = F.vals.fmt === 'm3u8' ? 'ts' : 'm3u8'; Nav.cur.textContent = F.vals.fmt === 'm3u8' ? 'HLS (m3u8)' : 'MPEG-TS (ts)'; return; }
+  if (act === 'useurl') { readForm(); F.vals.src = 'url'; F.file = null; renderForm('[data-in="portal"]'); return; }
+  if (act === 'pick') {                                            // M3U from a file on this device (Android / PC)
+    readForm(); var f0 = F;
+    T.Files.pick().then(function (f) {
+      if (F !== f0 || S.screen !== 'form') return;
+      F.file = f; F.vals.src = 'file'; F.vals.fileName = f.name; if (!String(F.vals.name).trim()) F.vals.name = String(f.name).replace(/\.(m3u8?|txt)$/i, '');
+      renderForm('[data-act="pick"]'); formStatus('ok', '✓ ' + f.name + ' · ' + Math.round(f.text.length / 1024) + ' KB');
+    }, function (e) { if (String(e && e.message) !== 'cancel' && S.screen === 'form') formStatus('bad', '✗ ' + T.Files.why(e)); });
+    return;
+  }
   if (act === 'input') { var i = $('#in-' + Nav.cur.getAttribute('data-in')); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } return; }
   if (act === 'adv') { readForm(); F.adv = !F.adv; renderForm('[data-act="adv"]'); return; }
   if (act === 'cancel') { showAccounts(F.acc && F.acc.id); return; }
@@ -815,12 +930,18 @@ function formAct(act) {
   if (act === 'save') {
     var acc = accountFromForm();
     if (F.acc && LiveCache.key(F.acc) !== LiveCache.key(acc)) LiveCache.drop(F.acc);      // other server / MAC / user: the saved list is not this account's any more
+    if (acc.type === 'm3u' && F.file) { LiveCache.drop(acc); IDB.del(LiveCache.key(acc).replace(/^live:/, 'm3uv:')); IDB.set('m3ufile:' + acc.id, F.file.text); }   // a newly chosen file replaces the saved list
     if (F.acc) S.accounts = S.accounts.map(function (a) { return a.id === acc.id ? acc : a; }); else S.accounts.push(acc);
     saveAccounts(); showAccounts(acc.id); toast(t('saved')); return;
   }
   if (act === 'test') {
     formStatus('', t('testing'));
-    var ta = accountFromForm(); ta._tmp = true; var p = makeClient(ta);
+    var ta = accountFromForm(); ta._new = !F.acc; if (F.file) ta._text = F.file.text;
+    if (ta.type === 'm3u' || !F.acc) {
+      testAccount(ta).then(function (m) { if (S.screen === 'form') formStatus('ok', '✓ ' + m); }, function (e) { if (S.screen === 'form') formStatus('bad', '✗ ' + errText(e)); });
+      return;
+    }
+    ta._tmp = true; var p = makeClient(ta);
     p.connect().then(function () { return p.accountInfo(); }).then(function (info) {
       var msg = '✓ ' + t('okConn') + ' (' + t(p.via === 'relay' ? 'viaRelay' : 'viaDirect') + ')';
       var exp = info && (info.end_date || info.expire_billing_date || info.phone); if (exp) msg += '  ·  ' + t('expires') + ': ' + exp;
@@ -850,19 +971,27 @@ function openAccount(acc, opt) {
   if (!opt.force) LiveCache.peek(acc); else { LiveCache.pk = ''; LiveCache.pp = null; }   // read the saved list from the TV's storage while we connect
   p.connect().then(function () {
     if (tok !== S.loadTok) return;
+    AccMeta.set(acc.id, { ok: Date.now(), err: 0, why: '' });
     if (opt.resume) { S.pendingCh = Store.get('lastCh_' + acc.id, null); enterLive(); }    // "start with the last channel"
     else if (T.openHub) T.openHub(); else enterLive();
-  }).catch(function (e) { if (tok === S.loadTok && S.screen === 'loading') renderLoading('', errText(e)); });
+  }).catch(function (e) { AccMeta.set(acc.id, { err: Date.now(), why: errText(e) }); if (tok === S.loadTok && S.screen === 'loading') renderLoading('', errText(e)); });
 }
 
 /* ---- saved channel lists: one per account in IndexedDB. Shown at once on the next start, then refreshed quietly
  *      in the background (at most every 15 min); the screen only changes if the server's list really changed.
  *      Only the list is saved (names, numbers, logos, categories) - never stream data, never passwords. ---- */
+/* per-account status for the accounts screen: last good connection, last failure, last list refresh, channel count */
+var AccMeta = {
+  all: function () { return Store.get('accMeta', {}) || {}; },
+  get: function (id) { return this.all()[id] || {}; },
+  set: function (id, o) { if (!id) return; var m = this.all(), x = m[id] || {}, k; for (k in o) x[k] = o[k]; m[id] = x; Store.set('accMeta', m); },
+  drop: function (id) { var m = this.all(); delete m[id]; Store.set('accMeta', m); }
+};
 var LIVE_FRESH = 15 * 60000, LIVE_MAX_AGE = 7 * 86400000;
 function hashStr(x) { var h = 5381, i; x = String(x); for (i = 0; i < x.length; i++) h = ((h << 5) + h + x.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 var LiveCache = {
   pk: '', pp: null,
-  key: function (acc) { return 'live:' + acc.id + ':' + hashStr([acc.type || '', acc.portal || '', acc.mac || '', acc.user || ''].join('|')); },
+  key: function (acc) { return 'live:' + acc.id + ':' + hashStr([acc.type || '', acc.portal || '', acc.mac || '', acc.user || ''].join('|') + (acc.src === 'file' ? '|' + (acc.fileName || '') : '')); },
   peek: function (acc) { var k = this.key(acc); if (this.pk !== k || !this.pp) { this.pk = k; this.pp = IDB.get(k); } return this.pp; },
   put: function (acc, d) { var k = this.key(acc); this.pk = k; this.pp = Promise.resolve(d); return IDB.set(k, d); },
   drop: function (acc) { if (!acc) return; var k = this.key(acc); if (this.pk === k) { this.pk = ''; this.pp = null; } IDB.del(k); IDB.del(k.replace(/^live:/, 'epg:')); try { localStorage.removeItem('liveChk_' + acc.id); } catch (e) {} }
@@ -891,7 +1020,7 @@ function loadLive() {
     return fetchLive(p).then(function (d) {
       if (S.acc !== acc) return;
       Diag.listMs = Date.now() - t0;
-      S.genres = d.genres; S.channels = d.channels; S.liveLoaded = true; Store.set('liveChk_' + acc.id, Date.now());
+      S.genres = d.genres; S.channels = d.channels; S.liveLoaded = true; Store.set('liveChk_' + acc.id, Date.now()); AccMeta.set(acc.id, { ref: Date.now(), n: d.channels.length, ok: Date.now() });
       loadEpgCache(acc);
       setTimeout(function () { if (S.acc === acc) LiveCache.put(acc, d); }, 1500);   // saved once the channel has started opening, not in the middle of loading the list
     });
@@ -910,7 +1039,7 @@ function revalidate(acc) {
   revalidate.busy = true; var t0 = Date.now();
   fetchLive(S.portal).then(function (d) {
     revalidate.busy = false; if (S.acc !== acc) return;
-    Store.set('liveChk_' + acc.id, Date.now());
+    Store.set('liveChk_' + acc.id, Date.now()); AccMeta.set(acc.id, { ref: Date.now(), n: d.channels.length });
     if (sameLive(d)) { Diag.revalid = '✓  ' + (Date.now() - t0) + ' ms'; return; }
     Diag.revalid = '↻  ' + d.channels.length;
     applyFresh(d); setTimeout(function () { if (S.acc === acc) LiveCache.put(acc, d); }, 1500);
@@ -933,7 +1062,7 @@ function enterLive() {
   var tok = ++S.loadTok;
   if (S.liveLoaded) { startBrowse(); return; }
   go('loading'); renderLoading(t('loadingCh'));
-  loadLive().then(function () { if (tok === S.loadTok) startBrowse(); }).catch(function (e) { if (tok === S.loadTok && S.screen === 'loading') renderLoading('', errText(e)); });
+  loadLive().then(function () { if (tok === S.loadTok) startBrowse(); }).catch(function (e) { if (S.acc) AccMeta.set(S.acc.id, { err: Date.now(), why: errText(e) }); if (tok === S.loadTok && S.screen === 'loading') renderLoading('', errText(e)); });
 }
 
 /* ======================================================================
@@ -1195,7 +1324,7 @@ function getLink(ch) {
 }
 function schedulePrefetch() {
   clearTimeout(schedulePrefetch.t);
-  schedulePrefetch.t = setTimeout(function () { var c = chList && curCh(); if (c && S.acc && S.acc.type !== 'xtream') getLink(c); }, 160);
+  schedulePrefetch.t = setTimeout(function () { var c = chList && curCh(); if (c && isStalker(S.acc)) getLink(c); }, 160);
 }
 function afterPaint(fn) { if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(fn, 0); }); else setTimeout(fn, 16); }
 /* OK / number keys open a channel at once. CH+/CH- (and ▲▼ in full screen) show the new channel at once but only open
@@ -1217,7 +1346,7 @@ function tune(ch, now, attempt) {
   if (now || attempt) { Player.stop(); start(); }
   else {
     if (!tune.freed) { tune.freed = true; afterPaint(function () { if (tune.freed) Player.stop(); }); }   // the old channel is left: free it (and its server connection) once, right after this key's screen update
-    if (S.acc.type !== 'xtream') tune.pf = setTimeout(function () { if (gen0 === tune.n) getLink(ch); }, 110);
+    if (isStalker(S.acc)) tune.pf = setTimeout(function () { if (gen0 === tune.n) getLink(ch); }, 110);
     tune.t = setTimeout(start, ZAP_MS);
   }
   function start() {
@@ -1419,7 +1548,7 @@ function handle(k) {
       else if (act === 'qr') { if (T.openQr) T.openQr(); }
       else if (act === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; Store.set('lang', lang); renderAccounts(); Nav.init($('#s-accounts'), '[data-act="lang"]'); }
       else if (act === 'open') openAccount(S.accounts.filter(function (a) { return a.id === id; })[0]);
-    } else if ((k === 'yellow' || k === 'red') && act === 'open') showForm(S.accounts.filter(function (a) { return a.id === id; })[0]);
+    } else if ((k === 'yellow' || k === 'red' || k === 'info') && act === 'open') showAccMenu(S.accounts.filter(function (a) { return a.id === id; })[0]);
     return;
   }
   if (sc === 'form') {
@@ -1511,11 +1640,13 @@ var T = window.__tv = {
   showForm: showForm, Portal: Portal, Xtream: Xtream, cleanCmd: cleanCmd, stageMsg: stageMsg, SCREENS: SCREENS, errText: errText,
   scale: function () { return SCALE; }, cw: function () { return CW; }, scrollLive: scrollLive, tapLive: tapLive, swipeLive: swipeLive, handleKey: handle, hasAV: hasAV, engineMode: engineMode, engineIsAV: engineIsAV, applyEngine: applyEngine, getLang: function () { return lang; }, setLang: function (l) { lang = l; Store.set('lang', l); applyLang(); },
   loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null,
-  Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null
+  epgRows: function () { if (S.screen === 'browse' && chList) { chList.clear(); chList.render(); renderNow(); } },
+  Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null, AccMeta: AccMeta, hashStr: hashStr, mask: mask, makeClient: makeClient, fetchLive: fetchLive,
+  setForm: function (f) { F = f; }
 };
 
 /* ---- boot (+ crash diagnostics: if the last run never exited cleanly, remember on which screen) ---- */
-window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: Date.now(), m: String(e && e.message || '').slice(0, 160), s: S.screen, l: (e && e.filename ? String(e.filename).split('/').pop() : '') + ':' + (e && e.lineno || 0) }); } catch (x) {} });
+window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: Date.now(), m: mask(String(e && e.message || '')).slice(0, 160), s: S.screen, l: (e && e.filename ? String(e.filename).split('/').pop() : '') + ':' + (e && e.lineno || 0) }); } catch (x) {} });
 (function () {
   var r = Store.get('run', null);
   if (r && !r.bg) { Store.set('crash', { t: r.t, screen: r.screen }); T.crashed = r.screen; }
@@ -1524,7 +1655,7 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
 applyLang();
 T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2;
 /* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */
-var lastA = Prefs.startLast && !T.crashed && S.last ? S.accounts.filter(function (a) { return a.id === S.last; })[0] : null;
+var startId = Store.get('defAcc', '') || S.last, lastA = Prefs.startLast && !T.crashed && startId ? S.accounts.filter(function (a) { return a.id === startId; })[0] : null;
 if (lastA) { go('loading'); renderLoading(t('connecting')); setTimeout(function () { openAccount(lastA, { resume: true }); }, 0); }
 else showAccounts();
 if (T.crashed) setTimeout(function () { toast(t('crashed') + ' (' + T.crashed + ')', 4500); }, 800);
