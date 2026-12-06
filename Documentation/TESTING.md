@@ -30,8 +30,9 @@ trips). **PC server** = the real `pc/StalkerTV.py` server with the shared UI in 
 | Backup | save through the PC server into Downloads\StalkerTV, restore in an empty profile | pass | PC server |
 | Remote | tour of accounts, hub, list, categories, search, full screen, info, settings, diagnostics | all keys land on the expected screen | simulated |
 | Errors | JavaScript errors in all runs | 0 | simulated |
-| Android | APK | built by CI | build only |
-| Windows | exe self-test in CI: plays a test file through VLC inside the window | result in `selftest-exe.txt` on the `pc-build` branch | build + CI self-test |
+| Android | APK built by CI | contains the same shared UI files as the tested build | build only |
+| TV | `.wgt` built by CI | identical, file by file, to the build tested above | build verified |
+| Windows | CI self-test of the exe and of the source on Windows: VLC plays a test file inside the window, switches audio and subtitle tracks, seeks, pauses, resizes, stops | `SELFTEST OK` for both (`selftest-*.txt` on the `pc-build` branch) | build + CI self-test |
 | Windows | installer | built by CI | build only |
 | Real devices | Samsung UA43TU7000 (Tizen 5.5), Android phone / TV box, Windows PC | — | not tested by the developer |
 | Real providers | Stalker portals, Xtream panels, M3U providers | — | not tested by the developer |
