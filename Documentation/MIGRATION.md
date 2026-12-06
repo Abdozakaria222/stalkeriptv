@@ -18,7 +18,12 @@
 - **TV**: install the new `.wgt` over the old one, signed with the same certificate (Apps2Samsung: the same certificate
   profile as last time). Never uninstall first: uninstalling deletes the app's data. The app id has never changed.
   If the installer reports *author certificate not match*, stop: the old app was signed with another certificate.
-- **Android**: install the new APK over the old one (same package `com.abdo.stalkertv`, same signing key from CI).
+- **Android**: up to 3.8.0 every CI build was signed with its own throw-away debug key, so Android refused to install a
+  new APK over the old app, and uninstalling first deletes its data. From now on CI signs every APK with one fixed key
+  (`app/signing/stalkertv.p12.enc`, unlocked by the `STK_KEY_PASS` repository secret; the `signer.txt` next to the APK on
+  the `apk-build` branch shows SHA-256 `64:F0:18:DC:…:A3:3B`), so later versions install over it and keep the data.
+  Moving to it happens once: write down your accounts (Edit on each card shows them), uninstall the old app, install the
+  new APK, add the accounts again. Before any later update a backup (Settings → Backup) is enough.
 - **Windows**: your data is the `profile` folder next to `StalkerTV.exe`. Unpacking a new zip over the old folder keeps
   it, and so does installing a new version with the installer over an earlier install.
   Moving from the zip folder to the installer (installed to `%LOCALAPPDATA%\Programs\StalkerTV`): from 3.8.0 on, save a

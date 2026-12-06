@@ -38,12 +38,14 @@ XMLTV) is isolated enough to port.
 - Credentials masked in Windows logs, crash notes and diagnostics.
 - Fix: guide rows stayed empty for up to 10 minutes when the XMLTV file finished loading after the rows were drawn (3.7.0).
 - Windows installer (Inno Setup, per user).
+- Android: one fixed signing key in CI (`app/signing/stalkertv.p12.enc` + `STK_KEY_PASS` secret). Earlier builds each had a
+  random debug key, so a new APK could not be installed over an old one.
 
 ## Open / next
 
 - Platform-specific layouts (a desktop layout for mouse/keyboard, a phone layout beyond the current touch support).
 - Custom channel order, playlist editing inside the app (today: edit the account, refresh).
 - Secure storage of credentials at rest (Android Keystore / Windows DPAPI; Tizen web apps have no keystore).
-- Android release build signing (today CI ships the debug-signed APK the owner installs).
+- Android: a non-debuggable release build (CI already signs the debug build with the fixed key).
 - `#EXTVLCOPT` / `#KODIPROP` headers (user-agent, referrer, DRM) are ignored; AVPlay has no per-stream header API we rely on.
 - Real-device verification of everything marked "simulated" in Documentation/TESTING.md.

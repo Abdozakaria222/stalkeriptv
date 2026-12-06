@@ -40,6 +40,7 @@ headers and DRM in playlists are ignored; codecs depend on the TV model, not on 
 | Players | AndroidX Media3 ExoPlayer 1.4.1 (+HLS), libVLC 3.6.0; switchable in Settings |
 | Input | touch (phones/tablets), D-pad (Android TV, boxes) |
 | Files | system document picker (no storage permission); boxes without a picker: backups go to the app folder, M3U files cannot be picked |
+| Signing | one fixed key from 3.8.0 on (CI secret `STK_KEY_PASS`); earlier CI builds each had a different debug key |
 | Status | owner-used up to 3.6.x; 3.8.0 build only (CI) |
 
 ## Windows

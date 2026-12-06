@@ -18,19 +18,44 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Signing key
+        env:
+          STK_KEY_PASS: ${{ secrets.STK_KEY_PASS }}
+        run: |
+          if [ -z "$STK_KEY_PASS" ]; then
+            if [ "$GITHUB_REPOSITORY" = "Abdozakaria222/stalkeriptv" ]; then
+              echo "::error::The STK_KEY_PASS secret is missing (Settings > Secrets and variables > Actions). Without it the APK gets a new random key and Android will not install it over the app you already have."
+              exit 1
+            fi
+            echo "::warning::No STK_KEY_PASS secret: this APK is signed with a throw-away debug key."
+            exit 0
+          fi
+          openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 200000 -in app/signing/stalkertv.p12.enc -out "$RUNNER_TEMP/stk.p12" -pass env:STK_KEY_PASS
+          echo "STK_KEYSTORE=$RUNNER_TEMP/stk.p12" >> "$GITHUB_ENV"
       - name: Build
+        env:
+          STK_KEY_PASS: ${{ secrets.STK_KEY_PASS }}
         run: |
           set -o pipefail
           gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+      - name: Check the signing key
+        run: |
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          keytool -printcert -jarfile "$apk" > signer.txt 2>&1 || true
+          cat signer.txt
+          if [ "$GITHUB_REPOSITORY" = "Abdozakaria222/stalkeriptv" ] && ! grep -q "64:F0:18:DC:BC:5D:D3:A5:03:17:32:2F:D7:2D:BA:73:EE:EE:52:A8:9F:C3:46:C6:2D:02:CE:66:4E:31:A3:3B" signer.txt; then
+            echo "::error::The APK is not signed with the Stalker TV key."
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: StalkerTV-apk
           path: app/build/outputs/apk/debug/*.apk
       - name: Publish APK to the apk-build branch
         run: |
-          mkdir /tmp/pub && cp app/build/outputs/apk/debug/*.apk /tmp/pub/StalkerTV.apk
+          mkdir /tmp/pub && cp app/build/outputs/apk/debug/*.apk /tmp/pub/StalkerTV.apk && cp signer.txt /tmp/pub/
           cd /tmp/pub && git init -q -b apk-build && git config user.name actions && git config user.email actions@users.noreply.github.com
-          git add StalkerTV.apk && git commit -q -m "APK for ${GITHUB_SHA}"
+          git add -A && git commit -q -m "APK for ${GITHUB_SHA}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-build
       - name: Publish the build log when the build fails
         if: failure()

@@ -1,6 +1,12 @@
 plugins {
     id 'com.android.application'
 }
+// One fixed signing key for every build, so a new APK installs over the old one and keeps the data.
+// CI decrypts app/signing/stalkertv.p12.enc with the STK_KEY_PASS secret and passes its path in STK_KEYSTORE.
+// Without them (a local build, a fork) Android Studio's own debug key is used, as before.
+def stkKeystore = System.getenv('STK_KEYSTORE')
+def stkPass = System.getenv('STK_KEY_PASS')
+def stkSigned = stkKeystore != null && stkPass != null && new File(stkKeystore).exists()
 android {
     namespace 'com.abdo.stalkertv'
     compileSdk 34
@@ -12,8 +18,25 @@ android {
         versionName '3.8.0'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
     }
+    signingConfigs {
+        if (stkSigned) {
+            stable {
+                storeFile file(stkKeystore)
+                storePassword stkPass
+                keyAlias 'stalkertv'
+                keyPassword stkPass
+                storeType 'pkcs12'
+            }
+        }
+    }
     buildTypes {
-        release { minifyEnabled false }
+        debug {
+            if (stkSigned) { signingConfig signingConfigs.stable }
+        }
+        release {
+            minifyEnabled false
+            if (stkSigned) { signingConfig signingConfigs.stable }
+        }
     }
     packagingOptions {
         jniLibs { useLegacyPackaging true }

@@ -28,3 +28,8 @@ opening times, stalls, reconnects, cache use and server request times (no links,
 3.8.0: M3U / M3U8 playlists (a link, or a file from the phone with the system file picker), account options on Yellow
 (test, refresh the list, edit, default, delete) with the last connection on every card, and Settings -> Backup (save /
 restore everything, optionally with a password). The account screen's settings (gear) also has backup and restore.
+Signing: CI signs every APK with one fixed key, so a new version installs over the old one and keeps your data. The key is
+app/signing/stalkertv.p12.enc, locked with the STK_KEY_PASS repository secret (Settings -> Secrets and variables -> Actions).
+Without the secret the build stops with an error instead of making an APK that cannot update the installed app. Keep the
+password somewhere safe: if it is lost, a new key is needed and the app has to be uninstalled once more.
+APKs built before this change each had their own random key: install the first fixed-key APK after uninstalling the old app.
