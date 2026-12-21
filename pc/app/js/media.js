@@ -25,7 +25,9 @@ var AR = {
   dgBoot: 'من فتح التطبيق لأول صورة', dgLast: 'آخر قناة: لحد أول صورة', dgSteps: 'اللينك / التحضير / الصورة', dgProto: 'نوع البث', dgBufP: 'البافر (بداية / بعد التقطيع)', dgBuf: 'التقطيع',
   dgRc: 'إعادة الاتصال', dgTunes: 'قنوات اتفتحت / بث اتفتح', dgList: 'قائمة القنوات', dgFrom: 'القائمة جت من', dgLoad: 'وقت تحميلها · عدد القنوات', dgRev: 'تحديث القائمة في الخلفية', dgRevNote: '✓ = مفيش تغيير عند السيرفر،  ↻ = القائمة اتحدّثت (عدد القنوات)،  ✗ = السيرفر مردّش', dgCache: 'الكاش (محفوظ / سيرفر)', dgReq: 'آخر طلبات السيرفر',
   dgMem: 'الذاكرة', dgErr: 'آخر الأخطاء', dgReset: 'تصفير العدادات', dgCacheW: 'المحفوظ', dgSrvW: 'السيرفر', dgLinks: 'لينكات', dgEpgW: 'الدليل', dgListW: 'القائمة',
-  siOpen: 'وقت الفتح', siProto: 'نوع البث', siStall: 'التقطيع', siRc: 'إعادة الاتصال'
+  siOpen: 'وقت الفتح', siProto: 'نوع البث', siStall: 'التقطيع', siRc: 'إعادة الاتصال',
+  seekGo: 'جاري الانتقال لـ', seekSlow: 'السيرفر بطيء في الرد على التقديم…', seekBack: 'تقدر تضغط Back للرجوع، والريموت شغال عادي',
+  dgSeek: 'التقديم في الأفلام (عدد · آخر · أطول)', dgWait: 'أوامر استنت التقديم يخلص'
 };
 var EN = {
   hubLive: 'Live TV', hubMovies: 'Movies', hubSeries: 'Series', hubFavs: 'Favorites', continueW: 'Continue watching', settingsT: 'Settings', switchAcc: 'Switch account',
@@ -45,7 +47,9 @@ var EN = {
   dgBoot: 'App start to first picture', dgLast: 'Last channel: to first picture', dgSteps: 'Link / prepare / picture', dgProto: 'Stream type', dgBufP: 'Buffer (start / after a stall)', dgBuf: 'Stalls',
   dgRc: 'Reconnects', dgTunes: 'Channels tuned / streams opened', dgList: 'Channel list', dgFrom: 'List came from', dgLoad: 'Load time · channels', dgRev: 'Background list refresh', dgRevNote: '✓ = no change on the server,  ↻ = list updated (channels),  ✗ = no reply', dgCache: 'Cache (saved / server)', dgReq: 'Last server requests',
   dgMem: 'Memory', dgErr: 'Last errors', dgReset: 'Reset counters', dgCacheW: 'saved', dgSrvW: 'server', dgLinks: 'links', dgEpgW: 'guide', dgListW: 'list',
-  siOpen: 'Opened in', siProto: 'Stream type', siStall: 'Stalls', siRc: 'Reconnects'
+  siOpen: 'Opened in', siProto: 'Stream type', siStall: 'Stalls', siRc: 'Reconnects',
+  seekGo: 'Going to', seekSlow: 'The server is slow to answer the jump…', seekBack: 'You can press Back to leave; the remote keeps working',
+  dgSeek: 'Movie jumps (count · last · longest)', dgWait: 'Commands that waited for a jump'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
 
@@ -735,7 +739,13 @@ function backFromDetail() { Dt.tok++; if (Dt.from === 'lib' && L.kind) { go('lib
 /* ======================================================================
  * VOD player
  * ==================================================================== */
-var V = { ctx: null, osdT: null, seekAcc: 0, seekT: null, lastSave: 0, paused: false, tok: 0, dur: 0 };
+var V = { ctx: null, osdT: null, seekAcc: 0, seekT: null, lastSave: 0, paused: false, tok: 0, dur: 0, buf: false, slowT: null };
+/* what the stage says while AVPlay is buffering or seeking (a seek on a slow server can take a while: say so, the remote still works) */
+function vodStage() {
+  if (Player.seeking()) T.stageMsg('load', t('seekGo') + ' ' + fmtMs(Player.ms) + (V.slow ? '\n' + t('seekSlow') + '\n' + t('seekBack') : ''));
+  else if (V.buf) T.stageMsg('load', t('buffering'));
+  else T.stageMsg(null);
+}
 function playMovie(it, ms) {
   var ext = it.ext || (Dt.info && Dt.info.ext) || 'mp4';
   startVod({ kind: 'movie', item: it, meta: { kind: 'movie', id: it.id, ext: ext, cmd: it.cmd }, key: 'm:' + it.id, title: it.name, sub: '' }, ms);
@@ -747,7 +757,7 @@ function playEpisode(si, ei, ms) {
     title: it.name, sub: t('season') + ' ' + se.n + ' · ' + t('episode') + ' ' + (ep.num || ei + 1) + (ep.title ? ' · ' + ep.title : '') }, ms);
 }
 function startVod(ctx, ms) {
-  var tok = ++V.tok; V.ctx = ctx; V.info = null; V.dur = 0; V.paused = false; V.seekAcc = 0; V.lastSave = 0; T.Subs.reset();
+  var tok = ++V.tok; V.ctx = ctx; V.info = null; V.dur = 0; V.paused = false; V.seekAcc = 0; V.lastSave = 0; V.buf = false; V.slow = false; clearTimeout(V.slowT); T.Subs.reset();
   T.Diag.cur = { name: ctx.title, t0: Date.now(), buf: 0, bufMs: 0, rc: 0, proto: '' };
   if (!Prefs.resume) ms = 0; V.startMs = ms || 0;
   go('vod'); renderVod(); T.stageMsg('load', t('tuning')); showVodOsd(true);
@@ -756,7 +766,12 @@ function startVod(ctx, ms) {
     if (tok !== V.tok) return;
     if (T.Diag.cur) T.Diag.cur.tLink = Date.now();
     Player.play(url, {
-      onState: function (st) { if (tok !== V.tok) return; if (st === 'buffering') T.stageMsg('load', t('buffering')); else if (st === 'playing') { T.stageMsg(null); showVodOsd(); } },
+      onState: function (st) { if (tok !== V.tok) return; V.buf = st === 'buffering'; vodStage(); if (st === 'playing') showVodOsd(); },
+      onSeek: function (on) {
+        if (tok !== V.tok) return; clearTimeout(V.slowT); V.slow = false;
+        if (on) V.slowT = setTimeout(function () { if (tok === V.tok && Player.seeking()) { V.slow = true; vodStage(); } }, 10000);
+        vodStage(); showVodOsd(on);
+      },
       onError: function () { if (tok !== V.tok) return; T.stageMsg('err', t('playErr') + '\n' + t('retryHint')); showVodOsd(true); },
       onEnd: function () { if (tok === V.tok) vodEnded(); },
       onReady: function () { if (tok !== V.tok) return; V.dur = Player.dur; updateVodBar(Player.ms); var tt = $('#vtot'); if (tt) tt.textContent = fmtMs(V.dur); T.Subs.ready(); if (T.Subs.vodReady) T.Subs.vodReady(); Quality.load(Player.master || Player.url).then(function () { if (tok === V.tok) refreshVq(); }); }
@@ -802,7 +817,7 @@ function refreshVq() { var e = $('#vq'); if (e) e.innerHTML = T.qHtml(true); }
 function showVodOsd(keep) {
   var s = $('#s-vod'); s.classList.add('show'); clearTimeout(V.osdT);
   var k = $('#vclk'); if (k) k.textContent = T.clock2();
-  if (!keep && !V.paused) V.osdT = setTimeout(function () { s.classList.remove('show'); }, 5200);
+  if (!keep && !V.paused && !Player.seeking()) V.osdT = setTimeout(function () { s.classList.remove('show'); }, 5200);   // the bar stays while a jump runs
 }
 function updateVodBar(ms) {
   var f = $('#vfill'), kn = $('#vknob'), c = $('#vcur'); if (!f) return;
@@ -833,7 +848,7 @@ function vodEnded() {
   exitVod();
 }
 function exitVod() {
-  var c = V.ctx, ms = Player.ms; V.tok++; clearTimeout(V.seekT); V.seekAcc = 0;
+  var c = V.ctx, ms = Player.ms; V.tok++; clearTimeout(V.seekT); clearTimeout(V.slowT); V.seekAcc = 0;
   if (c && V.dur && ms > 3000 && ms / V.dur < 0.95) saveProgress(ms); else if (c && V.dur && ms / V.dur >= 0.95) { Pos.set(c.key, V.dur, V.dur); Hist.remove(itemKey(c.item)); }
   Player.stop(); T.Subs.stop(); T.stageMsg(null); V.ctx = null;
   if (Dt.it && S.screen === 'vod') { go('detail'); renderDetail(); } else openHub();
@@ -1147,6 +1162,8 @@ function openDiag(pref) {
   h += row('i6', t('dgBuf'), D.bufEv + '×  ·  ' + fmtD(D.bufMs), '');
   h += row('i7', t('dgRc'), String(D.reconnects), '');
   h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
+  h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
+  h += row('i8c', t('dgWait'), String(D.deferred), '');
   h += '<div class="sh">' + esc(t('dgList')) + '</div>';
   h += row('i9', t('dgFrom'), D.list === 'cache' ? t('dgCacheW') : D.list === 'server' ? t('dgSrvW') : '–', '');
   h += row('i9b', t('dgLoad'), fmtD(D.listMs) + '  ·  ' + S.channels.length, '');
@@ -1170,7 +1187,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = 0; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 

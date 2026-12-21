@@ -35,7 +35,7 @@ var EN = {
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
 
-var UA = 'StalkerTV v3.8.0', API = 'https://api.opensubtitles.com/api/v1';
+var UA = 'StalkerTV v3.8.1', API = 'https://api.opensubtitles.com/api/v1';
 function key() { return String(Store.get('osKey', '') || '').replace(/\s+/g, ''); }
 function apiBase() { var h = String(Store.get('osHost', '') || ''); return /^[a-z0-9.-]+\.opensubtitles\.(com|org)$/i.test(h) ? 'https://' + h + '/api/v1' : API; }
 function err(msg, kind) { var e = new Error(msg); e.kind = kind || ''; return e; }
@@ -247,7 +247,7 @@ function tick() {
   showCue(c[cur]); if (needTr()) pre(cur + 1);
 }
 function silenceOwn() {   // the player must not draw the file's own subtitles under ours
-  try { if (Player.av) webapis.avplay.setSilentSubtitle(true); } catch (e) {}
+  if (Player.av) Player.avDo('silent', function () { webapis.avplay.setSilentSubtitle(true); });
   try { if (window.ANDROID_APP && window.__aeng === 'vlc' && window.AndroidPlayer && window.AndroidPlayer.spuOff) window.AndroidPlayer.spuOff(); } catch (e2) {}
   if (T.pcSpuOff) T.pcSpuOff();
 }
@@ -299,8 +299,9 @@ Subs.vodReady = function () {
   if (fromCache(c)) return;
   clearTimeout(autoT);
   if (key() && Store.get('osAuto', true) !== false && !noAuto[c.key]) {
-    autoT = setTimeout(function () {                          // the player lists subtitle tracks late on some streams: wait, then only if there are none
+    autoT = setTimeout(function check() {                     // the player lists subtitle tracks late on some streams: wait, then only if there are none
       var c2 = ctx(); if (!c2 || c2.key !== c.key || c2.tok !== c.tok || EX) return;
+      if (Player.seeking()) { autoT = setTimeout(check, 3000); return; }   // the track list is not known during a jump: ask after it
       if (Player.tracks('TEXT').length) return;
       if ((Player.ms || 0) < (c2.startMs || 0) + 6000) return;  // not really playing (yet): keep the daily downloads
       lookFor(c2, true);

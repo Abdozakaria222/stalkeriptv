@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.0
+# Testing matrix — 3.8.1
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -39,3 +39,21 @@ trips). **PC server** = the real `pc/StalkerTV.py` server with the shared UI in 
 
 Unsupported: local M3U files on the TV (no file access), `#EXTVLCOPT` / `#KODIPROP` per-stream headers and DRM, TVs
 older than 2018 (Tizen < 4.0).
+
+## Jumping in a movie (3.8.1)
+
+`vodSeek` in `tv/test/run.js`. Slow server model: 1.5 s to answer a seek, then 1.25× real time. The AVPlay simulator
+follows Samsung's reference for seeks: while one runs, any other call blocks until the seek's callback fires (the simulator
+really blocks the page), and pause() is refused. "Longest freeze" = the longest time the page could not run (50 ms heartbeat).
+
+| Test | 3.8.0 | 3.8.1 | Status |
+|---|---|---|---|
+| 12 quick ▶ (+4 min), 3 more during the jump: longest freeze | 10.0 s | 0.05 s | simulated |
+| … where it landed (asked: +270 s) | +33 s | +273 s (it plays on while the test checks) | simulated |
+| … picture moving again after the last press | 24.9 s | 13.7 s | simulated |
+| OK (pause) during a jump | screen says paused, movie keeps playing | paused | simulated |
+| Back during a jump → previous screen | 12.9 s | 0.01 s (AVPlay is closed when the jump ends) | simulated |
+| Resume a half-watched movie: longest freeze / first picture | 13.5 s / 14.9 s | 0.07 s / 1.5 s | simulated |
+| Back during a jump and open it again at once: longest freeze / first picture | 13.5 s / 14.9 s | 0.1 s / 8.4 s (waits for the jump) | simulated |
+| AVPlay calls made during a jump | 7 (6 froze the page, 1 pause refused) | 0 | simulated |
+| Same on the Samsung UA43TU7000 | — | — | not tested by the developer |

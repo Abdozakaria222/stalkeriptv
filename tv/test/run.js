@@ -194,8 +194,9 @@ async function vod(browser) {
   var c0 = await counts(page), t = await press(page, 'Enter'); await waitScr(page, 'vod', 8000);
   var f = await waitFrame(page, t, 20000); out.okToFrame = f ? Math.round(f.t - t) : null;
   await sleep(1200); await press(page, 'ArrowRight'); await sleep(1500); var c1 = await counts(page);
-  out.calls = diff(c0, c1); await press(page, 'Escape'); out.after = await waitScr(page, ['detail', 'hub'], 8000);
-  out.state = await page.evaluate(function () { return window.__sim.state; });
+  out.calls = diff(c0, c1); var te = Date.now(); await press(page, 'Escape'); out.after = await waitScr(page, ['detail', 'hub'], 8000);
+  for (var w = 0; w < 100; w++) { out.state = await page.evaluate(function () { return window.__sim.state; }); if (out.state === 'NONE') break; await sleep(100); }
+  out.releasedMs = Date.now() - te;                         // 3.8.1: a Back during a seek releases AVPlay when the seek ends
   await viol(page, 'vod'); await x.ctx.close(); return out;
 }
 async function longRun(browser) {
@@ -308,13 +309,73 @@ async function backupTest(browser) {
   await ctx2.close(); return out;
 }
 
+/* seeking a movie on a slow server. Samsung: while a seek runs, every other AVPlay call blocks until the seek's callback fires,
+ * so the app must not touch AVPlay until then. The simulator blocks the page for real on such a call. Measured: the longest
+ * time the page could not run (a 50 ms heartbeat), how long Back takes, where the movie lands, pause during a seek, and resuming
+ * from the saved position. Server model for this test: 1.5 s to answer a seek, then 1.25x real time. */
+async function vodSeek(browser) {
+  var x = await toLive(browser), page = x.page, out = {};
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await sleep(300);
+  await press(page, 'ArrowRight'); await sleep(150); await press(page, 'Enter'); await waitScr(page, 'lib', 8000); await sleep(1500);
+  await press(page, 'ArrowRight'); await sleep(600); await press(page, 'Enter'); await waitScr(page, 'detail', 8000); await sleep(800);
+  var t = await press(page, 'Enter'); await waitScr(page, 'vod', 8000); var f = await waitFrame(page, t, 20000); out.okToFrame = f ? Math.round(f.t - t) : null;
+  await sleep(1500);
+  await page.evaluate(function () {
+    __sim.seekCfg = { rtt: 1500, rate: 1.25 }; __sim.blocked = []; __sim.seeks = [];
+    window.__hb = { last: performance.now(), max: 0 }; clearInterval(window.__hbT);
+    window.__hbT = setInterval(function () { var n = performance.now(), g = n - __hb.last; if (g > __hb.max) __hb.max = g; __hb.last = n; }, 50);
+  });
+  function st() { return page.evaluate(function () { var P = window.__tv.Player; return { scr: window.__stalker.S.screen, pos: __sim.pos(), seeking: __sim.seeking(), state: __sim.state, ms: P.ms, paused: !!P.paused,
+    hb: Math.round(__hb.max), blocked: __sim.blocked.length, blockedMs: __sim.blocked.reduce(function (q, b) { return q + b.ms; }, 0), seeks: __sim.seeks.length }; }); }
+  function hbReset() { return page.evaluate(function () { __hb.max = 0; __hb.last = performance.now(); __sim.blocked = []; __sim.seeks = []; }); }
+  async function settle(max) {                               // until no seek has been running for 1.5 s (a queued follow-up seek may start)
+    var t0 = Date.now(), quiet = 0;
+    while (Date.now() - t0 < max) { var q = await st(); if (q.seeking) quiet = 0; else if (!quiet) quiet = Date.now(); else if (Date.now() - quiet > 1500) return quiet - t0; await sleep(100); }
+    return -1;
+  }
+  function phase(s, extra) { var o = { mainThreadMaxMs: s.hb, blockedCalls: s.blocked, blockedMs: s.blockedMs, seeks: s.seeks }; for (var k in extra) o[k] = extra[k]; return o; }
+  // A: 12 quick presses (+4 min), then 3 more while that seek is still running (+30 s)
+  await hbReset(); var p0 = (await st()).ms, i;
+  for (i = 0; i < 12; i++) { await press(page, 'ArrowRight'); await sleep(120); }
+  await sleep(2200);
+  for (i = 0; i < 3; i++) { await press(page, 'ArrowRight'); await sleep(120); }
+  var landed = await settle(90000), sA = await st();
+  out.A_jump = phase(sA, { landedAfterLastKeyMs: landed, wantSec: 270, gotSec: Math.round((sA.pos - p0) / 1000) });
+  // B: OK (pause) while a seek runs
+  await hbReset();
+  for (i = 0; i < 3; i++) { await press(page, 'ArrowRight'); await sleep(120); }
+  await sleep(1000); await press(page, 'Enter'); await settle(60000); var sB = await st();
+  out.B_pauseDuringSeek = phase(sB, { player: sB.state, appPaused: sB.paused });
+  await press(page, 'Enter'); await sleep(800); out.B_resumeAfter = (await st()).state;
+  // C: Back while a seek runs, then open the movie again (Resume button)
+  await hbReset();
+  for (i = 0; i < 6; i++) { await press(page, 'ArrowRight'); await sleep(120); }
+  await sleep(1100); var tb = Date.now(); await press(page, 'Escape');
+  var after = await waitScr(page, ['detail', 'hub'], 60000), tBack = Date.now() - tb, tRel = -1;
+  for (var w = 0; w < 600; w++) { var q = await st(); if (q.state === 'NONE' || q.state === 'IDLE') { tRel = Date.now() - tb; break; } await sleep(100); }
+  var sC = await st(); out.C_backDuringSeek = phase(sC, { screen: after, backToScreenMs: tBack, backToReleasedMs: tRel });
+  // D: resume from the saved position
+  await hbReset(); await sleep(300);
+  var saved = await page.evaluate(function () { var b = window.__stalker.Nav.cur; return b ? b.getAttribute('data-act') : ''; });
+  var td = await press(page, 'Enter'); await waitScr(page, 'vod', 8000); var fd = await waitFrame(page, td, 60000); await settle(60000); var sD = await st();
+  out.D_resume = phase(sD, { button: saved, toFrameMs: fd ? Math.round(fd.t - td) : null, atSec: Math.round(sD.pos / 1000) });
+  // E: Back during a seek and straight away open it again: the new open has to wait for the seek without blocking anything
+  await hbReset();
+  for (i = 0; i < 6; i++) { await press(page, 'ArrowRight'); await sleep(120); }
+  await sleep(1100); await press(page, 'Escape'); await waitScr(page, ['detail', 'hub'], 60000); await sleep(150);
+  var te = await press(page, 'Enter'); await waitScr(page, 'vod', 60000); var fe = await waitFrame(page, te, 60000); await settle(60000); var sE = await st();
+  out.E_reopenDuringSeek = phase(sE, { toFrameMs: fe ? Math.round(fe.t - te) : null, player: sE.state, atSec: Math.round(sE.pos / 1000) });
+  await press(page, 'Escape'); await waitScr(page, ['detail', 'hub'], 60000);
+  await viol(page, 'vodSeek'); await x.ctx.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

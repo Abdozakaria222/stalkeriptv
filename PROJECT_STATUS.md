@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-07 · version 3.8.0
+Last update: 2026-12-21 · version 3.8.1
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,20 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.1 (2026-12-21)
+
+- TV: jumping forward or back in a movie or an episode no longer freezes the app. Samsung's AVPlay reference says that
+  while a seek runs "other APIs are blocked until one callback fires". The app still called AVPlay during seeks (the
+  subtitle track list, pause, stop on Back, and an 8 s timer that sent the next seek anyway), so on a slow server the remote
+  did nothing for as long as the server took. Now nothing touches AVPlay until the seek has ended: pause, Back, the next
+  movie, subtitle and picture-size changes wait and run right after it. The remote keeps working and Back leaves at once.
+- Jumps land where they were asked to: time updates that still carry the old position during a seek no longer pull the
+  next target back.
+- Resuming a movie where it was left uses an asynchronous seek (it was a synchronous one).
+- Movies and series: resume buffer 8 s with fast start, 12 s without (was 15 / 30 s), since a seek has to refill it, and
+  AVPlay's buffering timeout 10 s (default 20 s).
+- Performance diagnostics: number of jumps, last and longest jump, commands that waited for a jump.
 
 ## Done in 3.8.0
 

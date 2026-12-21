@@ -33,3 +33,5 @@ app/signing/stalkertv.p12.enc, locked with the STK_KEY_PASS repository secret (S
 Without the secret the build stops with an error instead of making an APK that cannot update the installed app. Keep the
 password somewhere safe: if it is lost, a new key is needed and the app has to be uninstalled once more.
 APKs built before this change each had their own random key: install the first fixed-key APK after uninstalling the old app.
+3.8.1: shared player code from the TV fix: while the player is jumping in a movie no other player command is sent until
+the jump has finished (on the Samsung TV that froze the app); the Android player already answered jumps at once.

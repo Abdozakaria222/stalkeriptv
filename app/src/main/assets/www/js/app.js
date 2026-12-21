@@ -53,6 +53,7 @@ function mask(x) {
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
+  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0,
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
   error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
@@ -416,6 +417,15 @@ function applyEngine(vod, off) { var on = engineIsAV(vod); Player.av = on; docum
 var Player = {
   av: hasAV, gen: 0, rect: PREV, active: false,
   h: null, url: '', master: '', variant: '', ms: 0, dur: 0, paused: false, onTime: null,
+  _sk: 0, _skn: 0, _skp: null, _skTo: 0, _skAt: 0, _skCb: null, _rel: false, _openQ: null, _q: null, _trk: {}, _inf: null,
+  /* AVPlay while a seek runs: Samsung's reference for seekTo says "other APIs are blocked until one callback fires", so any call
+   * (pause, stop, the track list, subtitles, the picture size) froze the whole app until the server answered the seek, minutes on
+   * a slow server. Nothing touches AVPlay until that callback: such calls wait here (the newest of each kind) and run right after. */
+  seeking: function () { return !!this._sk && this.active; },   // a seek of what is playing now (a stopped one may still be running: see _rel)
+  avDo: function (kind, fn) {
+    if (!this._sk) { try { fn(); return true; } catch (e) { return false; } }
+    (this._q || (this._q = {}))[kind] = fn; Diag.deferred++; return true;
+  },
   setRect: function (r) { this.rect = r; this.applyAspect(); },
   /* screen fit: fit / stretch / zoom(crop) / forced 16:9, 4:3, 21:9 — AVPlay display mode or <video> object-fit */
   applyAspect: function () {
@@ -423,9 +433,12 @@ var Player = {
     if (ar) { fw = Math.min(r.w, r.h * ar); fh = fw / ar; w = Math.round(fw); h = Math.round(fh); x = r.x + Math.round((r.w - w) / 2); y = r.y + Math.round((r.h - h) / 2); }
     if (this.av) {
       if (!this.active) return;
-      var av = webapis.avplay, m = a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO';
-      try { av.setDisplayRect(x, y, w, h); } catch (e) {}
-      try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { try { av.setDisplayMethod('PLAYER_DISPLAY_METHOD_' + m); } catch (e2) { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} } }
+      var m = a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO';
+      this.avDo('aspect', function () {
+        var av = webapis.avplay;
+        try { av.setDisplayRect(x, y, w, h); } catch (e) {}
+        try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { try { av.setDisplayMethod('PLAYER_DISPLAY_METHOD_' + m); } catch (e2) { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} } }
+      });
     } else {
       vid.style.objectFit = a === 'fill' || ar ? 'fill' : a === 'zoom' ? 'cover' : 'contain';
       vid.style.left = (x - r.x) + 'px'; vid.style.top = (y - r.y) + 'px'; vid.style.width = w + 'px'; vid.style.height = h + 'px';
@@ -437,7 +450,8 @@ var Player = {
       live: !(this.opts && this.opts.vod), dur: this.dur || 0, pos: this.ms || 0, host: String(this.url || '').replace(/^(https?:\/\/[^\/?#]+).*$/i, '$1') }, k;
     var a = this.av && window.webapis && webapis.avplay;
     if (a && a.__info) { var j = {}; try { j = a.__info() || {}; } catch (e0) {} for (k in j) o[k] = j[k]; }
-    else if (a) {
+    else if (a && this._sk) { var c = this._inf || {}; for (k in c) if (k !== 'pos' && k !== 'dur' && k !== 'live' && k !== 'host') o[k] = c[k]; o.engine = 'AVPlay'; }   // seeking: what was known (asking now would block)
+    else if (a) { this._inf = o;
       o.engine = 'AVPlay';
       try {
         (a.getCurrentStreamInfo() || []).forEach(function (x) {
@@ -457,9 +471,10 @@ var Player = {
   },
   stop: function () {
     if (hasAV) document.documentElement.classList.remove('h5');   // page goes back to the light transparent layer over the AVPlay plane
-    this.gen++; clearTimeout(this._wd); this._watch(false); this.active = false; this.onTime = null; this.onSub = null; this.paused = false; this._sk = 0; this._skp = null; this.firstAt = 0;
-    if (this.av) this._release();
-    else { vid.onplaying = vid.onwaiting = vid.onerror = vid.onloadedmetadata = vid.ontimeupdate = vid.onended = null; try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e3) {} }
+    this.gen++; clearTimeout(this._wd); this._watch(false); this.active = false; this.onTime = null; this.onSub = null; this.paused = false; this._skp = null; this._skCb = null; this._q = null; this._openQ = null; this.firstAt = 0;
+    if (this._sk) this._rel = true;                     // AVPlay is still seeking: stop + close it the moment the seek ends (now they would block the app until then)
+    else if (this.av) this._release();
+    if (!this.av) { vid.onplaying = vid.onwaiting = vid.onerror = vid.onloadedmetadata = vid.ontimeupdate = vid.onended = null; try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e3) {} }
   },
   /* AVPlay: stop + close only when there is something to close (the state is tracked here and, where the TV offers it, checked with getState) */
   st: 'NONE',
@@ -504,6 +519,7 @@ var Player = {
     this._open(url, h, opts, gen);
   },
   _open: function (url, h, opts, gen) {
+    if (this.av && this._sk) { this._openQ = { url: url, h: h, opts: opts, gen: gen }; return; }   // the last movie is still seeking: open right after it
     var self = this; this.url = url; url = vpnWrap(url);
     function ok() { return gen === self.gen; }
     function end() { if (!ok()) return; if (h.onEnd) h.onEnd(); else h.onError('ended'); }
@@ -514,10 +530,13 @@ var Player = {
         this._release();                                   // normally already NONE (stop() released it): never open on top of a live player
         a.open(url); this.st = 'IDLE'; this.active = true;
         // initial / after-stall buffer in seconds. Samsung: "The time buffer size must be at least 4 seconds" (IDLE state only); smaller values throw and the TV falls back to its default (10 s).
-        // live: the minimum for a fast start, a little more for resuming after a stall. Movies / series: buffer far ahead so a slow moment on the line does not stall again and again.
-        var bp = opts.vod ? (Prefs.fast ? [4, 15] : [8, 30]) : (Prefs.fast ? [4, 6] : [6, 12]), bok = 0;
+        // live: the minimum for a fast start, a little more for resuming after a stall. Movies / series: the resume buffer is also
+        // what a seek has to refill before the picture moves again (AVPlay flushes on seek), so it stays moderate (it was 15 / 30 s),
+        // and AVPlay's buffering timeout (default 20 s; Samsung recommends 3-10 s) ends a wait on a slow server after 10 s.
+        var bp = opts.vod ? (Prefs.fast ? [4, 8] : [6, 12]) : (Prefs.fast ? [4, 6] : [6, 12]), bok = 0;
         try { a.setBufferingParam('PLAYER_BUFFER_FOR_PLAY', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[0]); bok++; } catch (e1) { Diag.error(e1); }
         try { a.setBufferingParam('PLAYER_BUFFER_FOR_RESUME', 'PLAYER_BUFFER_SIZE_IN_SECOND', bp[1]); bok++; } catch (e2) { Diag.error(e2); }
+        if (opts.vod && a.setTimeoutForBuffering) { try { a.setTimeoutForBuffering(10); } catch (e4) { Diag.error(e4); } }
         Diag.bufParam = bp[0] + ' / ' + bp[1] + ' s' + (bok === 2 ? ' ✓' : ' ✗ (' + bok + '/2)');
         a.setListener({
           onbufferingstart: function () {                  // only a stall AFTER the first picture counts (the start's own buffering is not a stall)
@@ -529,6 +548,7 @@ var Player = {
           oncurrentplaytime: function (ms) {
             if (!ok()) return; var n = Date.now(); self.lastTick = n; if (ms !== lastMs) self.lastProg = n;
             if (!self.firstAt) { self.firstAt = n; if (!Diag.first) Diag.first = n; if (Diag.cur && !Diag.cur.tFirst) Diag.cur.tFirst = n; }
+            if (self._sk) { lastMs = ms; return; }          // a seek is running: this is still the old position, the target stays on screen
             if (self.bufSince && lastMs >= 0 && ms !== lastMs) { Diag.bufMs += n - self.bufSince; if (Diag.cur) Diag.cur.bufMs += n - self.bufSince; self.bufSince = 0; h.onState('playing'); }   // time moves again: the stall is over even if the TV never said so
             lastMs = ms; self.ms = ms; if (self.onTime) self.onTime(ms);
           },
@@ -541,8 +561,10 @@ var Player = {
           self.st = 'READY'; if (Diag.cur) Diag.cur.tReady = Date.now();
           try {
             self.dur = a.getDuration() || 0; a.play(); self.st = 'PLAYING';
-            if (opts.startMs > 5000) { try { a.seekTo(opts.startMs); } catch (e) {} }
-            h.onState('playing'); if (h.onReady) h.onReady();
+            // continue where it was left: an asynchronous seek (the synchronous one froze the app until the server answered),
+            // and onReady (it lists the subtitle tracks) only once it has landed
+            if (opts.startMs > 5000) self.seek(opts.startMs, function () { if (ok()) { h.onState('playing'); if (h.onReady) h.onReady(); } });
+            else { h.onState('playing'); if (h.onReady) h.onReady(); }
           } catch (e) { Diag.error(e); h.onError(e); }
         }, function (e) { if (ok()) { Diag.error(e); h.onError(e); } });
       } catch (e) { this.st = 'UNKNOWN'; Diag.error(e); h.onError(e); }
@@ -569,19 +591,43 @@ var Player = {
       self.applyAspect(); vid.src = url; var p = vid.play(); if (p && p.catch) p.catch(function () {});
     }
   },
-  pause: function () { this.paused = true; if (this.av) { try { webapis.avplay.pause(); if (this.st === 'PLAYING') this.st = 'PAUSED'; } catch (e) {} } else { try { vid.pause(); } catch (e2) {} } },
-  resume: function () { this.paused = false; if (this.av) { try { webapis.avplay.play(); if (this.st === 'PAUSED' || this.st === 'READY') this.st = 'PLAYING'; } catch (e) {} } else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); } },
+  pause: function () {
+    this.paused = true; var self = this;
+    if (this.av) this.avDo('pp', function () { if (self.st !== 'PLAYING' && self.st !== 'READY') return; webapis.avplay.pause(); self.st = 'PAUSED'; });   // during a seek: right after it
+    else { try { vid.pause(); } catch (e2) {} }
+  },
+  resume: function () {
+    this.paused = false; var self = this;
+    if (this.av) this.avDo('pp', function () { if (self.st !== 'PAUSED' && self.st !== 'READY') return; webapis.avplay.play(); self.st = 'PLAYING'; });
+    else { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
+  },
   toggle: function () { if (this.paused) this.resume(); else this.pause(); return this.paused; },
-  seek: function (ms) {
+  /* one seek at a time, and no other AVPlay call until its callback (see avDo). A target asked for meanwhile waits and is the next
+   * seek; the old 8 s "give up" timer that sent the next seekTo anyway is gone (that call blocked the app until the first ended). */
+  seek: function (ms, cb) {
     var max = this.dur ? this.dur - 1500 : ms; ms = Math.max(0, Math.min(ms, max)); this.ms = ms;
-    if (this.av) {
-      // one seek at a time: AVPlay's seekTo is asynchronous and a second call before the first one finished makes it drop the buffer again (stutter)
-      var self = this;
-      if (self._sk) { self._skp = ms; return; }
-      var tk = self._sk = Date.now() + Math.random(), done = function () { if (self._sk !== tk) return; self._sk = 0; if (self._skp != null) { var n = self._skp; self._skp = null; self.seek(n); } };
-      setTimeout(done, 8000);
-      try { webapis.avplay.seekTo(ms, done, done); } catch (e) { done(); }
-    } else { try { vid.currentTime = ms / 1000; } catch (e2) {} }
+    if (!this.av) { try { vid.currentTime = ms / 1000; } catch (e2) {} if (cb) cb(); return; }
+    var self = this, a = webapis.avplay; if (cb) self._skCb = cb;
+    if (self._sk) { self._skp = ms; return; }
+    if (!self.active) return;
+    var tk = self._sk = ++self._skn; self._skAt = Date.now(); self._skTo = ms; Diag.seeks++;
+    function done(ok) { if (self._sk === tk) self._seekEnd(ok); }
+    if (self.h && self.h.onSeek) self.h.onSeek(true, ms);
+    if (a.__info) setTimeout(function () { done(true); }, 4000);   // the Android stand-in answers at once; this only covers one that never does
+    setTimeout(function () { if (self._sk === tk) { Diag.error('seek: no answer in 45 s'); done(false); } }, 45000);   // a TV that never answers: carry on rather than wait forever
+    try { a.seekTo(ms, function () { done(true); }, function () { done(false); }); } catch (e) { Diag.error(e); done(false); }
+  },
+  _seekEnd: function (ok) {
+    var d = Date.now() - this._skAt; Diag.seekLast = d; if (d > Diag.seekMax) Diag.seekMax = d; if (!ok) Diag.seekFail++;
+    this._sk = 0;
+    if (this._rel) { this._rel = false; this._release(); }
+    var o = this._openQ; if (o) { this._openQ = null; if (o.gen === this.gen) this._open(o.url, o.h, o.opts, o.gen); return; }
+    if (!this.active) { this._q = null; return; }
+    if (this._skp != null) { var n = this._skp; this._skp = null; this.seek(n); if (this._sk) return; }
+    var q = this._q, cb = this._skCb, k; this._q = null; this._skCb = null;
+    if (q) for (k in q) if (q.hasOwnProperty(k)) { try { q[k](); } catch (e) {} }
+    if (this.h && this.h.onSeek) this.h.onSeek(false, this.ms);
+    if (cb) cb();
   },
   tracks: function (type) {
     var out = [];
@@ -589,17 +635,19 @@ var Player = {
       if (type === 'TEXT') { try { for (var q = 0; q < vid.textTracks.length; q++) out.push({ index: q, label: vid.textTracks[q].language || vid.textTracks[q].label || ('#' + (q + 1)) }); } catch (e) {} }
       return out;
     }
+    if (this._sk) return (this._trk[type] || []).slice();   // seeking: the last list (asking AVPlay now would block)
     try {
       (webapis.avplay.getTotalTrackInfo() || []).forEach(function (x) {
         if (x.type !== type) return; var lg = ''; try { var ei = JSON.parse(x.extra_info || '{}'); lg = ei.language || ei.track_lang || ''; } catch (e) {}
         out.push({ index: x.index, label: lg || ('#' + (out.length + 1)) });
       });
     } catch (e) {}
+    this._trk[type] = out.slice();
     return out;
   },
   selectTrack: function (type, idx) {
     if (!this.av) { if (type === 'TEXT') { try { for (var q = 0; q < vid.textTracks.length; q++) vid.textTracks[q].mode = q === idx ? 'hidden' : 'disabled'; } catch (e) {} this._hookTextTracks(idx); } return; }
-    try { webapis.avplay.setSelectTrack(type, idx); } catch (e) {}
+    this.avDo('trk' + type, function () { webapis.avplay.setSelectTrack(type, idx); });
   },
   _hookTextTracks: function (only) {
     var self = this, gen = this.gen;
@@ -622,7 +670,7 @@ var Player = {
 function stageMsg(kind, text) {
   if (!kind) { stageMsgEl.innerHTML = ''; stageMsgEl.className = ''; return; }
   stageMsgEl.className = kind;
-  stageMsgEl.innerHTML = (kind === 'load' ? '<div class="sp"></div>' : '') + '<div>' + esc(text) + '</div>';
+  stageMsgEl.innerHTML = (kind === 'load' ? '<div class="sp"></div>' : '') + '<div>' + esc(text).replace(/\n/g, '<br>') + '</div>';
 }
 
 /* ======================================================================
@@ -1625,11 +1673,13 @@ document.addEventListener('visibilitychange', function () {
   if (document.hidden) {
     var live = S.playing && (S.screen === 'browse' || S.screen === 'full') && !(Player.opts && Player.opts.vod);
     if (live && !window.ANDROID_APP) { bgLive = S.playing; clearTimeout(tune.t); tune.n++; Player.stop(); }
-    else if (Player.active && (Player.st === 'PLAYING' || Player.st === 'PAUSED' || Player.st === 'READY')) { try { webapis.avplay.suspend(); Player.suspended = true; } catch (e) {} }
+    else if (Player.active) Player.avDo('vis', function () {   // during a seek: once it has ended, if the app is still in the background
+      if (document.hidden && Player.active && (Player.st === 'PLAYING' || Player.st === 'PAUSED' || Player.st === 'READY')) { webapis.avplay.suspend(); Player.suspended = true; }
+    });
   } else if (bgLive) {
     var c = bgLive; bgLive = null;
     if (S.playing === c && (S.screen === 'browse' || S.screen === 'full')) tune(c, true);
-  } else if (Player.suspended) { Player.suspended = false; try { webapis.avplay.restore(); } catch (e) {} }
+  } else if (Player.suspended) { Player.suspended = false; Player.avDo('vis', function () { webapis.avplay.restore(); }); }
 });
 
 /* ---- shared API for media.js ---- */

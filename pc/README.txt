@@ -64,3 +64,5 @@ Stalker TV - نسخة الكمبيوتر (نفس تطبيق التلفزيون �
   بعدها استخدم StalkerTV.exe بدل Start-StalkerTV.bat، وخلّي مجلد ffmpeg بجانبه.
 
 Keys: F11 = full screen, A = change picture fit (auto / stretch / zoom / 16:9 / 4:3 / 21:9). Same choice is in Settings and in the player menu.
+
+3.8.1: shared code from the Samsung TV fix for jumping in movies; nothing changes in how the PC app plays.

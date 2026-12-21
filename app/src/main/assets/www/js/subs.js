@@ -47,6 +47,7 @@ var Subs = {
   /* called when playback is ready: finds embedded subtitle tracks and picks the best one */
   ready: function (n) {
     var self = this, rg = this.rg; n = n || 0;
+    if (Player.seeking()) { setTimeout(function () { if (rg === self.rg) self.ready(n); }, 1500); return; }   // AVPlay answers only after the seek
     this.tracks = Player.tracks('TEXT').map(function (x) { return { index: x.index, lang: code2(x.label), label: x.label }; });
     if (!this.tracks.length) {
       // the TV draws its own subtitles when we have nothing to translate; tracks of some streams only appear a few seconds after start
@@ -64,14 +65,14 @@ var Subs = {
   /* native = let the TV render the subtitle itself (silent mode off) */
   setNative: function (on, quiet) {
     this.native = !!on; if (on) { this.clear(); this.gen++; }
-    if (Player.av) { try { webapis.avplay.setSilentSubtitle(!on); } catch (e) {} }
+    if (Player.av) Player.avDo('silent', function () { webapis.avplay.setSilentSubtitle(!on); });
     if (!quiet) T.toast(t('subNative') + ': ' + (on ? t('on') : t('off')), 1600);
   },
   diag: function () { return (Player.av ? 'AVPlay' : 'HTML5') + ' · ' + t('subTracks') + ': ' + this.tracks.length + (this.tracks.length ? ' (' + this.tracks.map(function (x) { return x.lang || x.label; }).join(', ') + ')' : '') + ' · ' + t('subCues') + ': ' + this.cues; },
   pick: function (tr, quiet) {
     this.sel = tr.index; this.active = true; this.native = false; this.clear(); this.gen++;
     Player.selectTrack('TEXT', tr.index);
-    if (Player.av) { try { webapis.avplay.setSilentSubtitle(true); } catch (e) {} }
+    if (Player.av) Player.avDo('silent', function () { webapis.avplay.setSilentSubtitle(true); });
     if (!quiet) T.toast(t('subsT') + ': ' + (tr.lang ? langName(tr.lang) : tr.label), 1600);
   },
   off: function () { this.active = false; this.clear(); this.gen++; Prefs.subs = false; T.savePrefs(); this.setNative(true, true); },
@@ -86,7 +87,8 @@ var Subs = {
   },
   applyOffset: function () {
     var done = false;
-    if (Player.av) { try { webapis.avplay.setSubtitlePosition(this.offset); done = true; } catch (e) {} }
+    var off = this.offset;
+    if (Player.av) done = Player.avDo('subpos', function () { webapis.avplay.setSubtitlePosition(off); });
     this.lag = done ? 0 : Math.max(0, this.offset);
   },
   /* ---------- cue handling (one cue at a time) ---------- */
