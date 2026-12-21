@@ -27,7 +27,9 @@ var AR = {
   dgMem: 'الذاكرة', dgErr: 'آخر الأخطاء', dgReset: 'تصفير العدادات', dgCacheW: 'المحفوظ', dgSrvW: 'السيرفر', dgLinks: 'لينكات', dgEpgW: 'الدليل', dgListW: 'القائمة',
   siOpen: 'وقت الفتح', siProto: 'نوع البث', siStall: 'التقطيع', siRc: 'إعادة الاتصال',
   seekGo: 'جاري الانتقال لـ', seekSlow: 'السيرفر بطيء في الرد على التقديم…', seekBack: 'تقدر تضغط Back للرجوع، والريموت شغال عادي',
-  dgSeek: 'التقديم في الأفلام (عدد · آخر · أطول)', dgWait: 'أوامر استنت التقديم يخلص'
+  dgSeek: 'التقديم في الأفلام (عدد · آخر · أطول)', dgWait: 'أوامر استنت التقديم يخلص',
+  dgImg: 'الصور: اتحملت · ببديل http · فشلت', dgImgLast: 'آخر صورة فشلت من',
+  dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. «ببديل http»: الصورة فشلت بـ https واتحملت بـ http.'
 };
 var EN = {
   hubLive: 'Live TV', hubMovies: 'Movies', hubSeries: 'Series', hubFavs: 'Favorites', continueW: 'Continue watching', settingsT: 'Settings', switchAcc: 'Switch account',
@@ -49,7 +51,9 @@ var EN = {
   dgMem: 'Memory', dgErr: 'Last errors', dgReset: 'Reset counters', dgCacheW: 'saved', dgSrvW: 'server', dgLinks: 'links', dgEpgW: 'guide', dgListW: 'list',
   siOpen: 'Opened in', siProto: 'Stream type', siStall: 'Stalls', siRc: 'Reconnects',
   seekGo: 'Going to', seekSlow: 'The server is slow to answer the jump…', seekBack: 'You can press Back to leave; the remote keeps working',
-  dgSeek: 'Movie jumps (count · last · longest)', dgWait: 'Commands that waited for a jump'
+  dgSeek: 'Movie jumps (count · last · longest)', dgWait: 'Commands that waited for a jump',
+  dgImg: 'Pictures: loaded · via http · failed', dgImgLast: 'Last failed picture from',
+  dgImgD: 'Movie, series and channel pictures since the app started. "Via http": it failed over https and loaded over http.'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
 
@@ -260,7 +264,7 @@ function renderHub(pref) {
     h += '<div class="contT">' + esc(t('continueW')) + '</div><div class="cont">';
     hist.forEach(function (e) {
       var pg = e.d ? Math.min(100, Math.round(e.t / e.d * 100)) : 0;
-      h += '<div class="cc f" data-act="resume" data-key="' + esc(e.key) + '"><div class="ccimg"><span class="ini">' + esc(e.name.charAt(0)) + '</span>' + (e.poster ? '<img src="' + esc(e.poster) + '" onerror="this.parentNode.removeChild(this)">' : '') +
+      h += '<div class="cc f" data-act="resume" data-key="' + esc(e.key) + '"><div class="ccimg"><span class="ini">' + esc(e.name.charAt(0)) + '</span>' + T.imgTag(e.poster, 'w342') +
         '</div><div class="ccn">' + esc(e.name) + (e.ep ? '<i>' + esc(t('sNum') + e.ep.season + ' ' + t('eNum') + e.ep.num) + '</i>' : '') + '</div><div class="pg"><u style="width:' + pg + '%"></u></div></div>';
     });
     h += '</div>';
@@ -398,10 +402,9 @@ function finishRows() { R.r = Math.max(0, Math.min(R.r, R.rows.length - 1)); cla
 function clampCol() { var row = R.rows[R.r]; if (!row) { R.c = 0; return; } R.c = Math.max(0, Math.min(R.c, Math.max(0, row.items.length - 1))); }
 function isFavItem(it) { return Fav.has(it); }
 
-function thumb(u, w) { return String(u || '').replace(/\/t\/p\/(?:original|w\d{3,4}(?:_and_h\d+_[a-z0-9]+)?)\//i, '/t/p/' + (w || 'w342') + '/'); }
 function cardNode(it) {
   var n = el('div', 'pcw'), ch = it.kind === 'channel', r = Number(it.rating);
-  n.innerHTML = '<div class="pc' + (ch ? ' chn' : '') + '"><div class="img"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + (it.poster ? '<img decoding="async" src="' + esc(thumb(it.poster)) + '" onerror="this.parentNode.removeChild(this)">' : '') + '</div>' +
+  n.innerHTML = '<div class="pc' + (ch ? ' chn' : '') + '"><div class="img"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w342') + '</div>' +
     (r > 0 ? '<span class="rt">★ ' + esc(r.toFixed(1)) + '</span>' : '') + (Fav.has(it) ? '<span class="hf">♥</span>' : '') +
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="pn">' + esc(it.name) + '</div>';
   return n;
@@ -579,7 +582,7 @@ function libHead() {
 }
 function libCard(it) {
   var n = el('div', 'gc'), r = Number(it.rating);
-  n.innerHTML = '<div class="gp"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + (it.poster ? '<img decoding="async" src="' + esc(thumb(it.poster, 'w500')) + '" onerror="this.parentNode.removeChild(this)">' : '') +
+  n.innerHTML = '<div class="gp"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w500') +
     (r > 0 ? '<span class="rt">★ ' + esc(r.toFixed(1)) + '</span>' : '') + (Fav.has(it) ? '<span class="hf">♥</span>' : '') +
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="gn" dir="auto">' + esc(it.name) + '</div>';
   return n;
@@ -681,8 +684,8 @@ function renderDetail() {
   var meta = [], rt = Number(inf.rating || it.rating); if (inf.year || it.year) meta.push(inf.year || it.year); if (rt > 0) meta.push('★ ' + rt.toFixed(1)); if (it.kind === 'movie' && inf.dur) meta.push(String(inf.dur).replace(/^0+:?/, ''));
   if (inf.genre || it.genre) meta.push(inf.genre || it.genre);
   var btns = detailButtons();
-  var h = '<div class="dback">' + (back ? '<img src="' + esc(back) + '" onerror="this.parentNode.removeChild(this)">' : '') + '</div><div class="dshade"></div>';
-  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + (poster ? '<img src="' + esc(poster) + '" onerror="this.parentNode.removeChild(this)">' : '') + '</div>';
+  var h = '<div class="dback">' + T.imgTag(back, '') + '</div><div class="dshade"></div>';
+  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, '') + '</div>';
   h += '<div class="dinfo"><h1>' + esc(it.name) + '</h1><div class="dmeta">' + meta.map(esc).join('  ·  ') + '</div><div class="dplot">' + esc(inf.plot || it.plot || '') + '</div>';
   if (inf.cast || it.cast) h += '<div class="dcast"><b>' + esc(t('cast')) + ':</b> ' + esc(String(inf.cast || it.cast).slice(0, 160)) + '</div>';
   if (inf.director || it.director) h += '<div class="dcast"><b>' + esc(t('director')) + ':</b> ' + esc(inf.director || it.director) + '</div>';
@@ -696,7 +699,7 @@ function renderDetail() {
 }
 function epRow(e, i) {
   var p = Pos.get('e:' + e.id), pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0, done = pct >= 95;
-  return '<div class="ep" data-i="' + i + '"><div class="epimg">' + (e.img ? '<img decoding="async" src="' + esc(e.img) + '" onerror="this.parentNode.removeChild(this)">' : '') + '<span>' + (e.num || i + 1) + '</span></div>' +
+  return '<div class="ep" data-i="' + i + '"><div class="epimg">' + T.imgTag(e.img, '') + '<span>' + (e.num || i + 1) + '</span></div>' +
     '<div class="eptx"><b>' + esc(t('episode') + ' ' + (e.num || i + 1) + (e.title ? ' · ' + e.title : '')) + '</b><i>' + esc(e.dur ? String(e.dur) : '') + (done ? '  ✓ ' + t('watched') : '') + '</i></div>' + (pct && !done ? '<div class="pg"><u style="width:' + pct + '%"></u></div>' : '') + '</div>';
 }
 function paintDetail() {
@@ -800,7 +803,7 @@ function vodMetaHtml() {
 function renderVod() {
   var c = V.ctx, s = $('#s-vod'), m = vodMeta(), mh = vodMetaHtml(), d = new Date();
   s.innerHTML = '<div class="vcen" id="vcen">❚❚</div><div class="vp">' +
-    '<div class="vp-ps"><span class="li">' + esc(c.title.charAt(0)) + '</span>' + (m.poster ? '<img decoding="async" src="' + esc(m.poster) + '" onerror="this.parentNode.removeChild(this)">' : '') + '</div>' +
+    '<div class="vp-ps"><span class="li">' + esc(c.title.charAt(0)) + '</span>' + T.imgTag(m.poster, 'w342') + '</div>' +
     '<div class="vp-main"><div class="vp-t">' + esc(c.title) + '</div>' + (c.sub ? '<div class="vp-sub">' + esc(c.sub) + '</div>' : '') +
     '<div class="vp-meta" id="vmeta">' + mh.chips + '</div><div class="vp-plot" id="vplot">' + esc(mh.plot) + '</div>' +
     '<div class="vbar"><u id="vfill"></u><i id="vknob"></i></div>' +
@@ -1164,6 +1167,8 @@ function openDiag(pref) {
   h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
   h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
   h += row('i8c', t('dgWait'), String(D.deferred), '');
+  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗', t('dgImgD'));
+  if (D.img.last) h += row('i8e', t('dgImgLast'), D.img.last, t('dgImgD'));
   h += '<div class="sh">' + esc(t('dgList')) + '</div>';
   h += row('i9', t('dgFrom'), D.list === 'cache' ? t('dgCacheW') : D.list === 'server' ? t('dgSrvW') : '–', '');
   h += row('i9b', t('dgLoad'), fmtD(D.listMs) + '  ·  ' + S.channels.length, '');
@@ -1187,7 +1192,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 

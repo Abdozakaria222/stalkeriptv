@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-21 · version 3.8.1
+Last update: 2026-12-22 · version 3.8.2
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,14 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.2 (2026-12-22)
+
+- Posters, covers and channel logos: one helper builds every picture. It fixes the forms providers send (protocol-relative
+  `//host/x.jpg`, a path on the server `/images/x.jpg`, `host/x.jpg` without a scheme, spaces around it; on the TV the first
+  two resolved against the app package and never loaded), only resizes real TMDB addresses, and on an error tries the same
+  address over http (a host the TV cannot reach over https), then the address as the provider gave it, before the letter.
+- Performance diagnostics: pictures loaded, loaded over http, failed, and the host of the last one that failed.
 
 ## Done in 3.8.1 (2026-12-21)
 

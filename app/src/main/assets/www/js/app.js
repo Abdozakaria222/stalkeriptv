@@ -53,7 +53,7 @@ function mask(x) {
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
-  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0,
+  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, img: { ok: 0, alt: 0, bad: 0, last: '' },
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
   error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
@@ -345,7 +345,7 @@ Xtream.prototype.normalize = function (raw) {
   (raw || []).forEach(function (c, i) {
     if (!c || !c.name) return;
     out.push({ id: String(c.stream_id), name: String(c.name).replace(/^\s+|\s+$/g, ''), number: Number(c.num) || (i + 1), cmd: String(c.stream_id), epg: String(c.epg_channel_id || ''),
-      logo: /^https?:\/\//i.test(c.stream_icon || '') ? c.stream_icon : '', genre: String(c.category_id != null ? c.category_id : '') });
+      logo: String(c.stream_icon || '').replace(/^\s+|\s+$/g, ''), genre: String(c.category_id != null ? c.category_id : '') });
   });
   out.sort(function (a, b) { return a.number - b.number; });
   return out;
@@ -666,6 +666,35 @@ var Player = {
     var h = this.h, master = this.master, ms = this.ms, ot = this.onTime;
     this.play(url || master, h, { startMs: ms, exact: true, master: master, variant: url || '', onTime: ot });
   }
+};
+/* pictures (posters, covers, logos). Providers give addresses like "//host/x.jpg" or "/images/x.jpg" (on the TV those resolve
+ * against the app package, not the server), and some image hosts cannot be reached over https from an older TV (certificate or
+ * cipher) while other apps show them over http. Each picture tries: its address (on TMDB a smaller size), the same over http,
+ * the address as the provider gave it; then the first letter stays. Diag.img counts what happened. */
+function imgFix(u) {
+  u = String(u || '').replace(/^\s+|\s+$/g, ''); if (!u || /^data:image\//i.test(u)) return u;
+  if (/^https?:\/\//i.test(u)) return u;
+  if (u.indexOf('//') === 0) return 'http:' + u;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}(:\d+)?\//i.test(u)) return 'http://' + u;          // "host/path" without a scheme
+  var m = String(S.portal && S.portal.root || S.acc && S.acc.portal || '').match(/^(https?:\/\/[^\/]+)/);
+  return m ? m[1] + (u.charAt(0) === '/' ? '' : '/') + u : '';
+}
+function tmdbSize(u, w) { return w && /^https?:\/\/(image\.tmdb\.org|media\.themoviedb\.org)\//i.test(u) ? u.replace(/\/t\/p\/(?:original|w\d{3,4}(?:_and_h\d+_[a-z0-9]+)?)\//i, '/t/p/' + w + '/') : u; }
+function imgTag(u, w) {
+  var o = imgFix(u); if (!o) return '';
+  var a = tmdbSize(o, w), alt = [];
+  if (/^https:/i.test(a)) alt.push('http:' + a.slice(6));
+  if (o !== a) alt.push(o);
+  return '<img decoding="async" src="' + esc(a) + '"' + (alt.length ? ' data-alt="' + esc(alt.map(function (x) { return x.replace(/\|/g, '%7C'); }).join('|')) + '"' : '') + ' onload="__im(this,1)" onerror="__im(this)">';
+}
+window.__im = function (im, ok) {
+  var I = Diag.img;
+  if (ok) { if (im.__f) I.alt++; else I.ok++; return; }
+  if (!im.__f) { im.__f = String(im.getAttribute('src') || '').replace(/^(https?:\/\/[^\/?#]+).*$/i, '$1'); }
+  var alt = String(im.getAttribute('data-alt') || '').split('|'), next = alt.shift();
+  if (next) { if (alt.length && alt[0]) im.setAttribute('data-alt', alt.join('|')); else im.removeAttribute('data-alt'); im.setAttribute('src', next); return; }
+  I.bad++; I.last = /^https?:\/\//i.test(im.__f) ? im.__f : '?';
+  if (im.parentNode) im.parentNode.removeChild(im);
 };
 function stageMsg(kind, text) {
   if (!kind) { stageMsgEl.innerHTML = ''; stageMsgEl.className = ''; return; }
@@ -1166,7 +1195,7 @@ function filterList() {
   });
 }
 function logoHtml(c) {
-  return '<span class="in">' + esc(c.name.charAt(0)) + '</span>' + (c.logo ? '<img decoding="async" src="' + esc(c.logo) + '" onerror="this.parentNode.removeChild(this)">' : '');
+  return '<span class="in">' + esc(c.name.charAt(0)) + '</span>' + imgTag(c.logo, '');
 }
 function evHtml(c) {
   var e = epgNow(c), cur = e && e.cur; if (!cur) return '';
@@ -1466,7 +1495,7 @@ function renderOsd() {
   var span = cur && cur.stop > cur.start, pct = span ? Math.max(0, Math.min(100, (now - cur.start) / (cur.stop - cur.start) * 100)) : 0;
   var left = span ? Math.max(0, Math.ceil((cur.stop - now) / 60)) : 0, d = new Date(), C = 2 * Math.PI * 42;
   var nl = nxt && nxt.stop > nxt.start ? Math.round((nxt.stop - nxt.start) / 60) : 0;
-  s.innerHTML = osdBadges(c) + '<div class="ibar"><div class="ib-lg"><div class="lgb"><span class="li">' + esc(c.name.charAt(0)) + '</span>' + (c.logo ? '<img decoding="async" src="' + esc(c.logo) + '" onerror="this.parentNode.removeChild(this)">' : '') + '</div><span class="ib-no">' + esc(c.number) + '</span></div>' +
+  s.innerHTML = osdBadges(c) + '<div class="ibar"><div class="ib-lg"><div class="lgb"><span class="li">' + esc(c.name.charAt(0)) + '</span>' + imgTag(c.logo, '') + '</div><span class="ib-no">' + esc(c.number) + '</span></div>' +
     '<div class="ib-mid"><div class="ib-top"><span class="live">LIVE</span><span class="chn">' + esc(c.name) + '</span>' + (genreName(c) ? '<span class="grp">' + esc(genreName(c)) + '</span>' : '') + (S.favs[c.id] ? '<span class="ib-fav">★</span>' : '') + '</div>' +
     '<div class="ib-title">' + (cur ? esc(cur.name) : '&nbsp;') + '</div>' +
     '<div class="ib-time">' + (cur && cur.start ? fmtTime(cur.start) + ' – ' + fmtTime(cur.stop) : '&nbsp;') + '</div>' +
@@ -1703,7 +1732,7 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
   Store.set('run', { t: Date.now(), screen: 'accounts' });
 })();
 applyLang();
-T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2;
+T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix;
 /* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */
 var startId = Store.get('defAcc', '') || S.last, lastA = Prefs.startLast && !T.crashed && startId ? S.accounts.filter(function (a) { return a.id === startId; })[0] : null;
 if (lastA) { go('loading'); renderLoading(t('connecting')); setTimeout(function () { openAccount(lastA, { resume: true }); }, 0); }

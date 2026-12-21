@@ -9,7 +9,17 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 var APP = path.resolve(process.argv[2] || '.'), PORT = Number(process.argv[3] || 8765), SIM = path.join(__dirname, 'avplay-sim.js');
-var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0 };
+var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0, pics: 0 };
+/* pictures (pics=1): movie posters in the forms providers use. The newest movie has a dead address; then by turns an https address on this
+ * plain-http port (the TLS handshake fails, like a host an older TV cannot reach over https; the same over http works), a
+ * protocol-relative one, a path on the server, a normal http one. */
+var PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+function pic(i) {
+  if (!CFG.pics) return '';
+  var h = '127.0.0.1:' + PORT;
+  if (i === CFG.vod) return 'http://' + h + '/img404/m' + i + '.png';      // the newest movie: first in "recently added"
+  return ['https://' + h + '/img/t/p/w600_and_h900_bestv2/m' + i + '.png', '//' + h + '/img/m' + i + '.png', '/img/m' + i + '.png', 'http://' + h + '/img/m' + i + '.png'][i % 4];
+}
 var STATS = {}, LOG = [];
 function count(k) { STATS[k] = (STATS[k] || 0) + 1; }
 var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
@@ -76,6 +86,13 @@ function xtream(q, res) {
   if (a === 'get_live_streams') return send(res, 200, chans(true), null, a);
   if (a === 'get_short_epg') return send(res, 200, { epg_listings: epg(true) }, null, 'xt_short_epg');
   if (a === 'get_simple_data_table') return send(res, 200, { epg_listings: [] }, null, a);
+  if (a === 'get_vod_categories') return send(res, 200, [{ category_id: '1', category_name: 'Action', parent_id: 0 }, { category_id: '2', category_name: 'Drama', parent_id: 0 }], null, a);
+  if (a === 'get_vod_streams') {
+    var v = [], i; for (i = 1; i <= CFG.vod; i++) v.push({ num: i, name: 'Movie ' + i, stream_type: 'movie', stream_id: 5000 + i, stream_icon: pic(i), rating: '6.5', added: String(1700000000 + i), category_id: String(1 + i % 2), container_extension: 'mp4' });
+    if (q.category_id) v = v.filter(function (x) { return x.category_id === String(q.category_id); });
+    return send(res, 200, v, null, a);
+  }
+  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: 'Movie ' + n, plot: 'Plot ' + n, movie_image: pic(n), rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
   return send(res, 200, [], null, a);
 }
 /* M3U playlist: live channels (with tvg-id / logo / group), movies, series episodes, a url-tvg guide; m3uOrder=rev reverses it */
@@ -110,6 +127,8 @@ http.createServer(function (req, res) {
   if (p === '/__reset') { STATS = {}; res.writeHead(200); return res.end('ok'); }
   if (/\/portal\.php$/.test(p) || /\/load\.php$/.test(p)) return stalker(q, res);
   if (/\/player_api\.php$/.test(p)) return xtream(q, res);
+  if (/^\/img\//.test(p)) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
+  if (/^\/img404\//.test(p)) { count('img404'); res.writeHead(404); return res.end('nf'); }
   if (p === '/m3u/list.m3u') { count('m3u:list'); return send(res, 200, m3u(), 'audio/x-mpegurl', 'm3u'); }
   if (p === '/m3u/epg.xml') { count('m3u:epg'); return send(res, 200, xmltv(), 'text/xml', 'epg'); }
   var m = p.match(/^\/stream\/([\w]+)\.\w+$/) || p.match(/^\/xt\/live\/[^\/]+\/[^\/]+\/(\d+)\.\w+$/) || p.match(/^\/(?:movie|series)\/[^\/]+\/[^\/]+\/(\w+)\.\w+$/); if (m) return stream(m[1], res);

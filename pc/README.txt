@@ -66,3 +66,5 @@ Stalker TV - نسخة الكمبيوتر (نفس تطبيق التلفزيون �
 Keys: F11 = full screen, A = change picture fit (auto / stretch / zoom / 16:9 / 4:3 / 21:9). Same choice is in Settings and in the player menu.
 
 3.8.1: shared code from the Samsung TV fix for jumping in movies; nothing changes in how the PC app plays.
+3.8.2: posters and logos: provider addresses like //host/x.jpg or /images/x.jpg are fixed, and a picture that fails over
+https is tried over http before the letter is shown.

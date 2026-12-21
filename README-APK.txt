@@ -35,3 +35,5 @@ password somewhere safe: if it is lost, a new key is needed and the app has to b
 APKs built before this change each had their own random key: install the first fixed-key APK after uninstalling the old app.
 3.8.1: shared player code from the TV fix: while the player is jumping in a movie no other player command is sent until
 the jump has finished (on the Samsung TV that froze the app); the Android player already answered jumps at once.
+3.8.2: posters and logos: provider addresses like //host/x.jpg or /images/x.jpg are fixed, and a picture that fails over
+https is tried over http before the letter is shown.

@@ -369,13 +369,32 @@ async function vodSeek(browser) {
   await viol(page, 'vodSeek'); await x.ctx.close(); return out;
 }
 
+/* movie posters in the forms providers send (see pic() in mock-server.js): every picture that can load must show; a dead one
+ * leaves the letter; Diag counts each outcome. Plus what imgFix / imgTag make of each form. */
+async function pictures(browser) {
+  await cfg({ n: 300, down: 0, dead: '', pics: 1, vod: 40 });
+  var ctx = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2' }), page = await open(ctx), out = {};
+  await waitScr(page, 'accounts'); await press(page, 'Enter'); await waitScr(page, 'hub', 20000); await sleep(400);
+  await press(page, 'ArrowRight'); await sleep(150); await press(page, 'Enter'); await waitScr(page, 'lib', 8000); await sleep(3500);
+  out.lib = await page.evaluate(function () {
+    var im = [].slice.call(document.querySelectorAll('#s-lib .gp img')), D = window.__tv.Diag.img;
+    return { tiles: document.querySelectorAll('#s-lib .gc').length, imgs: im.length, shown: im.filter(function (x) { return x.complete && x.naturalWidth > 0; }).length,
+      letterOnly: [].slice.call(document.querySelectorAll('#s-lib .gp')).filter(function (g) { return !g.querySelector('img'); }).length, ok: D.ok, viaHttp: D.alt, failed: D.bad, lastFailedFrom: D.last };
+  });
+  out.fix = await page.evaluate(function () { var T = window.__tv; return ['//h.tv/a.jpg', '/img/a.jpg', 'img/a.jpg', 'h.tv/a.jpg', ' https://h.tv/a.jpg ', ''].map(function (u) { return T.imgFix(u); }); });
+  out.tag = await page.evaluate(function () { var T = window.__tv, d = document.createElement('div');
+    return ['https://image.tmdb.org/t/p/w600_and_h900_bestv2/x.jpg', 'https://cdn.example/t/p/w600_and_h900_bestv2/x.jpg', 'http://h.tv/a|b.jpg'].map(function (u) { d.innerHTML = T.imgTag(u, 'w500'); var i = d.firstChild; return i.getAttribute('src') + '  alt=' + (i.getAttribute('data-alt') || ''); }); });
+  await cfg({ pics: 0 });
+  await viol(page, 'pictures'); await ctx.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();
