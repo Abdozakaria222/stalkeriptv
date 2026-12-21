@@ -18,6 +18,7 @@ function pic(i) {
   if (!CFG.pics) return '';
   var h = '127.0.0.1:' + PORT;
   if (i === CFG.vod) return 'http://' + h + '/img404/m' + i + '.png';      // the newest movie: first in "recently added"
+  if (i % 5 === 0) return '';                                              // no picture in the list, only in get_vod_info
   return ['https://' + h + '/img/t/p/w600_and_h900_bestv2/m' + i + '.png', '//' + h + '/img/m' + i + '.png', '/img/m' + i + '.png', 'http://' + h + '/img/m' + i + '.png'][i % 4];
 }
 var STATS = {}, LOG = [];
@@ -60,7 +61,7 @@ function epg(xt) {
   return out;
 }
 function vodItems(kind) {
-  var out = [], i; for (i = 1; i <= CFG.vod; i++) out.push({ id: String(5000 + i), name: (kind === 'series' ? 'Series ' : 'Movie ') + i, cmd: '/media/' + (5000 + i) + '.mpg', screenshot_uri: '', description: 'Plot ' + i, year: '2020', category_id: '1', series: kind === 'series' ? [1, 2, 3] : [] });
+  var out = [], i; for (i = 1; i <= CFG.vod; i++) out.push({ id: String(5000 + i), name: (kind === 'series' ? 'Series ' : 'Movie ') + i, cmd: '/media/' + (5000 + i) + '.mpg', screenshot_uri: '', pic: CFG.pics ? '/img/s' + i + '.png' : '', description: 'Plot ' + i, year: '2020', category_id: '1', series: kind === 'series' ? [1, 2, 3] : [] });
   return out;
 }
 function stalker(q, res) {
@@ -92,7 +93,7 @@ function xtream(q, res) {
     if (q.category_id) v = v.filter(function (x) { return x.category_id === String(q.category_id); });
     return send(res, 200, v, null, a);
   }
-  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: 'Movie ' + n, plot: 'Plot ' + n, movie_image: pic(n), rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
+  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: 'Movie ' + n, plot: 'Plot ' + n, movie_image: CFG.pics ? 'http://127.0.0.1:' + PORT + '/img/info' + n + '.png' : '', rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
   return send(res, 200, [], null, a);
 }
 /* M3U playlist: live channels (with tvg-id / logo / group), movies, series episodes, a url-tvg guide; m3uOrder=rev reverses it */

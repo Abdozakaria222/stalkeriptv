@@ -37,3 +37,4 @@ APKs built before this change each had their own random key: install the first f
 the jump has finished (on the Samsung TV that froze the app); the Android player already answered jumps at once.
 3.8.2: posters and logos: provider addresses like //host/x.jpg or /images/x.jpg are fixed, and a picture that fails over
 https is tried over http before the letter is shown.
+3.8.3: posters are read from every field providers use; when a list has none, the visible titles take it from their details.

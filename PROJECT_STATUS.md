@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-22 · version 3.8.2
+Last update: 2026-12-22 · version 3.8.3
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,19 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.3 (2026-12-22)
+
+- Posters: read from every field providers use (Xtream `stream_icon`, `cover`, `cover_big`, `movie_image`...; Stalker
+  `screenshot_uri`, `pic`, `cover`...), then from any field whose value looks like a picture address. When a list entry has
+  none, the visible titles (8 at a time, one request after another) and the focused one take it from the title's details
+  (Xtream `get_vod_info`).
+- A picture that fails every way (its address, the other scheme, the provider's size) is replaced by the poster from the
+  title's details when there is one; the detail screen also falls back to the details' poster and backdrop.
+- An http picture address without another port is also tried over https (a server that moved to https).
+- Stalker genre: read from `genres_str` as well.
+- Performance diagnostics: how many listed titles came with a picture and from which field, and the names of the picture
+  fields of those that came without one.
 
 ## Done in 3.8.2 (2026-12-22)
 

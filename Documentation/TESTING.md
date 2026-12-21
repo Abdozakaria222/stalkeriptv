@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.2
+# Testing matrix — 3.8.3
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -69,4 +69,9 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | Loaded on the first try / over http after https failed / failed | 11 / 3 / 1 | simulated |
 | `//h.tv/a.jpg`, `/img/a.jpg`, `h.tv/a.jpg`, `" https://h.tv/a.jpg "` | `http://h.tv/a.jpg`, server + `/img/a.jpg`, `http://h.tv/a.jpg`, trimmed | simulated |
 | TMDB poster | asked as w500, then over http, then at the provider's size; other hosts are not resized | simulated |
+| Xtream titles with no picture in the list (only in `get_vod_info`) | filled on screen from the details | simulated |
+| A list picture that fails every way, with a working one in `get_vod_info` | replaced from the details: 15 of 15 tiles show a picture | simulated |
+| `http://h.tv:80/a.jpg` / `http://h.tv:8080/a.jpg` | also tried as `https://h.tv/a.jpg` / not tried over https (another port) | simulated |
+| Stalker posters in `pic` as a path on the portal | 15 of 15 shown | simulated |
+| Diagnostics for that list | 33 of 40 listed with a picture (`stream_icon`); empty field named: `stream_icon` | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |

@@ -28,8 +28,10 @@ var AR = {
   siOpen: 'وقت الفتح', siProto: 'نوع البث', siStall: 'التقطيع', siRc: 'إعادة الاتصال',
   seekGo: 'جاري الانتقال لـ', seekSlow: 'السيرفر بطيء في الرد على التقديم…', seekBack: 'تقدر تضغط Back للرجوع، والريموت شغال عادي',
   dgSeek: 'التقديم في الأفلام (عدد · آخر · أطول)', dgWait: 'أوامر استنت التقديم يخلص',
-  dgImg: 'الصور: اتحملت · ببديل http · فشلت', dgImgLast: 'آخر صورة فشلت من',
-  dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. «ببديل http»: الصورة فشلت بـ https واتحملت بـ http.'
+  dgImg: 'الصور: اتحملت · ببديل · فشلت', dgImgLast: 'آخر صورة فشلت من',
+  dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. البديل: الصورة فشلت بلينكها واتحملت بـ http أو https. ⟲: صور جت من تفاصيل الفيلم بدل اللي فشلت.',
+  dgPics: 'أفلام ومسلسلات جاية بلينك صورة', dgPicEmpty: 'حقول الصورة في اللي من غير صورة',
+  dgPicsD: 'من القوايم اللي اتفتحت من أول ما التطبيق اتفتح. لو الرقم صفر، السيرفر مش باعت لينك صورة في القايمة؛ التطبيق بيجيبها من تفاصيل الفيلم.'
 };
 var EN = {
   hubLive: 'Live TV', hubMovies: 'Movies', hubSeries: 'Series', hubFavs: 'Favorites', continueW: 'Continue watching', settingsT: 'Settings', switchAcc: 'Switch account',
@@ -52,8 +54,10 @@ var EN = {
   siOpen: 'Opened in', siProto: 'Stream type', siStall: 'Stalls', siRc: 'Reconnects',
   seekGo: 'Going to', seekSlow: 'The server is slow to answer the jump…', seekBack: 'You can press Back to leave; the remote keeps working',
   dgSeek: 'Movie jumps (count · last · longest)', dgWait: 'Commands that waited for a jump',
-  dgImg: 'Pictures: loaded · via http · failed', dgImgLast: 'Last failed picture from',
-  dgImgD: 'Movie, series and channel pictures since the app started. "Via http": it failed over https and loaded over http.'
+  dgImg: 'Pictures: loaded · alternate · failed', dgImgLast: 'Last failed picture from',
+  dgImgD: 'Movie, series and channel pictures since the app started. Alternate: it failed at its address and loaded over http or https. ⟲: pictures taken from the title\'s details instead of one that failed.',
+  dgPics: 'Movies and series listed with a picture', dgPicEmpty: 'Picture fields of those without one',
+  dgPicsD: 'From the lists opened since the app started. Zero means the server sends no picture address in its lists; the app then takes it from the title\'s details.'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
 
@@ -64,6 +68,23 @@ function rtl() { return T.getLang() === 'ar'; }
 function pad(n) { return ('0' + n).slice(-2); }
 function fmtMs(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); s = s % 60; return (h ? h + ':' : '') + pad(m) + ':' + pad(s); }
 function isX() { return S.acc && S.acc.type === 'xtream'; }
+/* where a provider put a title's picture: the usual fields first (Xtream stream_icon / cover, Stalker screenshot_uri ...), then
+ * any field whose value looks like a picture address. Diag.pics (Settings → performance diagnostics) counts the titles read:
+ * how many had a picture, from which field, and for those without one the names of the fields that look like picture fields. */
+var PIC_KEYS = { xt: ['stream_icon', 'cover', 'cover_big', 'movie_image', 'poster', 'poster_path', 'icon', 'logo', 'image', 'img', 'thumbnail', 'backdrop_path'],
+  st: ['screenshot_uri', 'cover', 'cover_big', 'pic', 'poster', 'poster_path', 'logo', 'image', 'img', 'screenshot', 'movie_image', 'icon', 'thumbnail', 'backdrop_path'] };
+var PIC_RE = /\.(jpe?g|png|webp|gif|bmp)(\?|#|$)|\/t\/p\/|\/images?\/|\/posters?\/|\/covers?\/|\/screenshots?\//i, PIC_NAME = /pic|img|image|icon|cover|poster|screen|logo|thumb|art|backdrop/i;
+function pickPic(c, set) {
+  var keys = PIC_KEYS[set], P = T.Diag.pics, i, k, v;
+  function str(x) { if (Array.isArray(x)) x = x[0]; return typeof x === 'string' && /\S/.test(x) && x !== '0' && x !== 'null' ? x : ''; }
+  P.n++;
+  for (i = 0; i < keys.length; i++) { v = str(c[keys[i]]); if (v) { P.ok++; P.by[keys[i]] = (P.by[keys[i]] || 0) + 1; return v; } }
+  for (k in c) if (c.hasOwnProperty(k) && !/^(cmd|url|direct_source|stream_url|file|path|link)$/i.test(k)) {
+    v = str(c[k]); if (v && v.length < 600 && PIC_RE.test(v) && !/\.(m3u8?|ts|mp4|mkv|avi)(\?|$)/i.test(v)) { P.ok++; P.by[k] = (P.by[k] || 0) + 1; return v; }
+  }
+  if (!P.empty) { var names = []; for (k in c) if (c.hasOwnProperty(k) && PIC_NAME.test(k)) names.push(k); P.empty = names.length ? names.join(', ') : '-'; }
+  return '';
+}
 function absUrl(u) {
   u = String(u || ''); if (!u) return '';
   if (/^https?:\/\//i.test(u)) return u; if (u.indexOf('//') === 0) return 'http:' + u;
@@ -91,9 +112,9 @@ X.vodAll = function (kind, cat) {
     var out = [];
     a.forEach(function (c) {
       var name = String(c.name || c.title || '').replace(/^\s+|\s+$/g, ''); if (!name) return;
-      if (isS) out.push({ kind: 'series', id: String(c.series_id), name: name, poster: c.cover || '', cat: String(c.category_id), rating: c.rating || '', year: String(c.releaseDate || c.year || '').slice(0, 4),
+      if (isS) out.push({ kind: 'series', id: String(c.series_id), name: name, poster: pickPic(c, 'xt'), cat: String(c.category_id), rating: c.rating || '', year: String(c.releaseDate || c.year || '').slice(0, 4),
         added: Number(c.last_modified) || 0, plot: c.plot || '', backdrop: (c.backdrop_path && c.backdrop_path[0]) || '' });
-      else out.push({ kind: 'movie', id: String(c.stream_id), name: name, poster: c.stream_icon || '', cat: String(c.category_id), rating: c.rating || '', year: String(c.year || '').slice(0, 4),
+      else out.push({ kind: 'movie', id: String(c.stream_id), name: name, poster: pickPic(c, 'xt'), cat: String(c.category_id), rating: c.rating || '', year: String(c.year || '').slice(0, 4),
         added: Number(c.added) || 0, ext: c.container_extension || 'mp4' });
     });
     return out;
@@ -127,7 +148,7 @@ X.vodInfo = function (it) {
   return this.req('get_vod_info', { vod_id: it.id }).then(function (j) {
     var i = (j && j.info) || {}, md = (j && j.movie_data) || {};
     return { plot: i.plot || i.description || '', cast: i.cast || i.actors || '', director: i.director || '', genre: i.genre || '', year: String(i.releasedate || i.releaseDate || '').slice(0, 4),
-      rating: i.rating || '', dur: i.duration || '', backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.movie_image || '', ext: md.container_extension,
+      rating: i.rating || '', dur: i.duration || '', backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.movie_image || i.cover_big || i.cover || i.stream_icon || '', ext: md.container_extension,
       tmdb: xId(i.tmdb_id || i.tmdb, i.kinopoisk_url, 'movie'), imdb: String(i.imdb_id || '').replace(/\D/g, ''), oname: i.o_name || i.original_name || i.name || '' };
   }).catch(function () { return {}; });
 };
@@ -138,12 +159,12 @@ X.seriesInfo = function (it) {
     Object.keys(eps).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (k) {
       seasons.push({ n: Number(k) || 1, eps: (eps[k] || []).map(function (e) {
         var inf = e.info || {};
-        return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || '', ext: e.container_extension || 'mp4', dur: inf.duration || '', img: inf.movie_image || '', plot: inf.plot || '',
+        return { id: String(e.id), num: Number(e.episode_num) || 0, title: e.title || '', ext: e.container_extension || 'mp4', dur: inf.duration || '', img: inf.movie_image || inf.cover_big || inf.thumbnail || '', plot: inf.plot || '',
           tmdb: String(inf.tmdb_id || '').replace(/\D/g, '') };
       }) });
     });
     return { plot: i.plot || '', cast: i.cast || '', director: i.director || '', genre: i.genre || '', year: String(i.releaseDate || '').slice(0, 4), rating: i.rating || '',
-      backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.cover || '', seasons: seasons,
+      backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.cover || i.cover_big || i.movie_image || '', seasons: seasons,
       tmdb: xId(i.tmdb || i.tmdb_id, i.kinopoisk_url, 'tv'), oname: i.o_name || i.original_name || i.name || '' };
   }).catch(function () { return { seasons: [] }; });
 };
@@ -155,8 +176,8 @@ X.vodLink = function (m) {
 function stNorm(c, kind) {
   if (!c || !c.name) return null;
   var eps = Array.isArray(c.series) ? c.series : [];
-  return { kind: (kind === 'series' || eps.length) ? 'series' : 'movie', id: String(c.id), name: String(c.name).replace(/^\s+|\s+$/g, ''), poster: absUrl(c.screenshot_uri || c.cover || c.logo || ''),
-    cmd: c.cmd || '', plot: c.description || '', year: String(c.year || '').slice(0, 4), rating: c.rating_imdb || c.rating_kinopoisk || '', genre: c.genre_str || '', cast: c.actors || '', oname: c.o_name || '',
+  return { kind: (kind === 'series' || eps.length) ? 'series' : 'movie', id: String(c.id), name: String(c.name).replace(/^\s+|\s+$/g, ''), poster: absUrl(pickPic(c, 'st')),
+    cmd: c.cmd || '', plot: c.description || '', year: String(c.year || '').slice(0, 4), rating: c.rating_imdb || c.rating_kinopoisk || '', genre: c.genres_str || c.genre_str || '', cast: c.actors || '', oname: c.o_name || '',
     director: c.director || '', dur: c.time ? String(c.time) : '', eps: eps, cat: String(c.category_id || ''), added: 0 };
 }
 function stType(kind) { return kind === 'series' ? 'series' : 'vod'; }
@@ -577,7 +598,7 @@ function libHead() {
   $('#lcount').textContent = (L.cur && L.cur.st ? '' : t(cs) + '   ') + (L.zone === 'grid' && L.items.length ? (L.gi + 1) + ' / ' + (L.total || L.items.length) : (L.total || L.items.length || ''));
   clearTimeout(libHead.t);
   if (it && !it.plot && (it.kind === 'movie' || it.kind === 'series')) libHead.t = setTimeout(function () {
-    var tok = ++L.hTok; try { infoCached(it).then(function (inf) { if (tok !== L.hTok || libItem() !== it || !inf) return; if (!it.plot) it.plot = inf.plot || ''; if (!it.genre) it.genre = inf.genre || ''; $('#lplot').textContent = it.plot; var m2 = []; if (it.genre) m2.push(it.genre); if (Number(it.rating) > 0 || Number(inf.rating) > 0) m2.push('★ ' + Number(it.rating > 0 ? it.rating : inf.rating).toFixed(1)); if (it.year || inf.year) m2.push(it.year || inf.year); $('#lmeta').textContent = m2.join(' · '); }); } catch (e) {}
+    var tok = ++L.hTok; try { infoCached(it).then(function (inf) { if (tok !== L.hTok || libItem() !== it || !inf) return; if (!it.poster && inf.poster) { it.poster = inf.poster; libPicTile(it, L.gi); } if (!it.plot) it.plot = inf.plot || ''; if (!it.genre) it.genre = inf.genre || ''; $('#lplot').textContent = it.plot; var m2 = []; if (it.genre) m2.push(it.genre); if (Number(it.rating) > 0 || Number(inf.rating) > 0) m2.push('★ ' + Number(it.rating > 0 ? it.rating : inf.rating).toFixed(1)); if (it.year || inf.year) m2.push(it.year || inf.year); $('#lmeta').textContent = m2.join(' · '); }); } catch (e) {}
   }, 260);
 }
 function libCard(it) {
@@ -587,6 +608,32 @@ function libCard(it) {
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="gn" dir="auto">' + esc(it.name) + '</div>';
   return n;
 }
+/* titles whose list entry has no picture (some Xtream panels fill it only in the title's details): the visible ones get it from
+ * there, one request at a time, at most 8 each time the remote stops for a moment */
+function libPicTile(it, i) {
+  var nd = L.nodes[i]; if (!nd || L.items[i] !== it || !it.poster) return;
+  var g = nd.querySelector('.gp'), ini = g && g.querySelector('.ini');
+  if (g && ini && !g.querySelector('img')) { ini.insertAdjacentHTML('afterend', T.imgTag(it.poster, 'w500')); T.Diag.img.det++; }
+}
+/* a tile whose picture failed every way: forget that address and let libPics ask the title's details for another one */
+T.onImgDead = function (box) {
+  var gc = box && box.parentNode, it = gc && gc.__it;
+  if (!it || !gc.classList.contains('gc') || it.__dead) return;
+  it.__dead = it.poster; it.poster = ''; it.__pt = 0; libPics();
+};
+function libPics() {
+  clearTimeout(libPics.t); if (!S.acc || S.acc.type !== 'xtream') return;
+  libPics.t = setTimeout(function () {
+    var tok = L.tok, todo = [], k, it;
+    for (k in L.nodes) if (L.nodes.hasOwnProperty(k)) { it = L.items[Number(k)]; if (it && !it.poster && !it.__pt && (it.kind === 'movie' || it.kind === 'series')) todo.push({ it: it, i: Number(k) }); }
+    todo = todo.slice(0, 8);
+    (function next() {
+      var x = todo.shift(); if (!x || tok !== L.tok || S.screen !== 'lib') return;
+      x.it.__pt = 1;
+      infoCached(x.it).then(function (inf) { if (inf && inf.poster && !x.it.poster && inf.poster !== x.it.__dead) { x.it.poster = inf.poster; libPicTile(x.it, x.i); } }, function () {}).then(next);
+    })();
+  }, 700);
+}
 function libGrid() {
   var tk = $('#lgtk'); if (!tk) return; var n = L.items.length, fr = Math.floor(L.gi / LCOLS);
   if (fr * LRH < L.gsy) L.gsy = fr * LRH; else if ((fr + 1) * LRH > L.gsy + LVIS) L.gsy = (fr + 1) * LRH - LVIS; if (L.gsy < 0) L.gsy = 0;
@@ -594,11 +641,12 @@ function libGrid() {
   Object.keys(L.nodes).forEach(function (k) { var kk = Number(k); if (kk < a || kk > b) { tk.removeChild(L.nodes[k]); delete L.nodes[k]; } });
   for (i = a; i <= b; i++) {
     var nd = L.nodes[i];
-    if (!nd) { nd = libCard(L.items[i]); nd.style.transform = 'translate3d(' + (i % LCOLS) * LCW + 'px,' + Math.floor(i / LCOLS) * LRH + 'px,0)'; tk.appendChild(nd); L.nodes[i] = nd; }
+    if (!nd) { nd = libCard(L.items[i]); nd.__it = L.items[i]; nd.style.transform = 'translate3d(' + (i % LCOLS) * LCW + 'px,' + Math.floor(i / LCOLS) * LRH + 'px,0)'; tk.appendChild(nd); L.nodes[i] = nd; }
     var fc = L.zone === 'grid' && i === L.gi; if (nd.__f !== fc) { nd.__f = fc; nd.classList.toggle('focus', fc); }
   }
   var tf = 'translate3d(0,' + (-L.gsy) + 'px,0)'; if (tk.__t !== tf) { tk.__t = tf; tk.style.transform = tf; }
   if (L.items.length - L.gi < LCOLS * 3) libMore();
+  libPics();
 }
 function libKey(k) {
   L.free = false; var z = L.zone, n = L.items.length;
@@ -684,8 +732,8 @@ function renderDetail() {
   var meta = [], rt = Number(inf.rating || it.rating); if (inf.year || it.year) meta.push(inf.year || it.year); if (rt > 0) meta.push('★ ' + rt.toFixed(1)); if (it.kind === 'movie' && inf.dur) meta.push(String(inf.dur).replace(/^0+:?/, ''));
   if (inf.genre || it.genre) meta.push(inf.genre || it.genre);
   var btns = detailButtons();
-  var h = '<div class="dback">' + T.imgTag(back, '') + '</div><div class="dshade"></div>';
-  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, '') + '</div>';
+  var h = '<div class="dback">' + T.imgTag(back, '', [inf.backdrop, it.poster, inf.poster]) + '</div><div class="dshade"></div>';
+  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, '', [inf.poster, it.__dead]) + '</div>';
   h += '<div class="dinfo"><h1>' + esc(it.name) + '</h1><div class="dmeta">' + meta.map(esc).join('  ·  ') + '</div><div class="dplot">' + esc(inf.plot || it.plot || '') + '</div>';
   if (inf.cast || it.cast) h += '<div class="dcast"><b>' + esc(t('cast')) + ':</b> ' + esc(String(inf.cast || it.cast).slice(0, 160)) + '</div>';
   if (inf.director || it.director) h += '<div class="dcast"><b>' + esc(t('director')) + ':</b> ' + esc(inf.director || it.director) + '</div>';
@@ -1167,8 +1215,11 @@ function openDiag(pref) {
   h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
   h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
   h += row('i8c', t('dgWait'), String(D.deferred), '');
-  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗', t('dgImgD'));
+  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗' + (D.img.det ? '  ·  ' + D.img.det + ' ⟲' : ''), t('dgImgD'));
   if (D.img.last) h += row('i8e', t('dgImgLast'), D.img.last, t('dgImgD'));
+  var by = Object.keys(D.pics.by).map(function (k) { return k + ' ' + D.pics.by[k]; }).join(', ');
+  h += row('i8f', t('dgPics'), D.pics.n ? D.pics.ok + ' / ' + D.pics.n + (by ? '  ·  ' + by : '') : '–', t('dgPicsD'));
+  if (D.pics.empty) h += row('i8g', t('dgPicEmpty'), D.pics.empty, t('dgPicsD'));
   h += '<div class="sh">' + esc(t('dgList')) + '</div>';
   h += row('i9', t('dgFrom'), D.list === 'cache' ? t('dgCacheW') : D.list === 'server' ? t('dgSrvW') : '–', '');
   h += row('i9b', t('dgLoad'), fmtD(D.listMs) + '  ·  ' + S.channels.length, '');
@@ -1192,7 +1243,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '', det: 0 }; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 

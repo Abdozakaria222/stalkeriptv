@@ -53,7 +53,7 @@ function mask(x) {
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
-  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, img: { ok: 0, alt: 0, bad: 0, last: '' },
+  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, img: { ok: 0, alt: 0, bad: 0, last: '', det: 0 }, pics: { n: 0, ok: 0, by: {}, empty: '' },
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
   error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
@@ -676,15 +676,17 @@ function imgFix(u) {
   if (/^https?:\/\//i.test(u)) return u;
   if (u.indexOf('//') === 0) return 'http:' + u;
   if (/^[a-z0-9.-]+\.[a-z]{2,}(:\d+)?\//i.test(u)) return 'http://' + u;          // "host/path" without a scheme
-  var m = String(S.portal && S.portal.root || S.acc && S.acc.portal || '').match(/^(https?:\/\/[^\/]+)/);
+  var m = String(S.portal && (S.portal.root || S.portal.base) || S.acc && S.acc.portal || '').match(/^(https?:\/\/[^\/]+)/);
   return m ? m[1] + (u.charAt(0) === '/' ? '' : '/') + u : '';
 }
 function tmdbSize(u, w) { return w && /^https?:\/\/(image\.tmdb\.org|media\.themoviedb\.org)\//i.test(u) ? u.replace(/\/t\/p\/(?:original|w\d{3,4}(?:_and_h\d+_[a-z0-9]+)?)\//i, '/t/p/' + w + '/') : u; }
-function imgTag(u, w) {
+function imgTag(u, w, more) {
   var o = imgFix(u); if (!o) return '';
-  var a = tmdbSize(o, w), alt = [];
+  var a = tmdbSize(o, w), alt = [], m = a.match(/^http:\/\/([^\/:?#]+)(?::80)?([\/?#].*)?$/i), i, x;
   if (/^https:/i.test(a)) alt.push('http:' + a.slice(6));
+  else if (m) alt.push('https://' + m[1] + (m[2] || ''));                         // a server that moved to https (only without another port)
   if (o !== a) alt.push(o);
+  for (i = 0; more && i < more.length; i++) { x = imgFix(more[i]); if (x && x !== o && x !== a && alt.indexOf(x) < 0) alt.push(x); }   // e.g. the poster from the title's details
   return '<img decoding="async" src="' + esc(a) + '"' + (alt.length ? ' data-alt="' + esc(alt.map(function (x) { return x.replace(/\|/g, '%7C'); }).join('|')) + '"' : '') + ' onload="__im(this,1)" onerror="__im(this)">';
 }
 window.__im = function (im, ok) {
@@ -694,7 +696,8 @@ window.__im = function (im, ok) {
   var alt = String(im.getAttribute('data-alt') || '').split('|'), next = alt.shift();
   if (next) { if (alt.length && alt[0]) im.setAttribute('data-alt', alt.join('|')); else im.removeAttribute('data-alt'); im.setAttribute('src', next); return; }
   I.bad++; I.last = /^https?:\/\//i.test(im.__f) ? im.__f : '?';
-  if (im.parentNode) im.parentNode.removeChild(im);
+  var box = im.parentNode; if (box) box.removeChild(im);
+  if (T.onImgDead) try { T.onImgDead(box); } catch (e) {}        // the library asks the title's details for another picture
 };
 function stageMsg(kind, text) {
   if (!kind) { stageMsgEl.innerHTML = ''; stageMsgEl.className = ''; return; }
