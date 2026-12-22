@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-22 · version 3.8.3
+Last update: 2026-12-22 · version 3.8.4
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,16 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.4 (2026-12-22)
+
+- Picture loader. On the owner's TV most posters of one provider never loaded and never failed either (diagnostics:
+  4 loaded, 0 failed, 19 443 of 20 287 titles listed with a `stream_icon`): requests to its picture server hung, and the
+  fallbacks only started on an error. Now a picture gets its address only when a slot is free (3 per server, 6 in all, in
+  screen order), each address gets 8 s and is then cancelled, and a server that has answered nothing after 3 tries is
+  skipped, so the other addresses (https, the account's relay when one is set up, the title's details) are tried at once.
+- Performance diagnostics: per picture server loaded / no answer / refused / skipped / average time; whether the account
+  server is reached directly or through the relay.
 
 ## Done in 3.8.3 (2026-12-22)
 

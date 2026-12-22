@@ -31,6 +31,8 @@ var AR = {
   dgImg: 'الصور: اتحملت · ببديل · فشلت', dgImgLast: 'آخر صورة فشلت من',
   dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. البديل: الصورة فشلت بلينكها واتحملت بـ http أو https. ⟲: صور جت من تفاصيل الفيلم بدل اللي فشلت.',
   dgPics: 'أفلام ومسلسلات جاية بلينك صورة', dgPicEmpty: 'حقول الصورة في اللي من غير صورة',
+  dgHostD: 'لكل سيرفر صور: اتحملت ✓ · مردّتش في 8 ثواني ⧗ · رفضت ✗ · اتخطّت لأنه مردّش ⤼ · متوسط الوقت. والاتصال بالسيرفر مباشر ولا عن طريق الريلاي.',
+  dgRoute: 'الاتصال بسيرفر الحساب', dgRelay: 'عن طريق الريلاي', dgDirect: 'مباشر', dgNoRelay: 'مفيش ريلاي متظبط',
   dgPicsD: 'من القوايم اللي اتفتحت من أول ما التطبيق اتفتح. لو الرقم صفر، السيرفر مش باعت لينك صورة في القايمة؛ التطبيق بيجيبها من تفاصيل الفيلم.'
 };
 var EN = {
@@ -57,6 +59,8 @@ var EN = {
   dgImg: 'Pictures: loaded · alternate · failed', dgImgLast: 'Last failed picture from',
   dgImgD: 'Movie, series and channel pictures since the app started. Alternate: it failed at its address and loaded over http or https. ⟲: pictures taken from the title\'s details instead of one that failed.',
   dgPics: 'Movies and series listed with a picture', dgPicEmpty: 'Picture fields of those without one',
+  dgHostD: 'Per picture server: loaded ✓ · no answer in 8 s ⧗ · refused ✗ · skipped because it never answered ⤼ · average time. And whether the account server is reached directly or through the relay.',
+  dgRoute: 'Account server reached', dgRelay: 'through the relay', dgDirect: 'directly', dgNoRelay: 'no relay set up',
   dgPicsD: 'From the lists opened since the app started. Zero means the server sends no picture address in its lists; the app then takes it from the title\'s details.'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
@@ -608,8 +612,8 @@ function libCard(it) {
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="gn" dir="auto">' + esc(it.name) + '</div>';
   return n;
 }
-/* titles whose list entry has no picture (some Xtream panels fill it only in the title's details): the visible ones get it from
- * there, one request at a time, at most 8 each time the remote stops for a moment */
+/* titles whose list entry has no picture, or whose picture never loaded: the visible ones get it from the title's details
+ * (some Xtream panels fill it only there), one request at a time each time the remote stops for a moment */
 function libPicTile(it, i) {
   var nd = L.nodes[i]; if (!nd || L.items[i] !== it || !it.poster) return;
   var g = nd.querySelector('.gp'), ini = g && g.querySelector('.ini');
@@ -624,11 +628,11 @@ T.onImgDead = function (box) {
 function libPics() {
   clearTimeout(libPics.t); if (!S.acc || S.acc.type !== 'xtream') return;
   libPics.t = setTimeout(function () {
-    var tok = L.tok, todo = [], k, it;
+    var tok = L.tok, run = libPics.run = (libPics.run || 0) + 1, todo = [], k, it;   // a newer run (tiles that failed meanwhile) takes over
     for (k in L.nodes) if (L.nodes.hasOwnProperty(k)) { it = L.items[Number(k)]; if (it && !it.poster && !it.__pt && (it.kind === 'movie' || it.kind === 'series')) todo.push({ it: it, i: Number(k) }); }
-    todo = todo.slice(0, 8);
+    todo = todo.slice(0, 24);                                               // the screen holds at most 20 tiles
     (function next() {
-      var x = todo.shift(); if (!x || tok !== L.tok || S.screen !== 'lib') return;
+      var x = todo.shift(); if (!x || tok !== L.tok || run !== libPics.run || S.screen !== 'lib') return;
       x.it.__pt = 1;
       infoCached(x.it).then(function (inf) { if (inf && inf.poster && !x.it.poster && inf.poster !== x.it.__dead) { x.it.poster = inf.poster; libPicTile(x.it, x.i); } }, function () {}).then(next);
     })();
@@ -1215,8 +1219,12 @@ function openDiag(pref) {
   h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
   h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
   h += row('i8c', t('dgWait'), String(D.deferred), '');
-  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗' + (D.img.det ? '  ·  ' + D.img.det + ' ⟲' : ''), t('dgImgD'));
+  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗' + (D.img.slow ? '  ·  ' + D.img.slow + ' ⧗' : '') + (D.img.det ? '  ·  ' + D.img.det + ' ⟲' : ''), t('dgImgD'));
   if (D.img.last) h += row('i8e', t('dgImgLast'), D.img.last, t('dgImgD'));
+  Object.keys(D.img.hosts).map(function (k) { return [k, D.img.hosts[k]]; }).sort(function (a, b) { return b[1].n + b[1].skip - a[1].n - a[1].skip; }).slice(0, 4).forEach(function (x, j) {
+    var q = x[1]; h += row('i8h' + j, x[0].replace(/^https?:\/\//, ''), q.ok + ' ✓  ·  ' + q.slow + ' ⧗  ·  ' + q.err + ' ✗' + (q.skip ? '  ·  ' + q.skip + ' ⤼' : '') + (q.ok ? '  ·  ' + fmtD(Math.round(q.ms / q.ok)) : ''), t('dgHostD'));
+  });
+  h += row('i8r', t('dgRoute'), (S.portal && S.portal.via === 'relay' ? t('dgRelay') : t('dgDirect')) + (T.relayOf && T.relayOf(S.acc) ? '' : '  ·  ' + t('dgNoRelay')), t('dgHostD'));
   var by = Object.keys(D.pics.by).map(function (k) { return k + ' ' + D.pics.by[k]; }).join(', ');
   h += row('i8f', t('dgPics'), D.pics.n ? D.pics.ok + ' / ' + D.pics.n + (by ? '  ·  ' + by : '') : '–', t('dgPicsD'));
   if (D.pics.empty) h += row('i8g', t('dgPicEmpty'), D.pics.empty, t('dgPicsD'));
@@ -1243,7 +1251,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '', det: 0 }; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 

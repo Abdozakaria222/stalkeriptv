@@ -38,3 +38,4 @@ the jump has finished (on the Samsung TV that froze the app); the Android player
 3.8.2: posters and logos: provider addresses like //host/x.jpg or /images/x.jpg are fixed, and a picture that fails over
 https is tried over http before the letter is shown.
 3.8.3: posters are read from every field providers use; when a list has none, the visible titles take it from their details.
+3.8.4: pictures load a few at a time per server with an 8 s limit; a server that never answers is skipped.

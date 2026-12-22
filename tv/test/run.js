@@ -383,7 +383,7 @@ async function pictures(browser) {
   });
   out.fix = await page.evaluate(function () { var T = window.__tv; return ['//h.tv/a.jpg', '/img/a.jpg', 'img/a.jpg', 'h.tv/a.jpg', ' https://h.tv/a.jpg ', ''].map(function (u) { return T.imgFix(u); }); });
   out.tag = await page.evaluate(function () { var T = window.__tv, d = document.createElement('div');
-    return ['https://image.tmdb.org/t/p/w600_and_h900_bestv2/x.jpg', 'https://cdn.example/t/p/w600_and_h900_bestv2/x.jpg', 'http://h.tv/a|b.jpg', 'http://h.tv:80/a.jpg', 'http://h.tv:8080/a.jpg'].map(function (u) { d.innerHTML = T.imgTag(u, 'w500'); var i = d.firstChild; return i.getAttribute('src') + '  alt=' + (i.getAttribute('data-alt') || ''); }); });
+    return ['https://image.tmdb.org/t/p/w600_and_h900_bestv2/x.jpg', 'https://cdn.example/t/p/w600_and_h900_bestv2/x.jpg', 'http://h.tv/a|b.jpg', 'http://h.tv:80/a.jpg', 'http://h.tv:8080/a.jpg'].map(function (u) { d.innerHTML = T.imgTag(u, 'w500'); var i = d.firstChild; return i.getAttribute('data-src') + '  alt=' + (i.getAttribute('data-alt') || ''); }); });
   await sleep(3000);                                         // the failed one and the empty ones take their picture from the details
   out.after = await page.evaluate(function () { var im = [].slice.call(document.querySelectorAll('#s-lib .gp img')), D = window.__tv.Diag.img;
     return { shown: im.filter(function (x) { return x.complete && x.naturalWidth > 0; }).length, letterOnly: [].slice.call(document.querySelectorAll('#s-lib .gp')).filter(function (g) { return !g.querySelector('img'); }).length, fromDetails: D.det, failed: D.bad }; });
@@ -396,8 +396,19 @@ async function pictures(browser) {
   await press(p2, 'ArrowRight'); await sleep(2500);
   out.stalker = await p2.evaluate(function () { var im = [].slice.call(document.querySelectorAll('#s-lib .gp img')), P = window.__tv.Diag.pics;
     return { tiles: document.querySelectorAll('#s-lib .gc').length, shown: im.filter(function (x) { return x.complete && x.naturalWidth > 0; }).length, by: P.by, sample: im.length ? im[0].getAttribute('src').replace(/^https?:\/\/[^\/]+/, '') : '' }; });
+  await viol(p2, 'pictures'); await c2.close();
+  // a picture server that never answers (most posters), with the details (get_vod_info) on a working one
+  await cfg({ pics: 2 }); await get('__reset');
+  var c3 = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2' }), p3 = await open(c3);
+  await waitScr(p3, 'accounts'); await press(p3, 'Enter'); await waitScr(p3, 'hub', 20000); await sleep(400);
+  await press(p3, 'ArrowRight'); await sleep(150); await press(p3, 'Enter'); await waitScr(p3, 'lib', 8000);
+  var t3 = Date.now(), seen = [];
+  for (var w = 0; w < 6; w++) { await sleep(5000); seen.push(await p3.evaluate(function () { return [].slice.call(document.querySelectorAll('#s-lib .gp img')).filter(function (x) { return x.complete && x.naturalWidth > 0 && x.getAttribute('src'); }).length; })); }
+  out.hang = await p3.evaluate(function () { var D = window.__tv.Diag.img, H = {}; Object.keys(D.hosts).forEach(function (k) { var q = D.hosts[k]; H[k.replace(/^https?:\/\//, '')] = [q.ok, q.slow, q.err, q.skip]; });
+    return { tiles: document.querySelectorAll('#s-lib .gc').length, shown: [].slice.call(document.querySelectorAll('#s-lib .gp img')).filter(function (x) { return x.complete && x.naturalWidth > 0 && x.getAttribute('src'); }).length, timedOut: D.slow, fromDetails: D.det, hosts: H }; });
+  out.hang.shownEvery5s = seen; var j = await get('__stats'); if (typeof j === 'string') j = JSON.parse(j); out.hang.server = { hangAsked: j.imghang || 0, hangCancelled: j['imghang:closed'] || 0 };
   await cfg({ pics: 0 });
-  await viol(p2, 'pictures'); await c2.close(); return out;
+  await viol(p3, 'pictures'); await c3.close(); return out;
 }
 
 (async function () {

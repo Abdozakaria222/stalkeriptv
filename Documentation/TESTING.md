@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.3
+# Testing matrix — 3.8.4
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -74,4 +74,5 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | `http://h.tv:80/a.jpg` / `http://h.tv:8080/a.jpg` | also tried as `https://h.tv/a.jpg` / not tried over https (another port) | simulated |
 | Stalker posters in `pic` as a path on the portal | 15 of 15 shown | simulated |
 | Diagnostics for that list | 33 of 40 listed with a picture (`stream_icon`); empty field named: `stream_icon` | simulated |
+| Picture server that never answers (6 of 7 posters), details on a working server | 2 / 8 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 8 s, then skipped | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |
