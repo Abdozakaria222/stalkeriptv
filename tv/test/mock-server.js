@@ -17,6 +17,7 @@ var PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 function pic(i) {
   if (!CFG.pics) return '';
   var h = '127.0.0.1:' + PORT;
+  if (CFG.pics === 3) return 'http://pics.example:' + PORT + '/imghang/m' + i + '.png';   // a public picture server that never answers (the test maps pics.example here)
   if (CFG.pics === 2) return i % 7 === 0 ? 'http://' + h + '/img/ok' + i + '.png' : 'http://localhost:' + PORT + '/imghang/m' + i + '.png';   // a picture server that never answers
   if (i === CFG.vod) return 'http://' + h + '/img404/m' + i + '.png';      // the newest movie: first in "recently added"
   if (i % 5 === 0) return '';                                              // no picture in the list, only in get_vod_info
@@ -131,6 +132,7 @@ http.createServer(function (req, res) {
   if (/\/player_api\.php$/.test(p)) return xtream(q, res);
   if (/^\/img\//.test(p)) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
   if (/^\/img404\//.test(p)) { count('img404'); res.writeHead(404); return res.end('nf'); }
+  if (/^\/wsrv\//.test(p)) { count('wsrv'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }   // the image cache, standing in for wsrv.nl
   if (/^\/imghang\//.test(p)) { count('imghang'); var hg = setTimeout(function () { try { res.writeHead(504); res.end(); } catch (e) {} }, 90000); req.on('close', function () { clearTimeout(hg); count('imghang:closed'); }); return; }
   if (p === '/m3u/list.m3u') { count('m3u:list'); return send(res, 200, m3u(), 'audio/x-mpegurl', 'm3u'); }
   if (p === '/m3u/epg.xml') { count('m3u:epg'); return send(res, 200, xmltv(), 'text/xml', 'epg'); }

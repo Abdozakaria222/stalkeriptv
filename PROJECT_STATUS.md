@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-22 · version 3.8.5
+Last update: 2026-12-23 · version 3.8.6
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,20 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.6 (2026-12-23)
+
+- Posters through an image cache. The owner's diagnostics on 3.8.5: the provider's picture server (a host of its own, not
+  the account server) answered none of the TV's requests (0 loaded, 5 no answer, 12 skipped), and the titles' details gave
+  no other picture. Now, when a picture server does not answer the TV, the picture is asked from wsrv.nl, a free public
+  image cache and resize service, which fetches it, makes it the tile's size and caches it. That server is remembered for
+  7 days, so on the next start its pictures go to the cache first and show at once. The setting "Pictures through wsrv.nl
+  when the server is slow" (on by default) turns this off.
+- What the cache gets: only the picture's address. Never an address on the account's own server, one with a login, key,
+  MAC, token or signature parameter, one holding the account's user name, password, MAC or serial, one on the home
+  network, or one with a user name before the host.
+- Each address now gets 6 s (15 s through the cache), and a picture server is skipped after 2 tries without an answer
+  (was 8 s and 3). The cache is also tried over http as the last fallback.
 
 ## Done in 3.8.5 (2026-12-22)
 

@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.5
+# Testing matrix — 3.8.6
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -74,8 +74,22 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | `http://h.tv:80/a.jpg` / `http://h.tv:8080/a.jpg` | also tried as `https://h.tv/a.jpg` / not tried over https (another port) | simulated |
 | Stalker posters in `pic` as a path on the portal | 15 of 15 shown | simulated |
 | Diagnostics for that list | 33 of 40 listed with a picture (`stream_icon`); empty field named: `stream_icon` | simulated |
-| Picture server that never answers (6 of 7 posters), details on a working server | 2 / 8 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 8 s, then skipped | simulated |
+| Picture server that never answers (6 of 7 posters), details on a working server | 2 / 15 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 6 s, then skipped (3.8.4: 2 / 8 / 15, 8 s) | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |
+
+## Pictures through the image cache (3.8.6)
+
+`picProxy` in `tv/test/run.js`: every poster is on a public picture server that never answers (`pics.example`, mapped to
+the mock server so it is not a home-network address); the mock server stands in for wsrv.nl.
+
+| Test | Result | Status |
+|---|---|---|
+| First start: tiles with a picture after 3 / 6 / 9 / 12 s | 0 / 0 / 15 / 15 of 15, all through the cache; the dead server got 3 requests, all cancelled | simulated |
+| The dead server remembered for the next start | yes | simulated |
+| Next start: tiles with a picture after 3 s | 15 of 15 through the cache; the dead server got no request | simulated |
+| Sent to the cache: public picture server / the account's own server / address with a login / with the account's user name / its password (other case) / its MAC (encoded) / home-network address / user name before the host | yes / no / no / no / no / no / no / no | simulated |
+| Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
+| wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
 
 ## Screen fit (3.8.5)
 

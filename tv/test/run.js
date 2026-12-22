@@ -436,13 +436,58 @@ async function display(browser) {
   await viol(page, 'display'); await x.ctx.close(); return out;
 }
 
+/* the provider's picture server never answers the TV: the pictures come through the image cache (wsrv.nl, here the mock),
+ * and the next time the app starts that server goes to the cache first */
+async function picProxy(browser) {
+  await cfg({ n: 300, down: 0, dead: '', pics: 3, vod: 40 }); await get('__reset');
+  var ctx = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2' }), page = await open(ctx), out = {};
+  async function toLib(p) {
+    await p.evaluate(function (b) { window.__tv.imgProxyBase(b); }, BASE + 'wsrv/?url=');
+    await waitScr(p, 'accounts'); await press(p, 'Enter'); await waitScr(p, 'hub', 20000); await sleep(400);
+    await press(p, 'ArrowRight'); await sleep(150); await press(p, 'Enter'); await waitScr(p, 'lib', 8000);
+  }
+  function shown(p) { return p.evaluate(function () { return [].slice.call(document.querySelectorAll('#s-lib .gp img')).filter(function (x) { return x.complete && x.naturalWidth > 0 && x.getAttribute('src'); }).length; }); }
+  async function watch(p) { var seen = []; for (var w = 0; w < 4; w++) { await sleep(3000); seen.push(await shown(p)); } return seen; }
+  await toLib(page);
+  out.first = { shownEvery3s: await watch(page) };
+  var j = await get('__stats'); if (typeof j === 'string') j = JSON.parse(j);
+  out.first.server = { hangAsked: j.imghang || 0, viaCache: j.wsrv || 0 };
+  out.first.diag = await page.evaluate(function () { var D = window.__tv.Diag.img; return { ok: D.ok, alt: D.alt, failed: D.bad, timedOut: D.slow, fromDetails: D.det }; });
+  out.first.saved = await page.evaluate(function () { return Object.keys(JSON.parse(localStorage.getItem('imgSlow') || '{}')); });
+  await get('__reset');
+  await page.reload(); await sleep(800); await toLib(page);
+  out.next = { shownEvery3s: await watch(page) };
+  j = await get('__stats'); if (typeof j === 'string') j = JSON.parse(j);
+  out.next.server = { hangAsked: j.imghang || 0, viaCache: j.wsrv || 0 };
+  out.next.diag = await page.evaluate(function () { var D = window.__tv.Diag.img; return { ok: D.ok, alt: D.alt, failed: D.bad, timedOut: D.slow, fromDetails: D.det }; });
+  // which addresses may go to the image cache: a public picture server yes; the account's own server, a login, the account's
+  // user name or password, or the home network never
+  out.privacy = await page.evaluate(function (port) { var T = window.__tv; T.imgProxyBase('https://wsrv.nl/?url=');
+    var S = window.__stalker.S, keep = S.acc; S.acc = { portal: 'http://my.portal.tv:8080/c/', user: 'secretuser', pass: 'Secr3tPw', mac: '00:1A:79:AB:CD:EF' };
+    var r = {}; [['public', 'http://pics.example/a.jpg'], ['ownServer', 'http://my.portal.tv:8080/images/a.jpg'], ['login', 'http://h.tv/img.php?username=x&password=y'],
+      ['userInPath', 'http://h.tv/secretuser/a.jpg'], ['passInPath', 'http://h.tv/i/secr3tpw.jpg'], ['macEncoded', 'http://h.tv/i.jpg?m=00%3A1A%3A79%3AAB%3ACD%3AEF'],
+      ['homeNet', 'http://192.168.1.5/a.jpg'], ['userAtHost', 'http://a:b@h.tv/a.jpg']].forEach(function (c) {
+      var d = document.createElement('div'); d.innerHTML = T.imgTag(c[1], 'w342'); var im = d.firstChild;
+      r[c[0]] = ((im.getAttribute('data-src') || '') + '|' + (im.getAttribute('data-alt') || '')).indexOf('wsrv.nl') >= 0; });
+    S.acc = keep; return r; }, 0);
+  // the setting: hub → settings → "Pictures through wsrv.nl…" → OK turns it off, OK again on
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await sleep(300);
+  await navTo(page, '#s-hub [data-act="settings"]'); await press(page, 'Enter'); await waitScr(page, 'settings', 8000); await sleep(300);
+  out.setting = { row: await navTo(page, '#s-settings [data-act="imgProxy"]') };
+  function pv() { return page.evaluate(function () { var e = document.querySelector('#s-settings [data-act="imgProxy"] .sv'); return [JSON.parse(localStorage.getItem('prefs') || '{}').imgProxy, e ? e.textContent : null]; }); }
+  out.setting.before = await pv(); await press(page, 'Enter'); await sleep(300); out.setting.afterOk = await pv();
+  await navTo(page, '#s-settings [data-act="imgProxy"]'); await press(page, 'Enter'); await sleep(300); out.setting.afterOk2 = await pv();
+  await cfg({ pics: 0 });
+  await viol(page, 'picProxy'); await ctx.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
-  var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
+  var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc', '--host-resolver-rules=MAP pics.example 127.0.0.1'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();
