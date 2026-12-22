@@ -411,13 +411,38 @@ async function pictures(browser) {
   await viol(p3, 'pictures'); await c3.close(); return out;
 }
 
+/* the picture on Samsung's player: only documented display modes, the full-screen rect, "zoom" becomes "fill", the rect is
+ * set again once the stream's real size is known, and the 4K fix (for a TV that takes a 3840x2160 rect) */
+async function display(browser) {
+  var x = await toLive(browser), page = x.page, out = {};
+  function sim() { return page.evaluate(function () { return { scr: window.__stalker.S.screen, rect: __sim.rect, mode: String(__sim.mode).replace('PLAYER_DISPLAY_MODE_', ''), rects: __sim.rects.length, disp: window.__tv.Diag.disp }; }); }
+  out.preview = await sim();
+  await press(page, 'Enter'); await sleep(1500); out.full = await sim();
+  out.modes = {};
+  for (var k of ['fit', 'auto', 'fill', 'zoom', '169', '43', '219']) {
+    await page.evaluate(function (a) { var T = window.__tv; T.Prefs.aspect = a; T.Player.applyAspect(); }, k); await sleep(80);
+    var q = await sim(); out.modes[k] = q.rect + ' ' + q.mode;
+  }
+  await page.evaluate(function () { var T = window.__tv; T.Prefs.aspect = 'fit'; __sim.video = { w: 3840, h: 2160 }; T.Player._vsize(); }); await sleep(80);
+  out.uhdFixOff = (await sim()).disp;
+  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = true; T.Player.applyAspect(); }); await sleep(80);
+  out.uhdFixOnTvRefuses = (await sim()).disp;
+  await page.evaluate(function () { __sim.uhdRects = true; window.__tv.Player.applyAspect(); }); await sleep(80);
+  var u = await sim(); out.uhdFixOnTvTakes = u.rect + '  ·  ' + u.disp;
+  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = false; __sim.uhdRects = false; __sim.video = { w: 1920, h: 1080 }; T.Player.applyAspect(); });
+  // a new channel: the rect is sent at open and again after the first picture
+  var r0 = (await sim()).rects, t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900);
+  out.rectsPerTune = (await sim()).rects - r0;
+  await viol(page, 'display'); await x.ctx.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

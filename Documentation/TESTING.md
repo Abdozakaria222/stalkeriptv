@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.4
+# Testing matrix — 3.8.5
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -76,3 +76,17 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | Diagnostics for that list | 33 of 40 listed with a picture (`stream_icon`); empty field named: `stream_icon` | simulated |
 | Picture server that never answers (6 of 7 posters), details on a working server | 2 / 8 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 8 s, then skipped | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |
+
+## Screen fit (3.8.5)
+
+`display` in `tv/test/run.js`. The AVPlay simulator refuses display modes Samsung does not document and rects outside
+1920x1080 (unless told the TV takes 4K rects).
+
+| Test | Result | Status |
+|---|---|---|
+| Preview / full screen rect | 970,0,950,534 / 0,0,1920,1080 | simulated |
+| fit / auto / fill / zoom / 16:9 / 4:3 / 21:9 | LETTER_BOX / AUTO_ASPECT_RATIO / FULL_SCREEN / FULL_SCREEN / full rect / 240,0,1440,1080 / 0,129,1920,823 | simulated |
+| Undocumented display modes sent | 0 | simulated |
+| Rect sent per channel change | 2 (at open, again after the first picture with the real size) | simulated |
+| 4K fix on, TV refuses a 3840x2160 rect / takes it | normal rect kept / 0,0,3840,2160 | simulated |
+| The quarter-screen 4K picture on the UA43TU7000 | — | not tested by the developer |

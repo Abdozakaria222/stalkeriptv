@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-22 · version 3.8.4
+Last update: 2026-12-22 · version 3.8.5
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,19 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.8.5 (2026-12-22)
+
+- Screen fit on the Samsung TV. The owner saw a 4K channel in full screen drawn in the top-left quarter of the screen. Samsung
+  documents three display modes only (LETTER_BOX, FULL_SCREEN, AUTO_ASPECT_RATIO); "zoom" used the undocumented
+  CROPPED_FULL. Now: fit = LETTER_BOX (Samsung's documented way to fit), a separate "auto by the TV" = AUTO_ASPECT_RATIO,
+  stretch and 16:9 / 4:3 / 21:9 = FULL_SCREEN in a computed rect. Samsung's player cannot crop for apps (setVideoRoi is
+  signage only), so "zoom" is not offered on the TV and a saved "zoom" acts as stretch; Android and Windows keep it.
+- The rect and mode are sent again once the stream plays (after the first picture, with its real size from
+  getCurrentStreamInfo) and when AVPlay reports a resolution change.
+- Setting "Fix small 4K picture" (off by default): for 4K video the rect is sent in 3840x2160; if the TV refuses it, the
+  normal rect stays.
+- Performance diagnostics: the display rect, mode, the video's size and whether the 4K fix applied.
 
 ## Done in 3.8.4 (2026-12-22)
 

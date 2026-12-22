@@ -53,7 +53,7 @@ function mask(x) {
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
-  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, img: { ok: 0, alt: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }, pics: { n: 0, ok: 0, by: {}, empty: '' },
+  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, disp: '', img: { ok: 0, alt: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }, pics: { n: 0, ok: 0, by: {}, empty: '' },
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
   error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
@@ -370,7 +370,7 @@ var PREV = { x: 970 + CW - 1920, y: 0, w: 950, h: 534 }, FULL = { x: 0, y: 0, w:
 
 /* ---- user preferences (Netflix-style settings) ---- */
 var Prefs = Store.get('prefs', null) || {};
-(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false });
+(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false });
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
 var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9 };
@@ -409,6 +409,7 @@ var Quality = {
 
 /* ---- Player (Samsung AVPlay, with <video> fallback) ---- */
 var hasAV = !!(window.webapis && window.webapis.avplay);
+function isTizenAV() { return hasAV && Player.av && !webapis.avplay.__info; }     // Samsung's own player (not the Android stand-in)
 /* engine: HTML5 <video> first (falls back to AVPlay by itself when the TV cannot play a stream that way), or AVPlay only */
 /* engine mode: 'avplay' (default: hardware plane, embedded subtitles, fastest zapping), 'auto' = AVPlay for live + HTML5 for movies, 'html5' = always <video> (Tizen exposes no embedded subtitles there) */
 function engineMode() { if (window.ANDROID_APP) return 'avplay'; var m = Store.get('engine', window.__engineDefault || 'avplay'); return m === 'html5' || m === 'auto' ? m : 'avplay'; }
@@ -427,17 +428,44 @@ var Player = {
     (this._q || (this._q = {}))[kind] = fn; Diag.deferred++; return true;
   },
   setRect: function (r) { this.rect = r; this.applyAspect(); },
+  vw: 0, vh: 0,
+  /* the playing video's real size, known once it plays; the picture is set again with it (some TVs only place a 4K picture
+   * right when the rect comes after the 4K decoder has started) */
+  _vsize: function () {
+    if (!this.av || this._sk || !this.active) return;
+    var a = webapis.avplay, w = 0, h = 0;
+    if (a.__info) { try { var j = a.__info() || {}; w = Number(j.w) || 0; h = Number(j.h) || 0; } catch (e0) {} }
+    else try {
+      (a.getCurrentStreamInfo() || []).forEach(function (x) {
+        if (x.type !== 'VIDEO') return; var s = String(x.extra_info || ''), e = {};
+        try { e = JSON.parse(s); } catch (e1) { e = {}; }
+        w = Number(e.Width || e.width) || Number((s.match(/width"?\s*:\s*"?(\d+)/i) || [])[1]) || w;
+        h = Number(e.Height || e.height) || Number((s.match(/height"?\s*:\s*"?(\d+)/i) || [])[1]) || h;
+      });
+    } catch (e2) {}
+    if (w !== this.vw || h !== this.vh || !this._vsz) { this.vw = w; this.vh = h; this._vsz = 1; }
+    this.applyAspect();
+  },
   /* screen fit: fit / stretch / zoom(crop) / forced 16:9, 4:3, 21:9 — AVPlay display mode or <video> object-fit */
+  /* the picture on Samsung's player: only the three display modes Samsung documents (LETTER_BOX, FULL_SCREEN,
+   * AUTO_ASPECT_RATIO; the old "CROPPED_FULL" is not one of them), rects in 1920x1080 as documented. Samsung's player cannot
+   * crop for apps (setVideoRoi is for signage only), so "zoom" becomes "fill" there. uhdFix: for a TV that draws a 4K stream
+   * in a quarter of the screen, the rect is sent in 3840x2160 for 4K video (a setting, off by default). */
   applyAspect: function () {
-    var r = this.rect, a = Prefs.aspect || 'fit', ar = ASPR[a], x = r.x, y = r.y, w = r.w, h = r.h, fw, fh;
+    var r = this.rect, a = Prefs.aspect || 'fit', tv = isTizenAV(), x = r.x, y = r.y, w = r.w, h = r.h, fw, fh, ar;
+    if (tv && a === 'zoom') a = 'fill';
+    ar = ASPR[a];
     if (ar) { fw = Math.min(r.w, r.h * ar); fh = fw / ar; w = Math.round(fw); h = Math.round(fh); x = r.x + Math.round((r.w - w) / 2); y = r.y + Math.round((r.h - h) / 2); }
     if (this.av) {
       if (!this.active) return;
-      var m = a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO';
+      var self = this, m = tv ? (a === 'auto' ? 'AUTO_ASPECT_RATIO' : a === 'fit' ? 'LETTER_BOX' : 'FULL_SCREEN') : (a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO');
+      var k = tv && Prefs.uhdFix && this.vw >= 2560 ? 2 : 1;
       this.avDo('aspect', function () {
-        var av = webapis.avplay;
-        try { av.setDisplayRect(x, y, w, h); } catch (e) {}
-        try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { try { av.setDisplayMethod('PLAYER_DISPLAY_METHOD_' + m); } catch (e2) { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} } }
+        var av = webapis.avplay, how = '';
+        if (k > 1) { try { av.setDisplayRect(x * k, y * k, w * k, h * k); how = '×2'; } catch (e) { how = '×2 ✗'; } }
+        if (how !== '×2') { try { av.setDisplayRect(x, y, w, h); } catch (e0) {} }
+        try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { m = 'LETTER_BOX'; try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} }
+        Diag.disp = w + '×' + h + (x || y ? ' @' + x + ',' + y : '') + '  ·  ' + m + (self.vw ? '  ·  ' + self.vw + '×' + self.vh : '') + (how ? '  ·  ' + how : '');
       });
     } else {
       vid.style.objectFit = a === 'fill' || ar ? 'fill' : a === 'zoom' ? 'cover' : 'contain';
@@ -520,7 +548,7 @@ var Player = {
   },
   _open: function (url, h, opts, gen) {
     if (this.av && this._sk) { this._openQ = { url: url, h: h, opts: opts, gen: gen }; return; }   // the last movie is still seeking: open right after it
-    var self = this; this.url = url; url = vpnWrap(url);
+    var self = this; this.url = url; url = vpnWrap(url); this.vw = this.vh = 0; this._vsz = 0;
     function ok() { return gen === self.gen; }
     function end() { if (!ok()) return; if (h.onEnd) h.onEnd(); else h.onError('ended'); }
     Diag.opens++; if (Diag.cur) { Diag.cur.tOpen = Date.now(); Diag.cur.proto = Diag.proto(this.url); }
@@ -547,12 +575,12 @@ var Player = {
           onerror: function (e) { if (!ok()) return; Diag.error(e); h.onError(e); },
           oncurrentplaytime: function (ms) {
             if (!ok()) return; var n = Date.now(); self.lastTick = n; if (ms !== lastMs) self.lastProg = n;
-            if (!self.firstAt) { self.firstAt = n; if (!Diag.first) Diag.first = n; if (Diag.cur && !Diag.cur.tFirst) Diag.cur.tFirst = n; }
+            if (!self.firstAt) { self.firstAt = n; if (!Diag.first) Diag.first = n; if (Diag.cur && !Diag.cur.tFirst) Diag.cur.tFirst = n; setTimeout(function () { if (ok()) self._vsize(); }, 400); }
             if (self._sk) { lastMs = ms; return; }          // a seek is running: this is still the old position, the target stays on screen
             if (self.bufSince && lastMs >= 0 && ms !== lastMs) { Diag.bufMs += n - self.bufSince; if (Diag.cur) Diag.cur.bufMs += n - self.bufSince; self.bufSince = 0; h.onState('playing'); }   // time moves again: the stall is over even if the TV never said so
             lastMs = ms; self.ms = ms; if (self.onTime) self.onTime(ms);
           },
-          onevent: function () {}, onsubtitlechange: function (dur, text) { if (ok() && self.onSub) self.onSub(text, dur); }, ondrmevent: function () {}
+          onevent: function (type) { if (ok() && /RESOLUTION/i.test(String(type))) setTimeout(function () { if (ok()) self._vsize(); }, 300); }, onsubtitlechange: function (dur, text) { if (ok() && self.onSub) self.onSub(text, dur); }, ondrmevent: function () {}
         });
         self.applyAspect();                                 // display rect + display mode, once
         if (!opts.vod && h.onStall) self._watch(true, h, gen);
@@ -1780,7 +1808,7 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
   Store.set('run', { t: Date.now(), screen: 'accounts' });
 })();
 applyLang();
-T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix;
+T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix; T.isTizenAV = isTizenAV;
 /* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */
 var startId = Store.get('defAcc', '') || S.last, lastA = Prefs.startLast && !T.crashed && startId ? S.accounts.filter(function (a) { return a.id === startId; })[0] : null;
 if (lastA) { go('loading'); renderLoading(t('connecting')); setTimeout(function () { openAccount(lastA, { resume: true }); }, 0); }

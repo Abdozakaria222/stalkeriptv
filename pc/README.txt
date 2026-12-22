@@ -70,3 +70,4 @@ Keys: F11 = full screen, A = change picture fit (auto / stretch / zoom / 16:9 / 
 https is tried over http before the letter is shown.
 3.8.3: posters are read from every field providers use; when a list has none, the visible titles take it from their details.
 3.8.4: pictures load a few at a time per server with an 8 s limit; a server that never answers is skipped.
+3.8.5: shared code from the TV screen-fit fix; nothing changes on the PC.

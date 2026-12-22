@@ -18,6 +18,7 @@
   var sim = window.__sim = { log: [], viol: [], counts: {}, state: 'NONE', url: '', inst: 0, frames: [], buf: {}, rejected: 0, accepted: 0, errs: [] };
   var L = {}, timers = [], tick = 0, stalled = false, pos = 0, suspended = false, SK = null, skN = 0;
   sim.seekCfg = { rtt: C.seekRtt || 200, rate: C.seekRate || 4 }; sim.blocked = []; sim.seeks = []; sim.bufTimeout = 20;
+  sim.video = { w: 1920, h: 1080 }; sim.rect = ''; sim.rects = []; sim.mode = ''; sim.uhdRects = false;
   function now() { return performance.now(); }
   function busy(ms) { var e = now() + ms; while (now() < e) { /* the real calls are synchronous */ } }
   function rec(ev, x) { sim.log.push({ ev: ev, t: now(), url: sim.url, x: x }); sim.counts[ev] = (sim.counts[ev] || 0) + 1; if (sim.log.length > 4000) sim.log.splice(0, 1000); }
@@ -55,8 +56,15 @@
       sim.accepted++; sim.buf[opt === 'PLAYER_BUFFER_FOR_PLAY' ? 'play' : 'resume'] = Number(amt);
     },
     setTimeoutForBuffering: function (s) { gate('setTimeoutForBuffering'); rec('setTimeoutForBuffering', s); need('setTimeoutForBuffering', ['IDLE', 'READY', 'PLAYING', 'PAUSED']); if (Number(s) > 0) sim.bufTimeout = Number(s); },
-    setDisplayRect: function () { gate('setDisplayRect'); rec('setDisplayRect'); need('setDisplayRect', ['IDLE', 'READY', 'PLAYING', 'PAUSED']); },
-    setDisplayMethod: function () { gate('setDisplayMethod'); rec('setDisplayMethod'); need('setDisplayMethod', ['IDLE', 'READY', 'PLAYING', 'PAUSED']); },
+    /* rects are 1920x1080-based (Samsung); sim.uhdRects = true lets a 4K-sized rect through, like a TV that takes it */
+    setDisplayRect: function (x, y, w, h) { gate('setDisplayRect'); rec('setDisplayRect', [x, y, w, h].join(',')); need('setDisplayRect', ['IDLE', 'READY', 'PLAYING', 'PAUSED']);
+      var W = sim.uhdRects ? 3840 : 1920, H = sim.uhdRects ? 2160 : 1080;
+      if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > W || y + h > H) throw err('InvalidValuesError', 'rect out of the screen');
+      sim.rect = [x, y, w, h].join(','); sim.rects.push(sim.rect); },
+    /* only the three modes Samsung documents; anything else is InvalidValuesError (Tizen 5.5) */
+    setDisplayMethod: function (m) { gate('setDisplayMethod'); rec('setDisplayMethod', m); need('setDisplayMethod', ['IDLE', 'READY', 'PLAYING', 'PAUSED']);
+      if (['PLAYER_DISPLAY_MODE_LETTER_BOX', 'PLAYER_DISPLAY_MODE_FULL_SCREEN', 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO'].indexOf(m) < 0) { sim.viol.push({ fn: 'setDisplayMethod ' + m + ' (not a documented mode)', state: sim.state, t: now() }); throw err('InvalidValuesError', 'mode'); }
+      sim.mode = m; },
     prepare: function () { gate('prepare'); rec('prepare-SYNC'); sim.viol.push({ fn: 'prepare (synchronous)', state: sim.state, t: now() }); need('prepare', ['IDLE', 'READY']); busy(1500); sim.state = 'READY'; },
     prepareAsync: function (ok, fail) { gate('prepareAsync');
       rec('prepareAsync'); need('prepareAsync', ['IDLE', 'READY']);
@@ -85,7 +93,7 @@
     getCurrentTime: function () { gate('getCurrentTime'); return pos; },
     suspend: function () { gate('suspend'); rec('suspend'); need('suspend', ['READY', 'PLAYING', 'PAUSED']); suspended = true; },
     restore: function () { gate('restore'); rec('restore'); need('restore', ['NONE', 'PLAYING', 'PAUSED']); suspended = false; },
-    getCurrentStreamInfo: function () { gate('getCurrentStreamInfo'); return [{ type: 'VIDEO', index: 0, extra_info: '{"fourCC":"H264","Width":"1920","Height":"1080","framerate":"25"}' }, { type: 'AUDIO', index: 1, extra_info: '{"fourCC":"AAC","channels":"2","sample_rate":"48000"}' }]; },
+    getCurrentStreamInfo: function () { gate('getCurrentStreamInfo'); return [{ type: 'VIDEO', index: 0, extra_info: '{"fourCC":"H264","Width":"' + sim.video.w + '","Height":"' + sim.video.h + '","framerate":"25"}' }, { type: 'AUDIO', index: 1, extra_info: '{"fourCC":"AAC","channels":"2","sample_rate":"48000"}' }]; },
     getStreamingProperty: function () { gate('getStreamingProperty'); return '4500000'; },
     getTotalTrackInfo: function () { gate('getTotalTrackInfo'); return []; },
     setSelectTrack: function () { gate('setSelectTrack'); }, setSilentSubtitle: function () { gate('setSilentSubtitle'); }, setSubtitlePosition: function () { gate('setSubtitlePosition'); }, setSpeed: function () { gate('setSpeed'); }
