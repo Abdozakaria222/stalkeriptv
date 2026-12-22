@@ -32,9 +32,14 @@ var AR = {
   seekGo: 'جاري الانتقال لـ', seekSlow: 'السيرفر بطيء في الرد على التقديم…', seekBack: 'تقدر تضغط Back للرجوع، والريموت شغال عادي',
   dgSeek: 'التقديم في الأفلام (عدد · آخر · أطول)', dgWait: 'أوامر استنت التقديم يخلص',
   dgImg: 'الصور: اتحملت · ببديل · فشلت', dgImgLast: 'آخر صورة فشلت من',
-  dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. البديل: الصورة فشلت بلينكها واتحملت بـ http أو https. ⟲: صور جت من تفاصيل الفيلم بدل اللي فشلت.',
+  dgImgD: 'صور الأفلام والمسلسلات والقنوات من أول ما التطبيق اتفتح. البديل: الصورة فشلت بلينكها واتحملت بـ http أو https أو wsrv.nl. ⧗: السيرفر مردّش. ⟲: كروت اتسأل عنها في تفاصيل الفيلم.',
+  dgPicSec: 'الصور', dgByName: 'بوسترات بالاسم: ظهرت · اتلقت / اتدوّر عليها', dgByNameD: 'أفلام ومسلسلات مالهاش صورة أو سيرفر صورها مش بيرد، فالبرنامج دوّر على البوستر باسمها وسنتها، ومن أنهي موقع اتلقى. ⧗: مواقع مردّتش.',
+  dgProbe: 'فحص %1', dgProbeD: 'سيرفر الصور ده مردّش على الشاشة، فالبرنامج بيسأله تاني في الخلفية: عنوانه في الـ DNS، وبيطلب منه صورة بـ https وبعدها http لحد 45 ثانية. ✓ جت، ⧗ مردّش، ✗ الاتصال اترفض، HTTP: رد بغلط.',
+  posters: 'البوسترات بالاسم لو المزوّد مبعتهاش', postersNote: 'لو الفيلم مالوش صورة، أو سيرفر الصور مش بيرد، البرنامج بيدوّر على البوستر باسم الفيلم وسنته في Cinemeta وTVmaze.com وويكيبيديا (وTMDB لو كتبت مفتاحك). بيتبعت الاسم والسنة بس.',
+  tmdbRow: 'مفتاح TMDB (اختياري)', tmdbNone: 'من غير مفتاح', tmdbNote: 'بيجيب بوسترات أكتر، خصوصاً للأفلام والمسلسلات العربي. المفتاح مجاني من themoviedb.org.', tmdbKey: 'مفتاح TMDB', tmdbBad: 'المفتاح مش صح', tmdbOk: 'المفتاح شغال',
+  tmdbHelp: 'اعمل حساب مجاني على themoviedb.org\u200f، وبعدها من Settings افتح API واطلب مفتاح، وانسخ الـ API Key واكتبه هنا (تقدر تبعته من الموبايل بالكود).\u200f This product uses the TMDB API but is not endorsed or certified by TMDB.',
   dgPics: 'أفلام ومسلسلات جاية بلينك صورة', dgPicEmpty: 'حقول الصورة في اللي من غير صورة',
-  dgHostD: 'لكل سيرفر صور: اتحملت ✓ · مردّتش في 8 ثواني ⧗ · رفضت ✗ · اتخطّت لأنه مردّش ⤼ · متوسط الوقت. والاتصال بالسيرفر مباشر ولا عن طريق الريلاي.',
+  dgHostD: 'لكل سيرفر صور: اتحملت ✓ · مردّتش في الوقت ⧗ · رفضت ✗ · اتخطّت لأنه مردّش ⤼ · متوسط الوقت. والاتصال بالسيرفر مباشر ولا عن طريق الريلاي.',
   dgRoute: 'الاتصال بسيرفر الحساب', dgRelay: 'عن طريق الريلاي', dgDirect: 'مباشر', dgNoRelay: 'مفيش ريلاي متظبط',
   dgPicsD: 'من القوايم اللي اتفتحت من أول ما التطبيق اتفتح. لو الرقم صفر، السيرفر مش باعت لينك صورة في القايمة؛ التطبيق بيجيبها من تفاصيل الفيلم.'
 };
@@ -63,9 +68,14 @@ var EN = {
   seekGo: 'Going to', seekSlow: 'The server is slow to answer the jump…', seekBack: 'You can press Back to leave; the remote keeps working',
   dgSeek: 'Movie jumps (count · last · longest)', dgWait: 'Commands that waited for a jump',
   dgImg: 'Pictures: loaded · alternate · failed', dgImgLast: 'Last failed picture from',
-  dgImgD: 'Movie, series and channel pictures since the app started. Alternate: it failed at its address and loaded over http or https. ⟲: pictures taken from the title\'s details instead of one that failed.',
+  dgImgD: 'Movie, series and channel pictures since the app started. Alternate: it failed at its address and loaded over http, https or wsrv.nl. ⧗: the server did not answer. ⟲: tiles that asked the title\'s details.',
+  dgPicSec: 'Pictures', dgByName: 'Posters by name: shown · found / looked up', dgByNameD: 'Movies and series without a picture, or whose picture server does not answer: the poster was looked up by name and year, and where it was found. ⧗: sites that did not answer.',
+  dgProbe: 'Check of %1', dgProbeD: 'This picture server did not answer the TV, so the app asks it again in the background: its address in the DNS, then one picture over https and http for up to 45 s. ✓ it came, ⧗ no answer, ✗ connection refused, HTTP: it answered with an error.',
+  posters: 'Posters by name when the provider has none', postersNote: 'When a title has no picture, or its picture server does not answer, the app looks the poster up by the title\'s name and year on Cinemeta, TVmaze.com and Wikipedia (and TMDB with your own key). Only the name and the year are sent.',
+  tmdbRow: 'TMDB key (optional)', tmdbNone: 'no key', tmdbNote: 'Finds more posters, above all for Arabic movies and series. The key is free at themoviedb.org.', tmdbKey: 'TMDB key', tmdbBad: 'The key is not right', tmdbOk: 'The key works',
+  tmdbHelp: '1) Open a free account at themoviedb.org  2) In Settings open API and ask for a key  3) Copy the API Key and enter it here (you can send it from your phone with the code).  This product uses the TMDB API but is not endorsed or certified by TMDB.',
   dgPics: 'Movies and series listed with a picture', dgPicEmpty: 'Picture fields of those without one',
-  dgHostD: 'Per picture server: loaded ✓ · no answer in 8 s ⧗ · refused ✗ · skipped because it never answered ⤼ · average time. And whether the account server is reached directly or through the relay.',
+  dgHostD: 'Per picture server: loaded ✓ · no answer in time ⧗ · refused ✗ · skipped because it never answered ⤼ · average time. And whether the account server is reached directly or through the relay.',
   dgRoute: 'Account server reached', dgRelay: 'through the relay', dgDirect: 'directly', dgNoRelay: 'no relay set up',
   dgPicsD: 'From the lists opened since the app started. Zero means the server sends no picture address in its lists; the app then takes it from the title\'s details.'
 };
@@ -100,6 +110,12 @@ function absUrl(u) {
   if (/^https?:\/\//i.test(u)) return u; if (u.indexOf('//') === 0) return 'http:' + u;
   var m = String(S.portal && S.portal.root || '').match(/^(https?:\/\/[^\/]+)/); if (!m) return '';
   return m[1] + (u.charAt(0) === '/' ? '' : '/') + u;
+}
+/* what the picture loader may use to find a title's poster by name; inf: its details, when they are here */
+function picInfo(it, inf, big) {
+  var p = { kind: it.kind, name: it.name, year: it.year || '', oname: it.oname || '', imdb: '', tmdb: '', big: big || 0, late: [it.backdrop], hold: false };
+  if (inf) { p.y1 = p.year; p.o1 = p.oname; p.year = inf.year || p.year; p.oname = inf.oname || p.oname; p.imdb = inf.imdb || ''; p.tmdb = inf.tmdb || ''; p.late.unshift(inf.backdrop); }
+  return p;
 }
 function btnStep(k) { return k === 'right' ? (rtl() ? -1 : 1) : (rtl() ? 1 : -1); }
 function noop() {}
@@ -295,7 +311,7 @@ function renderHub(pref) {
     h += '<div class="contT">' + esc(t('continueW')) + '</div><div class="cont">';
     hist.forEach(function (e) {
       var pg = e.d ? Math.min(100, Math.round(e.t / e.d * 100)) : 0;
-      h += '<div class="cc f" data-act="resume" data-key="' + esc(e.key) + '"><div class="ccimg"><span class="ini">' + esc(e.name.charAt(0)) + '</span>' + T.imgTag(e.poster, 'w342') +
+      h += '<div class="cc f" data-act="resume" data-key="' + esc(e.key) + '"><div class="ccimg"><span class="ini">' + esc(e.name.charAt(0)) + '</span>' + T.imgTag(e.poster, 'w342', null, picInfo(e)) +
         '</div><div class="ccn">' + esc(e.name) + (e.ep ? '<i>' + esc(t('sNum') + e.ep.season + ' ' + t('eNum') + e.ep.num) + '</i>' : '') + '</div><div class="pg"><u style="width:' + pg + '%"></u></div></div>';
     });
     h += '</div>';
@@ -435,7 +451,7 @@ function isFavItem(it) { return Fav.has(it); }
 
 function cardNode(it) {
   var n = el('div', 'pcw'), ch = it.kind === 'channel', r = Number(it.rating);
-  n.innerHTML = '<div class="pc' + (ch ? ' chn' : '') + '"><div class="img"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w342') + '</div>' +
+  n.innerHTML = '<div class="pc' + (ch ? ' chn' : '') + '"><div class="img"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w342', null, ch ? null : picInfo(it)) + '</div>' +
     (r > 0 ? '<span class="rt">★ ' + esc(r.toFixed(1)) + '</span>' : '') + (Fav.has(it) ? '<span class="hf">♥</span>' : '') +
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="pn">' + esc(it.name) + '</div>';
   return n;
@@ -608,39 +624,44 @@ function libHead() {
   $('#lcount').textContent = (L.cur && L.cur.st ? '' : t(cs) + '   ') + (L.zone === 'grid' && L.items.length ? (L.gi + 1) + ' / ' + (L.total || L.items.length) : (L.total || L.items.length || ''));
   clearTimeout(libHead.t);
   if (it && !it.plot && (it.kind === 'movie' || it.kind === 'series')) libHead.t = setTimeout(function () {
-    var tok = ++L.hTok; try { infoCached(it).then(function (inf) { if (tok !== L.hTok || libItem() !== it || !inf) return; if (!it.poster && inf.poster) { it.poster = inf.poster; libPicTile(it, L.gi); } if (!it.plot) it.plot = inf.plot || ''; if (!it.genre) it.genre = inf.genre || ''; $('#lplot').textContent = it.plot; var m2 = []; if (it.genre) m2.push(it.genre); if (Number(it.rating) > 0 || Number(inf.rating) > 0) m2.push('★ ' + Number(it.rating > 0 ? it.rating : inf.rating).toFixed(1)); if (it.year || inf.year) m2.push(it.year || inf.year); $('#lmeta').textContent = m2.join(' · '); }); } catch (e) {}
+    var tok = ++L.hTok; try { infoCached(it).then(function (inf) { if (tok !== L.hTok || libItem() !== it || !inf) return; if (!it.poster && inf.poster) { it.poster = inf.poster; it.__inf = inf; libPicTile(it, L.gi, inf); } if (!it.plot) it.plot = inf.plot || ''; if (!it.genre) it.genre = inf.genre || ''; $('#lplot').textContent = it.plot; var m2 = []; if (it.genre) m2.push(it.genre); if (Number(it.rating) > 0 || Number(inf.rating) > 0) m2.push('★ ' + Number(it.rating > 0 ? it.rating : inf.rating).toFixed(1)); if (it.year || inf.year) m2.push(it.year || inf.year); $('#lmeta').textContent = m2.join(' · '); }); } catch (e) {}
   }, 260);
 }
 function libCard(it) {
-  var n = el('div', 'gc'), r = Number(it.rating);
-  n.innerHTML = '<div class="gp"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w500') +
+  var n = el('div', 'gc'), r = Number(it.rating), pi = picInfo(it, it.__inf); pi.hold = !it.__pt && S.acc && S.acc.type === 'xtream';   // libPics asks the details next
+  n.innerHTML = '<div class="gp"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w342', it.__inf ? [it.__inf.poster] : null, pi) +
     (r > 0 ? '<span class="rt">★ ' + esc(r.toFixed(1)) + '</span>' : '') + (Fav.has(it) ? '<span class="hf">♥</span>' : '') +
     (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="gn" dir="auto">' + esc(it.name) + '</div>';
   return n;
 }
-/* titles whose list entry has no picture, or whose picture never loaded: the visible ones get it from the title's details
- * (some Xtream panels fill it only there), one request at a time each time the remote stops for a moment */
-function libPicTile(it, i) {
-  var nd = L.nodes[i]; if (!nd || L.items[i] !== it || !it.poster) return;
-  var g = nd.querySelector('.gp'), ini = g && g.querySelector('.ini');
-  if (g && ini && !g.querySelector('img')) { ini.insertAdjacentHTML('afterend', T.imgTag(it.poster, 'w500')); T.Diag.img.det++; }
+/* tiles left without a picture (the address failed or there was none, and the title was not found by its name): the visible ones
+ * ask the title's details, which may hold another picture, the original name or an IMDb / TMDB id (some Xtream panels fill the
+ * picture only there) - one request at a time, each time the remote stops for a moment */
+function libPicTile(it, i, inf) {
+  var nd = L.nodes[i], g = nd && L.items[i] === it && nd.querySelector('.gp'), ini = g && g.querySelector('.ini'), h;
+  if (!ini || g.querySelector('img')) return;
+  h = T.imgTag(it.poster, 'w342', inf ? [inf.poster] : null, picInfo(it, inf)); if (h) { ini.insertAdjacentHTML('afterend', h); if (inf) T.Diag.img.det++; }
 }
-/* a tile whose picture failed every way: forget that address and let libPics ask the title's details for another one */
 T.onImgDead = function (box) {
   var gc = box && box.parentNode, it = gc && gc.__it;
-  if (!it || !gc.classList.contains('gc') || it.__dead) return;
-  it.__dead = it.poster; it.poster = ''; it.__pt = 0; libPics();
+  if (!it || !gc.classList.contains('gc') || it.__pt) return;
+  it.__need = 1; libPics();
+};
+/* a picture server that had stopped answering is back: tiles left with a letter get their picture */
+T.onImgAlive = function () {
+  if (S.screen !== 'lib') return; var k, it;
+  for (k in L.nodes) if (L.nodes.hasOwnProperty(k)) { it = L.items[Number(k)]; if (it && it.poster) libPicTile(it, Number(k), it.__inf); }
 };
 function libPics() {
   clearTimeout(libPics.t); if (!S.acc || S.acc.type !== 'xtream') return;
   libPics.t = setTimeout(function () {
     var tok = L.tok, run = libPics.run = (libPics.run || 0) + 1, todo = [], k, it;   // a newer run (tiles that failed meanwhile) takes over
-    for (k in L.nodes) if (L.nodes.hasOwnProperty(k)) { it = L.items[Number(k)]; if (it && !it.poster && !it.__pt && (it.kind === 'movie' || it.kind === 'series')) todo.push({ it: it, i: Number(k) }); }
+    for (k in L.nodes) if (L.nodes.hasOwnProperty(k)) { it = L.items[Number(k)]; if (it && !it.__pt && (it.__need || !it.poster && !L.nodes[k].querySelector('.gp img')) && (it.kind === 'movie' || it.kind === 'series')) todo.push({ it: it, i: Number(k) }); }
     todo = todo.slice(0, 24);                                               // the screen holds at most 20 tiles
     (function next() {
       var x = todo.shift(); if (!x || tok !== L.tok || run !== libPics.run || S.screen !== 'lib') return;
       x.it.__pt = 1;
-      infoCached(x.it).then(function (inf) { if (inf && inf.poster && !x.it.poster && inf.poster !== x.it.__dead) { x.it.poster = inf.poster; libPicTile(x.it, x.i); } }, function () {}).then(next);
+      infoCached(x.it).then(function (inf) { if (!inf) return; x.it.__inf = inf; if (!x.it.poster && inf.poster) x.it.poster = inf.poster; libPicTile(x.it, x.i, inf); }, function () {}).then(next);
     })();
   }, 700);
 }
@@ -741,9 +762,9 @@ function renderDetail() {
   var back = inf.backdrop || it.backdrop || it.poster || inf.poster, poster = it.poster || inf.poster || '';
   var meta = [], rt = Number(inf.rating || it.rating); if (inf.year || it.year) meta.push(inf.year || it.year); if (rt > 0) meta.push('★ ' + rt.toFixed(1)); if (it.kind === 'movie' && inf.dur) meta.push(String(inf.dur).replace(/^0+:?/, ''));
   if (inf.genre || it.genre) meta.push(inf.genre || it.genre);
-  var btns = detailButtons();
-  var h = '<div class="dback">' + T.imgTag(back, '', [inf.backdrop, it.poster, inf.poster]) + '</div><div class="dshade"></div>';
-  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, '', [inf.poster, it.__dead]) + '</div>';
+  var btns = detailButtons(), pi = picInfo(it, inf, 1);
+  var h = '<div class="dback">' + T.imgTag(back, '', [inf.backdrop, it.poster, inf.poster], picInfo(it, inf, 2)) + '</div><div class="dshade"></div>';
+  h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, 'w500', [inf.poster], pi) + '</div>';
   h += '<div class="dinfo"><h1>' + esc(it.name) + '</h1><div class="dmeta">' + meta.map(esc).join('  ·  ') + '</div><div class="dplot">' + esc(inf.plot || it.plot || '') + '</div>';
   if (inf.cast || it.cast) h += '<div class="dcast"><b>' + esc(t('cast')) + ':</b> ' + esc(String(inf.cast || it.cast).slice(0, 160)) + '</div>';
   if (inf.director || it.director) h += '<div class="dcast"><b>' + esc(t('director')) + ':</b> ' + esc(inf.director || it.director) + '</div>';
@@ -861,7 +882,7 @@ function vodMetaHtml() {
 function renderVod() {
   var c = V.ctx, s = $('#s-vod'), m = vodMeta(), mh = vodMetaHtml(), d = new Date();
   s.innerHTML = '<div class="vcen" id="vcen">❚❚</div><div class="vp">' +
-    '<div class="vp-ps"><span class="li">' + esc(c.title.charAt(0)) + '</span>' + T.imgTag(m.poster, 'w342') + '</div>' +
+    '<div class="vp-ps"><span class="li">' + esc(c.title.charAt(0)) + '</span>' + T.imgTag(m.poster, 'w342', null, picInfo(c.item, V.info)) + '</div>' +
     '<div class="vp-main"><div class="vp-t">' + esc(c.title) + '</div>' + (c.sub ? '<div class="vp-sub">' + esc(c.sub) + '</div>' : '') +
     '<div class="vp-meta" id="vmeta">' + mh.chips + '</div><div class="vp-plot" id="vplot">' + esc(mh.plot) + '</div>' +
     '<div class="vbar"><u id="vfill"></u><i id="vknob"></i></div>' +
@@ -1069,7 +1090,8 @@ function openSettings(pref) {
     row('resume', t('resumePlay'), onOff(Prefs.resume), '') + row('fast', t('fastStart'), onOff(Prefs.fast), t('fastNote')) + row('startLast', t('startLast'), onOff(Prefs.startLast), t('startLastNote')) + (window.ANDROID_APP ? row('engine', t('engine'), Store.get('aengine', 'vlc') === 'exo' ? 'ExoPlayer' : 'VLC', t('aEngineNote')) : T.hasAV ? row('engine', t('engine'), ({ auto: t('engAuto'), html5: 'HTML5', avplay: 'AVPlay' })[T.engineMode()], t('engineNote')) : (window.PC && window.PC.vlc ? row('engine', t('engine'), ({ vlc: 'VLC', vlcwin: t('engVlcWin'), ffmpeg: 'ffmpeg' })[pcEngine()], t('pcPlayerNote')) : '')) + row('aspect', t('aspect'), aspLabel(T.isTizenAV() && Prefs.aspect === 'zoom' ? 'fill' : Prefs.aspect), T.isTizenAV() ? t('aspTvNote') : t('aspNote')) + (T.isTizenAV() ? row('uhdFix', t('uhdFix'), onOff(Prefs.uhdFix), t('uhdFixNote')) : '') + row('hist', t('clearHist'), '', '');
   h += '<div class="sh">' + esc(t('subsT')) + '</div>' + row('subs', t('subAuto'), onOff(Prefs.subs), t('subNote')) + row('subLang', t('subTo'), T.Subs.langName(Prefs.subLang), '') + row('subBoth', t('subBoth'), onOff(Prefs.subBoth), '') + row('subSize', t('subSize'), t(Prefs.subSize === 'xl' ? 'sizeXL' : Prefs.subSize === 'l' ? 'sizeL' : 'sizeM'), '') +
     row('osub', '🌐 ' + t('osRow'), Store.get('osKey', '') ? t('osOnV') : t('osOffV'), t('osRowNote'));
-  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('imgProxy', t('imgProxy'), onOff(Prefs.imgProxy), t('imgProxyNote')) +
+  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('posters', t('posters'), onOff(Prefs.posters), t('postersNote')) +
+    row('tmdb', t('tmdbRow'), T.Posters.hasKey() ? '••••' + String(Store.get('tmdbKey', '')).slice(-4) : t('tmdbNone'), t('tmdbNote')) + row('imgProxy', t('imgProxy'), onOff(Prefs.imgProxy), t('imgProxyNote')) +
     (T.ptCan && T.ptCan() ? row('ptype', t('ptRow'), onOff(Store.get('ptype', true) !== false), t('ptNote')) : '') +
     (T.phoneBox ? row('pmode', '📱 ' + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
       (T.phoneBox.mode() === 'github' ? row('ghBox', t('ghRow'), T.phoneBox.label(), t('ghRowNote')) + row('ghKey', '🔐 ' + t('keyRow'), t('keyNew'), t('keyNote')) : '') : '');
@@ -1178,7 +1200,8 @@ function settingsKey(k) {
   else if (a === 'subSize') { Prefs.subSize = Prefs.subSize === 'm' ? 'l' : Prefs.subSize === 'l' ? 'xl' : 'm'; T.savePrefs(); openSettings(a); }
   else if (a === 'aspect') { var ak = aspKeys(); Prefs.aspect = ak[(ak.indexOf(Prefs.aspect) + 1) % ak.length]; T.savePrefs(); Player.applyAspect(); openSettings(a); }
   else if (a === 'uhdFix') { Prefs.uhdFix = !Prefs.uhdFix; T.savePrefs(); Player.applyAspect(); openSettings(a); }
-  else if (a === 'imgProxy') { Prefs.imgProxy = !Prefs.imgProxy; T.savePrefs(); openSettings(a); }
+  else if (a === 'imgProxy' || a === 'posters') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
+  else if (a === 'tmdb') T.Posters.keyForm(function () { openSettings('tmdb'); });
   else if (a === 'perf') { Prefs.perf = !Prefs.perf; T.savePrefs(); openSettings(a); }
   else if (a === 'ptype') { Store.set('ptype', Store.get('ptype', true) === false); openSettings(a); }
   else if (a === 'pmode') { Store.set('pmode', T.phoneBox.mode() === 'github' ? 'ntfy' : 'github'); openSettings(a); }
@@ -1212,12 +1235,29 @@ function settingsKey(k) {
 /* ---------- performance diagnostics page (Settings): timings and counters only, nothing secret ---------- */
 function fmtD(ms) { return ms == null || isNaN(ms) || ms < 0 ? '–' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(ms < 10000 ? 2 : 1) + ' s'; }
 function hms(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+/* the pictures' part of the page: totals, posters found by name, the check of a server that does not answer, each server */
+function dgPics(row) {
+  var D = T.Diag, I = D.img, F = D.find || { n: 0, by: {} }, h = '<div class="sh">' + esc(t('dgPicSec')) + '</div>', by;
+  function list(o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (k) { return k + ' ' + o[k]; }).join(', '); }
+  h += row('i8d', t('dgImg'), I.ok + ' ✓  ·  ' + I.alt + '  ·  ' + I.bad + ' ✗' + (I.slow ? '  ·  ' + I.slow + ' ⧗' : '') + (I.det ? '  ·  ' + I.det + ' ⟲' : ''), t('dgImgD'));
+  h += row('i8n', t('dgByName'), T.Posters && T.Posters.on() ? I.name + ' ✓  ·  ' + F.hit + ' / ' + F.n + (F.hit ? '  ·  ' + list(F.by) : '') + (F.net ? '  ·  ' + F.net + ' ⧗' : '') : t('off'), t('dgByNameD'));
+  Object.keys(D.probe || {}).slice(0, 2).forEach(function (k, j) { var p = D.probe[k]; h += row('i8p' + j, fmt1(t('dgProbe'), k), 'DNS ' + p.dns + '  ·  https ' + p.https + '  ·  http ' + p.http, t('dgProbeD')); });
+  Object.keys(I.hosts).map(function (k) { return [k, I.hosts[k]]; }).filter(function (x) { return x[0] !== '?' && !/^https?:\/\/dns\./.test(x[0]); }).sort(function (a, b) { return b[1].n + b[1].skip - a[1].n - a[1].skip; }).slice(0, 7).forEach(function (x, j) {
+    var q = x[1]; h += row('i8h' + j, x[0].replace(/^https:\/\//, ''), q.ok + ' ✓  ·  ' + q.slow + ' ⧗  ·  ' + q.err + ' ✗' + (q.skip ? '  ·  ' + q.skip + ' ⤼' : '') + (q.ok ? '  ·  ' + fmtD(Math.round(q.ms / q.ok)) : ''), t('dgHostD'));
+  });
+  if (I.last) h += row('i8e', t('dgImgLast'), I.last, t('dgImgD'));
+  by = list(D.pics.by); h += row('i8f', t('dgPics'), D.pics.n ? D.pics.ok + ' / ' + D.pics.n + (by ? '  ·  ' + by : '') : '–', t('dgPicsD'));
+  if (D.pics.empty) h += row('i8g', t('dgPicEmpty'), D.pics.empty, t('dgPicsD'));
+  return h;
+}
+function fmt1(s, v) { return String(s).replace('%1', v); }
 function openDiag(pref) {
   St.dg = true; St.vpn = false; St.os = false; St.pick = false; go('settings'); T.applyLang();
   var D = T.Diag, s = $('#s-settings'), c = D.cur || {}, hit = D.hit, h, i;
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv" dir="ltr">' + esc(val) + '</span></div>'; }
   function rel(x) { return x && c.t0 ? x - c.t0 : null; }
-  h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">📊 ' + esc(t('dgT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
+  h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">📊 ' + esc(t('dgT')) + ' <small dir="ltr">' + T.VER + '</small></div><div class="sbox" id="sbox"><div class="sin">';
+  if (D.img.bad || D.img.slow) h += dgPics(row);                                       // pictures that failed: their numbers first
   h += '<div class="sh">' + esc(t('playback')) + '</div>';
   h += row('i1', t('dgBoot'), D.first ? fmtD(D.first - D.boot) : '–', '');
   h += row('i2', t('dgLast'), c.name ? fmtD(rel(c.tFirst)) + '  ·  ' + c.name : '–', '');
@@ -1229,16 +1269,9 @@ function openDiag(pref) {
   h += row('i8', t('dgTunes'), D.tunes + ' / ' + D.opens, '');
   h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
   h += row('i8c', t('dgWait'), String(D.deferred), '');
-  h += row('i8d', t('dgImg'), D.img.ok + ' ✓  ·  ' + D.img.alt + '  ·  ' + D.img.bad + ' ✗' + (D.img.slow ? '  ·  ' + D.img.slow + ' ⧗' : '') + (D.img.det ? '  ·  ' + D.img.det + ' ⟲' : ''), t('dgImgD'));
-  if (D.img.last) h += row('i8e', t('dgImgLast'), D.img.last, t('dgImgD'));
-  Object.keys(D.img.hosts).map(function (k) { return [k, D.img.hosts[k]]; }).sort(function (a, b) { return b[1].n + b[1].skip - a[1].n - a[1].skip; }).slice(0, 4).forEach(function (x, j) {
-    var q = x[1]; h += row('i8h' + j, x[0].replace(/^https?:\/\//, ''), q.ok + ' ✓  ·  ' + q.slow + ' ⧗  ·  ' + q.err + ' ✗' + (q.skip ? '  ·  ' + q.skip + ' ⤼' : '') + (q.ok ? '  ·  ' + fmtD(Math.round(q.ms / q.ok)) : ''), t('dgHostD'));
-  });
   h += row('i8v', t('dgDisp'), D.disp || '–', t('uhdFixNote'));
   h += row('i8r', t('dgRoute'), (S.portal && S.portal.via === 'relay' ? t('dgRelay') : t('dgDirect')) + (T.relayOf && T.relayOf(S.acc) ? '' : '  ·  ' + t('dgNoRelay')), t('dgHostD'));
-  var by = Object.keys(D.pics.by).map(function (k) { return k + ' ' + D.pics.by[k]; }).join(', ');
-  h += row('i8f', t('dgPics'), D.pics.n ? D.pics.ok + ' / ' + D.pics.n + (by ? '  ·  ' + by : '') : '–', t('dgPicsD'));
-  if (D.pics.empty) h += row('i8g', t('dgPicEmpty'), D.pics.empty, t('dgPicsD'));
+  if (!(D.img.bad || D.img.slow)) h += dgPics(row);
   h += '<div class="sh">' + esc(t('dgList')) + '</div>';
   h += row('i9', t('dgFrom'), D.list === 'cache' ? t('dgCacheW') : D.list === 'server' ? t('dgSrvW') : '–', '');
   h += row('i9b', t('dgLoad'), fmtD(D.listMs) + '  ·  ' + S.channels.length, '');
@@ -1262,7 +1295,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, name: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }; if (D.find) { D.find.n = D.find.hit = D.find.none = D.find.net = 0; D.find.by = {}; } D.probe = {}; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 

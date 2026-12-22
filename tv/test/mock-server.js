@@ -9,7 +9,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 var APP = path.resolve(process.argv[2] || '.'), PORT = Number(process.argv[3] || 8765), SIM = path.join(__dirname, 'avplay-sim.js');
-var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0, pics: 0 };
+var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0, pics: 0, names: 0, cmHang: 0, wsrvHang: 0 };
 /* pictures (pics=1): movie posters in the forms providers use. The newest movie has a dead address; then by turns an https address on this
  * plain-http port (the TLS handshake fails, like a host an older TV cannot reach over https; the same over http works), a
  * protocol-relative one, a path on the server, a normal http one. */
@@ -17,11 +17,53 @@ var PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 function pic(i) {
   if (!CFG.pics) return '';
   var h = '127.0.0.1:' + PORT;
+  if (CFG.pics === 5) return 'http://shaky.example:' + PORT + (i % 5 === 0 ? '/img/m' : '/imghang/m') + i + '.png';   // answers one picture in five
+  if (CFG.pics === 4) return 'http://slow.example:' + PORT + '/imgslow/m' + i + '.png';   // a picture server that needs 8 s for each picture
   if (CFG.pics === 3) return 'http://pics.example:' + PORT + '/imghang/m' + i + '.png';   // a public picture server that never answers (the test maps pics.example here)
   if (CFG.pics === 2) return i % 7 === 0 ? 'http://' + h + '/img/ok' + i + '.png' : 'http://localhost:' + PORT + '/imghang/m' + i + '.png';   // a picture server that never answers
   if (i === CFG.vod) return 'http://' + h + '/img404/m' + i + '.png';      // the newest movie: first in "recently added"
   if (i % 5 === 0) return '';                                              // no picture in the list, only in get_vod_info
   return ['https://' + h + '/img/t/p/w600_and_h900_bestv2/m' + i + '.png', '//' + h + '/img/m' + i + '.png', '/img/m' + i + '.png', 'http://' + h + '/img/m' + i + '.png'][i % 4];
+}
+/* names=1: titles as providers write them; the film databases below know "Story N" (1990 + N % 30), "Hekaya N" (Arabic) and "Saga N" */
+function tyear(i) { return 1990 + i % 30; }
+var AR_FILM = '\u0641\u064a\u0644\u0645', AR_TALE = '\u062d\u0643\u0627\u064a\u0629';
+function vname(i) {
+  if (!CFG.names) return 'Movie ' + i; var y = tyear(i);
+  return ['EN - Story ' + i + ' (' + y + ')', '|AR-SUB| Story ' + i + ' ' + y + ' 4K', 'Story ' + i + ' (' + y + ')', AR_FILM + ' ' + AR_TALE + ' ' + i + ' (' + y + ')', 'NF - Story ' + i + ' (' + y + ') HD',
+    'Unknown ' + i + ' (' + y + ')', 'Story ' + i + ' (' + (y - 9) + ')', 'Story.' + i + '.' + y + '.1080p.WEB-DL'][i % 8];
+}
+function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub, TVmaze, Wikipedia, Wikidata, TMDB, DNS over https)
+  var m, n, y, l = [];
+  function js(o, code) { setTimeout(function () { res.writeHead(code || 200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end(JSON.stringify(o)); }, CFG.rtt + 60); }
+  if ((m = p.match(/^\/cm\/catalog\/(movie|series)\/top\/search=(.*)\.json$/))) {
+    count('cm'); if (CFG.cmHang) return; n = Number((m[2].match(/^Story (\d+)$/i) || [])[1]);
+    if (n && m[1] === 'movie') { y = tyear(n); l = [{ id: 'tt' + (2000000 + n), imdb_id: 'tt' + (2000000 + n), type: 'movie', name: 'Story ' + n + ' Returns', releaseInfo: String(y + 4), poster: 'http://hub.example:' + PORT + '/hub/poster/small/tt' + (2000000 + n) + '/img' },
+      { id: 'tt' + (1000000 + n), imdb_id: 'tt' + (1000000 + n), type: 'movie', name: 'Story ' + n, releaseInfo: String(y), poster: 'http://hub.example:' + PORT + '/hub/poster/small/tt' + (1000000 + n) + '/img' }]; }
+    return js({ metas: l });
+  }
+  if (/^\/hub\/background\/medium\/tt\d+\/img$/.test(p)) { count('hub:background'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
+  if ((m = p.match(/^\/hub\/poster\/(small|medium)\/tt(\d+)\/img$/))) { if (CFG.cmHang) return; count('hub:' + (Number(m[2]) >= 2000000 ? 'WRONG' : m[1])); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); res.end(PNG); return; }
+  if (p === '/tvm/search/shows') { count('tvm'); n = Number((String(q.q).match(/^Saga (\d+)$/) || [])[1]); return js(n ? [{ score: 0.9, show: { name: 'Saga ' + n, premiered: '2015-03-01', ended: null, image: { medium: 'http://hub.example:' + PORT + '/hub/tvm/' + n + '.png' }, externals: {} } }] : []); }
+  if (/^\/hub\/tvm\//.test(p)) { count('hub:tvm'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
+  if ((m = p.match(/^\/wiki\/(ar|en)\/w\/api\.php$/))) {
+    count('wiki:' + m[1]); n = Number((String(q.gsrsearch).match(m[1] === 'ar' ? new RegExp(AR_TALE + ' (\\d+)') : /^Story (\d+) film/) || [])[1]);
+    if (n) { y = tyear(n); l = [{ pageid: 9, title: (m[1] === 'ar' ? AR_TALE : 'Story') + ' ' + n, index: 2, description: 'novel', pageprops: { wikibase_item: 'Q1' } },
+      { pageid: 7, title: (m[1] === 'ar' ? AR_TALE + ' ' + n + ' (' + AR_FILM + ')' : 'Story ' + n + ' (' + y + ' film)'), index: 1, description: m[1] === 'ar' ? AR_FILM + ' ' + y : y + ' film', pageprops: { wikibase_item: 'Q' + n } }];
+      if (n % 16 === 3 || m[1] === 'en') l[1].thumbnail = { source: 'http://hub.example:' + PORT + '/hub/wiki/' + n + '.png', width: 220, height: 326 }; }
+    return js(n ? { query: { pages: l } } : { batchcomplete: true });
+  }
+  if (/^\/hub\/wiki\//.test(p)) { count('hub:wiki'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
+  if (p === '/wd/w/api.php' && q.list === 'search') { count('wd:find'); m = String(q.srsearch).match(/^haswbstatement:P4947=(\d+)$/); return js({ query: { search: m ? [{ title: 'Q' + (Number(m[1]) - 70000) }] : [] } }); }
+  if (p === '/wd/w/api.php') { count('wd'); n = Number(String(q.entity).slice(1)); return js({ claims: { P345: [{ mainsnak: { datavalue: { value: 'tt' + (1000000 + n) } } }] } }); }
+  if ((m = p.match(/^\/tmdb3\/(configuration|search\/(movie|tv))$/))) {
+    count('tmdb:' + m[1]); if (q.api_key !== '0123456789abcdef0123456789abcdef') return js({ status_code: 7, status_message: 'Invalid API key' }, 401);
+    if (m[1] === 'configuration') return js({ images: {} });
+    n = Number((String(q.query).match(/(\d+)$/) || [])[1]); return js({ results: n && /Story|\u062d\u0643\u0627\u064a\u0629/.test(q.query) && !/Unknown/.test(q.query) ? [{ title: String(q.query), release_date: tyear(n) + '-05-01', poster_path: '/s' + n + '.jpg' }] : [] });
+  }
+  if (/^\/tmdbimg\//.test(p)) { count('hub:tmdb'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
+  if (p === '/dns') { count('dns'); return js({ Status: 0, Answer: [{ name: q.name, type: 1, data: '203.0.113.7' }] }); }
+  res.writeHead(404); res.end('nf');
 }
 var STATS = {}, LOG = [];
 function count(k) { STATS[k] = (STATS[k] || 0) + 1; }
@@ -91,11 +133,13 @@ function xtream(q, res) {
   if (a === 'get_simple_data_table') return send(res, 200, { epg_listings: [] }, null, a);
   if (a === 'get_vod_categories') return send(res, 200, [{ category_id: '1', category_name: 'Action', parent_id: 0 }, { category_id: '2', category_name: 'Drama', parent_id: 0 }], null, a);
   if (a === 'get_vod_streams') {
-    var v = [], i; for (i = 1; i <= CFG.vod; i++) v.push({ num: i, name: 'Movie ' + i, stream_type: 'movie', stream_id: 5000 + i, stream_icon: pic(i), rating: '6.5', added: String(1700000000 + i), category_id: String(1 + i % 2), container_extension: 'mp4' });
+    var v = [], i; for (i = 1; i <= CFG.vod; i++) v.push({ num: i, name: vname(i), stream_type: 'movie', stream_id: 5000 + i, stream_icon: pic(i), rating: '6.5', added: String(1700000000 + i), category_id: String(1 + i % 2), container_extension: 'mp4' });
     if (q.category_id) v = v.filter(function (x) { return x.category_id === String(q.category_id); });
     return send(res, 200, v, null, a);
   }
-  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: 'Movie ' + n, plot: 'Plot ' + n, movie_image: CFG.pics ? 'http://127.0.0.1:' + PORT + '/img/info' + n + '.png' : '', rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
+  if (a === 'get_series_categories') return send(res, 200, CFG.names ? [{ category_id: '1', category_name: 'Drama', parent_id: 0 }] : [], null, a);
+  if (a === 'get_series') { var sr = [], k; for (k = 1; CFG.names && k <= 12; k++) sr.push({ num: k, name: 'EN| Saga ' + k + ' S0' + (1 + k % 3), series_id: 8000 + k, cover: pic(k), category_id: '1', last_modified: String(1700000000 + k) }); return send(res, 200, sr, null, a); }
+  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: vname(n), tmdb_id: CFG.names && n % 16 === 5 ? 70000 + n : '', plot: 'Plot ' + n, movie_image: CFG.names ? pic(n) : CFG.pics ? 'http://127.0.0.1:' + PORT + '/img/info' + n + '.png' : '', rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
   return send(res, 200, [], null, a);
 }
 /* M3U playlist: live channels (with tvg-id / logo / group), movies, series episodes, a url-tvg guide; m3uOrder=rev reverses it */
@@ -132,7 +176,9 @@ http.createServer(function (req, res) {
   if (/\/player_api\.php$/.test(p)) return xtream(q, res);
   if (/^\/img\//.test(p)) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
   if (/^\/img404\//.test(p)) { count('img404'); res.writeHead(404); return res.end('nf'); }
-  if (/^\/wsrv\//.test(p)) { count('wsrv'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }   // the image cache, standing in for wsrv.nl
+  if (/^\/(cm|hub|tvm|wiki|wd|tmdb3|tmdbimg|dns)(\/|$)/.test(p)) return films(p, u, q, res);
+  if (/^\/imgslow\//.test(p)) { count('imgslow'); var sl = setTimeout(function () { try { res.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' }); res.end(PNG); count('imgslow:done'); } catch (e) {} }, 8000); req.on('close', function () { clearTimeout(sl); }); return; }
+  if (/^\/wsrv\//.test(p)) { count('wsrv'); if (CFG.wsrvHang) return; res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }   // the image cache, standing in for wsrv.nl
   if (/^\/imghang\//.test(p)) { count('imghang'); var hg = setTimeout(function () { try { res.writeHead(504); res.end(); } catch (e) {} }, 90000); req.on('close', function () { clearTimeout(hg); count('imghang:closed'); }); return; }
   if (p === '/m3u/list.m3u') { count('m3u:list'); return send(res, 200, m3u(), 'audio/x-mpegurl', 'm3u'); }
   if (p === '/m3u/epg.xml') { count('m3u:epg'); return send(res, 200, xmltv(), 'text/xml', 'epg'); }

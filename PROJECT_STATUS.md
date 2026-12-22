@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-23 · version 3.8.6
+Last update: 2026-12-23 · version 3.9.0
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,31 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.9.0 (2026-12-23)
+
+- Posters by title (`tv/js/posters.js`). The owner's diagnostics on 3.8.6: the image cache did not bring the provider's
+  pictures either (wsrv.nl: 0 loaded, 6 without an answer in 15 s; 152 pictures failed in all). So the app no longer depends
+  on the provider's picture server: when a movie or series has no picture, or its picture server does not answer, the poster
+  is looked up by the title's name and year, as paid IPTV apps do. Sources, in order: TMDB (only with the owner's own free
+  key), Cinemeta (Stremio's public title list, IMDb ids; pictures from images.metahub.space), TVmaze (series), Wikipedia +
+  Wikidata (Arabic titles, and a second chance for the rest). None but TMDB needs a key. Setting, on by default.
+- The name is cleaned first (`EN - `, `|AR-SUB|`, `[4K]`, `S02`, `.1080p.WEB-DL`, "film" / "series" in Arabic ...). A poster is
+  taken only when the name is the same and the year fits (a film: up to 1 year apart; a series: inside its years). No match
+  means the tile keeps its letter: nothing is guessed.
+- Titles not found by name ask the provider's details (`get_vod_info`), which may hold the original name, an IMDb id or a TMDB
+  id; without a TMDB key, Wikidata turns the TMDB id into an IMDb id. What was found is kept 60 days (IndexedDB `posters`),
+  "not found" 5 days.
+- A provider's picture that is not there after 2.5 s no longer holds its tile: the title is looked up meanwhile, and the
+  poster found takes over. A server that is late for more than about a quarter of its pictures goes after the posters found by
+  name (remembered 2 days); one that never answered (remembered 7 days), or let 4 in a row hang (for this run), is not asked
+  for tiles any more, http and https together.
+- Such a server is asked in the background for one picture with a 45 s limit over https and http; if one arrives, it is used
+  again with the time it needs. The diagnostics page shows the result (DNS, https, http), so one photo tells whether it is down.
+- The title page: a bigger poster and a wide background by name when the provider's do not load.
+- Only the title's name and year are sent to these sites, never an address, account or login. The DNS check of a picture server
+  that stopped answering (dns.google) gets its host name, and is not made for the account's own server.
+- Performance diagnostics: the picture numbers are grouped, come first when pictures failed, and the page shows the version.
 
 ## Done in 3.8.6 (2026-12-23)
 

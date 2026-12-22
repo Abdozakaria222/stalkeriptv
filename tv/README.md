@@ -14,7 +14,7 @@
 السكريبت بيعمل الآتي:
 1. يتأكد إن كل ملف JS مكتوب بـ **ES5 بس**، وده عن طريق `tools/es5check.js` (acorn, ecmaVersion 5).
 2. يجمّع الملفات بنفس الترتيب والإعدادات بتاعة كل إصدار فات:
-   - `app qr subs media extras osubs epg` ← `js/all.js` بـ esbuild `--minify --target=es5`.
+   - `app qr subs media extras osubs epg data posters` ← `js/all.js` بـ esbuild `--minify --target=es5`.
    - `style luxe` ← `css/all.css` بـ `--target=chrome56`.
 3. يعمل الـ wgt بنفس شكل 3.x بالظبط: `config.xml index.html icon.png css/all.css js/all.js`.
 
@@ -86,3 +86,17 @@ node tv/test/run.js <مجلد نسخة مفكوكة> after out.json
 الكارت وتخزّنها. السيرفر ده بيتحفظ 7 أيام، فالمرة الجاية صوره بتيجي من wsrv.nl على طول وبتظهر بسرعة. wsrv.nl بيوصله لينك
 الصورة بس: عمره ما بيوصله لينك على سيرفر حسابك نفسه، ولا لينك فيه يوزر أو باسورد أو MAC. تقدر تقفلها من الإعدادات:
 «الصور عن طريق wsrv.nl لو السيرفر بطيء». وكل لينك صورة بقى ليه 6 ثواني بدل 8.
+
+## 3.9.0
+
+البوسترات بقت بتيجي بالاسم، زي برامج الـ IPTV المدفوعة. لو الفيلم أو المسلسل مالوش صورة، أو سيرفر صور المزوّد مش بيرد،
+التطبيق بيدوّر على البوستر باسمه وسنته في الترتيب ده: TMDB (لو كتبت مفتاحك)، وبعده Cinemeta، وبعده TVmaze للمسلسلات،
+وبعده ويكيبيديا وويكيداتا للعربي. كلهم مجانيين ومن غير مفتاح ما عدا TMDB. البوستر بيتاخد بس لو الاسم هو هو والسنة مظبوطة،
+ولو مفيش تطابق الكارت بيفضل بالحرف. اللي اتلقى بيتحفظ 60 يوم. وبيتبعت للمواقع دي الاسم والسنة بس.
+
+- الإعدادات: «البوسترات بالاسم لو المزوّد مبعتهاش» (شغالة لوحدها)، و«مفتاح TMDB (اختياري)».
+- سيرفر الصور اللي مش بيرد بيتسأل في الخلفية مرة بمهلة 45 ثانية، ولو رد بيرجع يتستخدم. النتيجة بتظهر في «تشخيص الأداء».
+
+Credits: TV data and images by [TVmaze](https://www.tvmaze.com) (CC BY-SA). Title data and posters from Cinemeta / metahub
+(Stremio), Wikipedia and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB (only with the
+owner's own key; an app given to the public also has to show the TMDB logo).

@@ -7,6 +7,7 @@ var path = require('path'), cp = require('child_process'), fs = require('fs');
 var pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/npm-tools/node_modules/playwright'); }
 var BUILD = path.resolve(process.argv[2]), LABEL = process.argv[3] || 'build', OUT = process.argv[4] || '', ONLY = (process.argv[5] || '').replace(/^only=/, '').split(',').filter(Boolean);
 var PORT = 8700 + Math.floor(Math.random() * 200), BASE = 'http://127.0.0.1:' + PORT + '/';
+var P2 = '.example:' + PORT + '/', PBASE = { cinemeta: 'http://cm' + P2 + 'cm', metahub: 'http://hub' + P2 + 'hub', tvmaze: 'http://tvm' + P2 + 'tvm', wiki: 'http://wiki' + P2 + 'wiki/{l}', wikidata: 'http://wd' + P2 + 'wd', tmdb: 'http://tmdb' + P2 + 'tmdb3', tmdbImg: 'http://tmdbimg' + P2 + 'tmdbimg/', dns: 'http://dns' + P2 + 'dns' };   // the film databases, played by the mock server
 var R = { label: LABEL, scen: {}, errors: [], viol: [] };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function get(p) { return new Promise(function (res, rej) { require('http').get(BASE + p, function (r) { var b = ''; r.on('data', function (d) { b += d; }); r.on('end', function () { try { res(JSON.parse(b)); } catch (e) { res(b); } }); }).on('error', rej); }); }
@@ -23,7 +24,7 @@ function seedScript(extra) {
     try { if (!localStorage.getItem('__seeded')) { for (var k in seed) localStorage.setItem(k, JSON.stringify(seed[k])); localStorage.setItem('__seeded', '1'); } } catch (e) {}
     window.__keys = []; document.addEventListener('keydown', function (e) { window.__keys.push({ k: e.keyCode, t: performance.now() }); }, true);
     window.__simCfg = {};
-  } + ')(' + JSON.stringify(seed) + ');';
+  } + ')(' + JSON.stringify(seed) + ');window.__posterBase=' + JSON.stringify(PBASE) + ';';
 }
 async function newCtx(browser, extra) {
   var ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
@@ -440,7 +441,7 @@ async function display(browser) {
  * and the next time the app starts that server goes to the cache first */
 async function picProxy(browser) {
   await cfg({ n: 300, down: 0, dead: '', pics: 3, vod: 40 }); await get('__reset');
-  var ctx = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2' }), page = await open(ctx), out = {};
+  var ctx = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2', prefs: { posters: false } }), page = await open(ctx), out = {};
   async function toLib(p) {
     await p.evaluate(function (b) { window.__tv.imgProxyBase(b); }, BASE + 'wsrv/?url=');
     await waitScr(p, 'accounts'); await press(p, 'Enter'); await waitScr(p, 'hub', 20000); await sleep(400);
@@ -481,13 +482,88 @@ async function picProxy(browser) {
   await viol(page, 'picProxy'); await ctx.close(); return out;
 }
 
+/* posters by the title's name (posters.js), as on the owner's TV: the provider's picture server never answers, and neither does the
+ * image cache. The film databases are played by the mock server: they know "Story N" / "Hekaya N" / "Saga N" with their years. */
+async function byName(browser) {
+  var out = {}, KEY = '0123456789abcdef0123456789abcdef';
+  async function lib(ctx, kind, prep) {
+    var p = await open(ctx); if (prep) await prep(p);
+    await waitScr(p, 'accounts'); await press(p, 'Enter'); await waitScr(p, 'hub', 20000); await sleep(400);
+    for (var i = 0; i < (kind === 'series' ? 2 : 1); i++) { await press(p, 'ArrowRight'); await sleep(150); }
+    await press(p, 'Enter'); await waitScr(p, 'lib', 8000);
+    await p.evaluate(function (b) { window.__tv.imgProxyBase(b); }, 'http://wsrv.example:' + PORT + '/wsrv/?url='); return p;
+  }
+  function tiles(p) { return p.evaluate(function () { var g = [].slice.call(document.querySelectorAll('#s-lib .gc')); return { tiles: g.length, shown: g.filter(function (c) { var x = c.querySelector('.gp img'); return x && x.complete && x.naturalWidth > 0 && x.getAttribute('src'); }).length }; }); }
+  async function watch(p, n, ms) { var seen = []; for (var i = 0; i < n; i++) { await sleep(ms); seen.push((await tiles(p)).shown); } return seen; }
+  function letters(p) { return p.evaluate(function () { return [].slice.call(document.querySelectorAll('#s-lib .gc')).filter(function (c) { return !c.querySelector('.gp img'); }).map(function (c) { return c.querySelector('.gn').textContent; }); }); }
+  async function stats() { var j = await get('__stats'); if (typeof j === 'string') j = JSON.parse(j); var o = {}; Object.keys(j).forEach(function (k) { if (/^(cm|hub|tvm|wiki|wd|tmdb|dns|imghang|imgslow|wsrv|img$)/.test(k)) o[k] = j[k]; }); await get('__reset'); return o; }
+  function diag(p) { return p.evaluate(function () { var D = window.__tv.Diag; return { ok: D.img.ok, alt: D.img.alt, byName: D.img.name, failed: D.img.bad, hung: D.img.slow, find: D.find, probe: D.probe }; }); }
+  var base = { accounts: [ACCS()[1]], lastAcc: 'a2' };
+  // A: first start, nothing known yet
+  await cfg({ n: 300, down: 0, dead: '', pics: 3, vod: 40, names: 1, wsrvHang: 1, cmHang: 0 }); await get('__reset');
+  var ctx = await newCtx(browser, base), page = await lib(ctx, 'movie');
+  out.first = { shownEvery2s: await watch(page, 7, 2000) }; await sleep(3000); out.first.end = await tiles(page); out.first.letters = await letters(page); out.first.server = await stats(); out.first.diag = await diag(page);
+  await page.screenshot({ path: '/tmp/byname-lib.png' });
+  // a title's page: its poster (bigger) and a wide background, both by name
+  await press(page, 'ArrowRight'); await sleep(200); await press(page, 'Enter'); await waitScr(page, 'detail', 8000); await sleep(1800);
+  out.detail = await page.evaluate(function () { function im(q) { var x = document.querySelector('#s-detail ' + q + ' img'); return x && x.naturalWidth > 0 ? x.getAttribute('src').replace(/^https?:\/\/[^\/]+/, '') : null; } return { title: document.querySelector('#s-detail h1').textContent, poster: im('.dposter'), back: im('.dback') }; });
+  await press(page, 'Escape'); await waitScr(page, 'lib', 8000); await sleep(200); await press(page, 'Escape'); await sleep(200);
+  // the diagnostics page: the pictures come first
+  await press(page, 'Escape'); await waitScr(page, 'hub', 8000); await sleep(200);
+  await navTo(page, '#s-hub [data-act="settings"]'); await press(page, 'Enter'); await waitScr(page, 'settings', 8000); await sleep(200);
+  await navTo(page, '#s-settings [data-act="perfdiag"]'); await press(page, 'Enter'); await sleep(400);
+  out.diagRows = await page.evaluate(function () { return [].slice.call(document.querySelectorAll('#s-settings .srow')).slice(0, 12).map(function (r) { return r.querySelector('.sl').textContent + ' = ' + r.querySelector('.sv').textContent; }); });
+  await page.screenshot({ path: '/tmp/byname-diag.png' });
+  // B: the next start - the dead server and the posters found are remembered
+  await page.close(); await sleep(300); await get('__reset');
+  page = await lib(ctx, 'movie'); out.next = { shownEvery500ms: await watch(page, 6, 500) }; out.next.server = await stats(); out.next.letters = await letters(page);
+  await viol(page, 'byName'); await ctx.close();
+  // B2: the first start after 3.8.6, which remembered the dead server by its address
+  ctx = await newCtx(browser, { accounts: base.accounts, lastAcc: 'a2', imgSlow: (function () { var o = {}; o['http://pics.example:' + PORT] = Date.now(); return o; })() }); page = await lib(ctx, 'movie');
+  out.upgrade = { shownEvery1s: await watch(page, 5, 1000), server: await stats() }; await ctx.close();
+  // C: a provider without any picture address
+  await cfg({ pics: 0 }); ctx = await newCtx(browser, base); page = await lib(ctx, 'movie');
+  out.noPics = { shownEvery1s: await watch(page, 5, 1000), server: await stats() }; await ctx.close();
+  // D: with the owner's TMDB key; then a wrong key
+  ctx = await newCtx(browser, { accounts: base.accounts, lastAcc: 'a2', tmdbKey: KEY }); page = await lib(ctx, 'movie');
+  out.tmdb = { shownEvery1s: await watch(page, 4, 1000), server: await stats() }; await ctx.close();
+  ctx = await newCtx(browser, { accounts: base.accounts, lastAcc: 'a2', tmdbKey: KEY.replace(/0/g, 'f') }); page = await lib(ctx, 'movie');
+  out.badKey = { shownEvery1s: await watch(page, 5, 1000), server: await stats() }; await ctx.close();
+  // E: Cinemeta and its posters do not answer this TV either: Wikipedia
+  await cfg({ cmHang: 1 }); ctx = await newCtx(browser, base); page = await lib(ctx, 'movie');
+  out.cinemetaHangs = { shownEvery3s: await watch(page, 9, 3000), server: await stats(), diag: await diag(page) }; await ctx.close();
+  // F: series (Cinemeta has none, TVmaze has them)
+  await cfg({ cmHang: 0 }); ctx = await newCtx(browser, base); page = await lib(ctx, 'series');
+  out.series = { shownEvery1s: await watch(page, 9, 1000), server: await stats() }; await ctx.close();
+  // F2: a picture server that brings one picture in five and lets the others hang; then the next category
+  await cfg({ pics: 5 }); ctx = await newCtx(browser, base); page = await lib(ctx, 'movie');
+  out.shaky = { shownEvery2s: await watch(page, 9, 2000), server: await stats() };
+  await press(page, 'ArrowDown'); await sleep(400); out.shaky.nextCategoryEvery1s = await watch(page, 6, 1000); out.shaky.nextServer = await stats(); out.shaky.diag = await diag(page); await ctx.close();
+  // G: a slow picture server (8 s a picture), titles by name turned off: the background check finds out and the server is used again
+  await cfg({ pics: 4 }); ctx = await newCtx(browser, base); page = await lib(ctx, 'movie', function (p) { return p.evaluate(function () { window.__tv.Prefs.posters = false; window.__tv.Prefs.imgProxy = false; }); });
+  out.slowServer = { shownEvery5s: await watch(page, 10, 5000), server: await stats(), diag: await diag(page), remembered: await page.evaluate(function () { return [localStorage.getItem('imgSlow'), localStorage.getItem('imgVia')]; }) }; await ctx.close();
+  // I: a TV that cannot make https connections to the film database and its pictures: both over http
+  await cfg({ pics: 0 }); ctx = await newCtx(browser, base); await ctx.addInitScript('window.__posterBase.cinemeta = ' + JSON.stringify('https://127.0.0.1:' + PORT + '/cm') + '; window.__posterBase.metahub = ' + JSON.stringify('https://127.0.0.1:' + PORT + '/hub') + ';');
+  page = await lib(ctx, 'movie'); out.noTls = { shownEvery1s: await watch(page, 6, 1000), server: await stats(), diag: await diag(page) }; await ctx.close();
+  // H: the key form refuses nonsense, tests a key, saves it
+  await cfg({ pics: 0 }); ctx = await newCtx(browser, base); page = await open(ctx); await waitScr(page, 'accounts'); await press(page, 'Enter'); await waitScr(page, 'hub', 20000); await sleep(300);
+  await navTo(page, '#s-hub [data-act="settings"]'); await press(page, 'Enter'); await waitScr(page, 'settings', 8000); await sleep(200);
+  await navTo(page, '#s-settings [data-act="tmdb"]'); await press(page, 'Enter'); await waitScr(page, 'form', 8000); await sleep(200);
+  async function type(v) { await page.evaluate(function (x) { document.getElementById('in-tmdbKey').value = x; }, v); }
+  async function act(a) { await navTo(page, '#s-form [data-act="' + a + '"]'); await press(page, 'Enter'); await sleep(700); return page.evaluate(function () { var e = document.getElementById('fstatus'); return [window.__stalker.S.screen, e ? e.textContent : '']; }); }
+  out.key = {}; await type('abc'); out.key.nonsense = await act('save'); await type(KEY.replace(/0/g, 'f')); out.key.wrongTest = await act('test'); await type(KEY); out.key.goodTest = await act('test'); out.key.save = await act('save');
+  out.key.row = await txt(page, '#s-settings [data-act="tmdb"] .sv');
+  await cfg({ pics: 0, names: 0, wsrvHang: 0, cmHang: 0 });
+  await viol(page, 'byName'); await ctx.close(); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise(function (r) { srv.stdout.once('data', r); });
-  var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc', '--host-resolver-rules=MAP pics.example 127.0.0.1'] });
+  var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc', '--host-resolver-rules=MAP *.example 127.0.0.1'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['byName', byName], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

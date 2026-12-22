@@ -73,3 +73,5 @@ https is tried over http before the letter is shown.
 3.8.5: shared code from the TV screen-fit fix; nothing changes on the PC.
 3.8.6: pictures from a picture server that does not answer come through wsrv.nl, a free image cache (it gets only the
 picture's address, never your account server or login); Settings can turn it off.
+3.9.0: posters by title: when a movie or series has no picture, or its picture server does not answer, the poster is looked up by
+name and year (Cinemeta, TVmaze, Wikipedia; TMDB with your own free key). Only the name and year are sent; Settings can turn it off.

@@ -49,11 +49,12 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
+var VER = '3.9.0';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
   hit: { list: 0, listMiss: 0, epg: 0, epgMiss: 0, link: 0, linkMiss: 0 }, req: [], err: [], cur: null, bufParam: '-',
-  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, disp: '', img: { ok: 0, alt: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }, pics: { n: 0, ok: 0, by: {}, empty: '' },
+  seeks: 0, seekLast: 0, seekMax: 0, seekFail: 0, deferred: 0, disp: '', img: { ok: 0, alt: 0, name: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }, pics: { n: 0, ok: 0, by: {}, empty: '' },
   reqDone: function (name, ms, ok) { this.req.push({ n: name, ms: ms, ok: ok }); if (this.req.length > 20) this.req.shift(); },
   error: function (what) { this.err.push({ t: Date.now(), m: mask(String(what && (what.name || what.message) || what).replace(/https?:\/\/\S+/g, '[url]')).slice(0, 70) }); if (this.err.length > 10) this.err.shift(); },
   proto: function (u) {
@@ -370,7 +371,7 @@ var PREV = { x: 970 + CW - 1920, y: 0, w: 950, h: 534 }, FULL = { x: 0, y: 0, w:
 
 /* ---- user preferences (Netflix-style settings) ---- */
 var Prefs = Store.get('prefs', null) || {};
-(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false, imgProxy: true });
+(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false, imgProxy: true, posters: true });
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
 var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9 };
@@ -716,93 +717,168 @@ function imgRelay(u) { var rel = relayOf(S.acc || {}); return rel && /^https?:/i
 var IMG_PROXY = 'https://wsrv.nl/?url=';
 function hostName(u) { var m = String(u || '').match(/^(?:[a-z]+:)?\/\/(?:[^@\/?#]*@)?([^\/?#:]+)/i); return m ? m[1].toLowerCase() : ''; }
 function imPx(u) { return hostName(u) === hostName(IMG_PROXY); }
+function ownHost(h) {                                                               // the account's own server
+  var P = S.portal || {}; return [S.acc && S.acc.portal, P.base, P.root, P.srv].some(function (x) { return x && hostName(/^[a-z]+:\/\//i.test(x) ? x : 'http://' + x) === h; });
+}
 function imgProxy(u, w) {
   if (!Prefs.imgProxy || !/^https?:\/\//i.test(u) || imPx(u)) return '';
-  var h = hostName(u), acc = S.acc || {}, P = S.portal || {}, own = [acc.portal, P.base, P.root, P.srv], low = u.toLowerCase(), i, v, ks = ['user', 'pass', 'mac', 'sn', 'dev1', 'dev2', 'login', 'password', 'token'];
+  var h = hostName(u), acc = S.acc || {}, low = u.toLowerCase(), i, v, ks = ['user', 'pass', 'mac', 'sn', 'dev1', 'dev2', 'login', 'password', 'token'];
   if (!h || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|\[)|\.local$/.test(h) || /@/.test(u.split(/[?#]/)[0])) return '';
-  for (i = 0; i < own.length; i++) if (own[i] && hostName(own[i]) === h) return '';
+  if (ownHost(h)) return '';
   if (/[?&;](username|password|user|pass|passwd|pwd|token|key|mac|auth|sn|serial|login|sig|signature)=/i.test(u)) return '';
   for (i = 0; i < ks.length; i++) { v = String(acc[ks[i]] || '').toLowerCase(); if (v.length >= 4 && (low.indexOf(v) >= 0 || low.indexOf(encodeURIComponent(v).toLowerCase()) >= 0)) return ''; }
   return IMG_PROXY + encodeURIComponent(u) + '&w=' + (String(w || '').replace(/\D/g, '') || '780') + '&q=80&maxage=30d';
 }
-/* a picture server that did not answer the TV (this time or in the last 7 days): its pictures go to the image cache first */
-function imSlow(h) {
-  var st = Diag.img.hosts[h]; if (st && st.ok) return false;
-  if (st && st.slow + st.err >= 2) return true;
-  var t = Store.get('imgSlow', {})[h]; return !!t && Date.now() - t < 7 * 864e5;
+/* ---- which picture servers answer this TV (by server name, http and https together) ----
+ * One that let 2 pictures hang without ever answering is "dead": it is not asked again for tiles, in this run and in the next 7
+ * days (the image cache: 3 hangs, 1 day). One that has answered before is given up, for this run, after 4 hangs in a row. In the
+ * background T.Posters.probe asks it for one picture with a long limit; if that arrives the server is used again, over the
+ * scheme that worked and with the time it needs. 8 refusals in a row rest it for a minute. One that is late for more than about
+ * a quarter of its pictures is "shaky" (remembered 2 days): posters found by name go first, its own address after them. */
+var IMD = {}, IMS = (function () { var a = Store.get('imgSlow', {}) || {}, o = {}, k; for (k in a) if (a.hasOwnProperty(k)) o[/^https?:/i.test(k) ? hostName(k) : k] = a[k]; return o; })(), IMV = Store.get('imgVia', {}) || {}, IML = Store.get('imgLate', {}) || {};
+function imD(h) { return IMD[h] || (IMD[h] = { ok: 0, slow: 0, row: 0, cut: 0, err: 0, at: 0, wait: IMV[h] ? IMV[h][1] : 0 }); }
+function imDead(u) {
+  var h = hostName(u), d = IMD[h], px = imPx(u), a;
+  if (d) { if (d.row >= (d.ok ? 4 : px ? 3 : 2)) return true; if (d.ok) return false; if (d.err >= 8 && Date.now() - d.at < 60000) return true; }
+  a = IMS[h] ? Date.now() - IMS[h] : -1; return a >= 0 && a < (px ? 1 : 7) * 864e5;
 }
-function imSlowSave(h, on) {
-  var m = Store.get('imgSlow', {}), had = !!m[h]; if (on === had) return;
+function imShaky(u) {
+  var h = hostName(u), d = IMD[h], a; if (d && d.slow + d.cut >= 2) return (d.slow + d.cut) * 3 > d.ok;
+  a = IML[h] ? Date.now() - IML[h] : -1; return a >= 0 && a < 2 * 864e5 && !(d && d.ok >= 6);
+}
+function imNote(m, name, h, on) {                                                   // remember a server for the next start / forget it
+  if (!m[h] && !on || m[h] && on && Date.now() - m[h] < 60000) return;
   if (on) m[h] = Date.now(); else delete m[h];
-  var k, n = 0; for (k in m) if (m.hasOwnProperty(k) && ++n > 40) delete m[k];
-  Store.set('imgSlow', m);
+  var ks = Object.keys(m); if (ks.length > 40) { ks.sort(function (a, b) { return m[a] - m[b]; }); delete m[ks[0]]; }
+  Store.set(name, m);
 }
-function imgTag(u, w, more) {
-  var o = imgFix(u); if (!o) return '';
-  var a = tmdbSize(o, w), list = [a], m = a.match(/^http:\/\/([^\/:?#]+)(?::80)?([\/?#].*)?$/i), i, x, r, px = imgProxy(o, w);
-  if (px) { if (imSlow(imHost(a))) list.unshift(px); else list.push(px); }        // slow server: the cache first, else right after the address
-  if (/^https:/i.test(a)) list.push('http:' + a.slice(6));
-  else if (m) list.push('https://' + m[1] + (m[2] || ''));                       // a server that moved to https (only without another port)
-  if (o !== a) list.push(o);
-  r = imgRelay(o); if (r) { if (S.portal && S.portal.via === 'relay') list.unshift(r); else list.push(r); }   // through the account's relay
-  for (i = 0; more && i < more.length; i++) { x = imgFix(more[i]); if (x && list.indexOf(x) < 0) list.push(x); }   // e.g. the poster from the title's details
-  if (px) list.push('http:' + px.slice(6));                                       // last: the cache without https (a TV that cannot check its certificate)
-  var first = list.shift();
-  return '<img decoding="async" data-src="' + esc(first) + '"' + (list.length ? ' data-alt="' + esc(list.map(function (y) { return y.replace(/\|/g, '%7C'); }).join('|')) + '"' : '') + ' onload="__im(this,1)" onerror="__im(this)">';
+function imKeep(h, on) { imNote(IMS, 'imgSlow', h, on); }
+function imLate(u) { if (!imPx(u)) imNote(IML, 'imgLate', hostName(u), imShaky(u)); }
+function imRevive(h, scheme, ms) {                                                  // the background check got a picture after all
+  var d = imD(h); d.ok = 1; d.slow = d.row = d.cut = d.err = 0; d.wait = Math.max(6000, Math.min(45000, Math.round(ms * 2)));
+  imKeep(h, false); IMV[h] = [scheme, d.wait]; Store.set('imgVia', IMV); if (T.onImgAlive) try { T.onImgAlive(h); } catch (e) {}
 }
-/* The picture loader. A picture gets its address only when a slot is free: at most 3 at a time per server and 6 in all, in the
- * order they were put on screen, and each address gets 6 s (15 s through the image cache, which may first have to fetch it from
- * the slow server). One that neither loads nor fails by then is dropped (its request is cancelled, so a server that never
- * answers cannot hold every slot) and the next address is tried; a server that has answered nothing after 2 tries is skipped
- * from then on (the image cache after 6) and remembered for 7 days, so its pictures go to the image cache first.
- * Diag.img.hosts keeps the count per server. */
-var IMQ = [], IMN = 0, IM_HOST = 3, IM_ALL = 6;
-function imWait(u) { return imPx(u) ? 15000 : 6000; }
+/* it: the title behind the picture ({ kind, name, year, oname, imdb, tmdb, big, late, hold }). Then, when no address of the
+ * provider works, or there is none, or its server is known not to answer, the poster is looked up by the title's name
+ * (posters.js). late: addresses to try after that; hold: the title's details are asked next, so the slow image cache waits */
+function imgTag(u, w, more, it) {
+  var by = !!(it && it.name && (it.kind === 'movie' || it.kind === 'series') && T.Posters && T.Posters.on()), o = imgFix(u), list = [], late = [], i, x, a, m, r, px, h, via;
+  function add(l, v) { if (v && list.indexOf(v) < 0 && late.indexOf(v) < 0) l.push(v); }
+  function dead(v) { if (!imDead(v)) return false; imSt(imHost(v)).skip++; if (!imPx(v) && T.Posters) T.Posters.probe(hostName(v), v); return true; }
+  if (/^data:/i.test(o)) add(list, o);
+  else if (o) {
+    a = tmdbSize(o, w); px = imgProxy(o, w); r = imgRelay(o);
+    if (r && S.portal && S.portal.via === 'relay') add(list, r);                      // through the account's relay
+    if (!dead(a)) {
+      m = a.match(/^http:\/\/([^\/:?#]+)(?::80)?([\/?#].*)?$/i); via = IMV[hostName(a)];
+      x = /^https:/i.test(a) ? 'http:' + a.slice(6) : m ? 'https://' + m[1] + (m[2] || '') : '';   // a server that moved to https (only without another port)
+      if (via && x && a.toLowerCase().indexOf(via[0] + ':') !== 0) { add(list, x); add(list, a); } else { add(list, a); add(list, x); }
+      add(list, o);
+    }
+    add(list, r);
+  }
+  for (i = 0; more && i < more.length; i++) { x = imgFix(more[i]); if (x && !imDead(x)) add(list, x); }   // e.g. the poster from the title's details
+  for (i = 0; it && it.late && i < it.late.length; i++) { x = imgFix(it.late[i]); if (x && !imDead(x)) add(late, x); }
+  if (px && !(by && it.hold) && !imDead(px)) { add(late, px); add(late, 'http:' + px.slice(6)); }   // the image cache; without https for a TV that cannot check its certificate
+  if (!by) { list = list.concat(late); late = []; if (!list.length) return ''; } else if (list.length && imShaky(list[0])) { late = list.concat(late); list = []; }
+  function at(n, l) { return l.length ? ' ' + n + '="' + esc(l.map(function (y) { return y.replace(/\|/g, '%7C'); }).join('|')) + '"' : ''; }
+  return '<img decoding="async"' + (list.length ? ' data-src="' + esc(list.shift()) + '"' : '') + at('data-alt', list) + at('data-late', late) +
+    (by ? ' data-t="' + esc(JSON.stringify({ kind: it.kind, name: it.name, year: it.year || '', oname: it.oname || '', imdb: it.imdb || '', tmdb: it.tmdb || '', big: it.big || 0, y1: it.y1, o1: it.o1 })) + '"' : '') + ' onload="__im(this,1)" onerror="__im(this)">';
+}
+/* The picture loader. A picture gets its address only when a slot is free: at most 3 at a time per server (6 for one that has
+ * proved quick) and 6 in all, in the order they were put on screen. An address gets 6 s, 10 s on a server that has answered
+ * before, 20 s through the image cache; then it is dropped (its request is cancelled, so a server that never answers cannot hold
+ * every slot) and the next one is tried: the provider's addresses, then the poster found by the title's name, then the image
+ * cache. A movie or series whose picture is not there after 2.5 s is looked up by name meanwhile; if it is found, that poster
+ * takes over. Diag.img.hosts keeps the count per server. */
+var IMQ = [], IMN = 0, IM_ALL = 6, IM_RACE = 2500;
+function imMax(st) { return st.ok > 3 && st.ms / st.ok < 900 ? 6 : 3; }
+function imWait(u, st) { var d = IMD[hostName(u)], v = IMV[hostName(u)]; return imPx(u) ? 20000 : d && d.wait || v && v[1] || (st.ok ? 10000 : 6000); }
 function imHost(u) { var m = String(u || '').match(/^(https?:\/\/[^\/?#]+)/i); return m ? m[1].toLowerCase() : '?'; }
 function imSt(h) { var H = Diag.img.hosts; return H[h] || (H[h] = { n: 0, run: 0, ok: 0, slow: 0, err: 0, skip: 0, ms: 0, pause: 0 }); }
-function imQueue(im) { if (im.__q || !im.getAttribute('data-src')) return; im.__q = 1; IMQ.push(im); }
+function imList(im, n) { var v = im.getAttribute(n); return v ? v.split('|') : []; }
+function imPut(im, n, l) { if (l.length) im.setAttribute(n, l.join('|')); else im.removeAttribute(n); }
+function imQueue(im) {
+  if (im.__q || !(im.getAttribute('data-src') || im.getAttribute('data-t'))) return; im.__q = 1; IMQ.push(im);
+  if (im.getAttribute('data-src') && im.getAttribute('data-t')) im.__rt = setTimeout(function () { if (im.getAttribute('data-t') && !im.__done) imByName(im); }, IM_RACE);
+}
 function imKick() {
   var now = Date.now(), i = 0, wake = 0, im, u, st;
-  while (IMN < IM_ALL && i < IMQ.length) {
-    im = IMQ[i];
-    if (!im.isConnected || !im.getAttribute('data-src')) { IMQ.splice(i, 1); im.__q = 0; continue; }   // gone from the screen
-    u = im.getAttribute('data-src'); st = imSt(imHost(u));
-    if (!st.ok && st.slow + st.err >= (imPx(u) ? 6 : 2)) { IMQ.splice(i, 1); st.skip++; imNext(im); continue; }   // never answered: next address at once
-    if (st.run >= IM_HOST || st.pause > now) { if (st.pause > now) wake = wake ? Math.min(wake, st.pause) : st.pause; i++; continue; }
+  while (i < IMQ.length) {
+    im = IMQ[i]; u = im.getAttribute('data-src');
+    if (!im.isConnected || !u && !im.getAttribute('data-t')) { IMQ.splice(i, 1); im.__q = 0; continue; }   // gone from the screen
+    if (!u) { IMQ.splice(i, 1); im.__idle = 1; imByName(im); continue; }              // no address (left): the title's name
+    st = imSt(imHost(u));
+    if (imDead(u)) { IMQ.splice(i, 1); st.skip++; imNext(im); continue; }             // does not answer: next address at once
+    if (IMN >= IM_ALL || st.run >= imMax(st) || st.pause > now) { if (st.pause > now) wake = wake ? Math.min(wake, st.pause) : st.pause; i++; continue; }
     IMQ.splice(i, 1); imStart(im, u, st);
   }
   clearTimeout(imKick.t); if (wake) imKick.t = setTimeout(imKick, wake - now + 20);
 }
+function imFront(im) { im.__q = 1; im.__idle = 0; if (IMQ.indexOf(im) < 0) IMQ.unshift(im); setTimeout(imKick, 0); }
 function imStart(im, u, st) {
-  im.removeAttribute('data-src'); im.__on = { st: st, t0: Date.now(), h: imHost(u), px: imPx(u) }; st.n++; st.run++; IMN++;
+  im.removeAttribute('data-src'); im.__on = { st: st, t0: Date.now(), h: hostName(u), u: u, px: imPx(u) }; st.n++; st.run++; IMN++;
   im.__tm = setTimeout(function () {
-    var o = imEnd(im); if (!o) return;
-    o.st.slow++; o.st.pause = Date.now() + 1500; Diag.img.slow++;
-    if (!o.st.ok && o.st.slow + o.st.err >= 2 && !o.px) imSlowSave(o.h, true);
-    im.removeAttribute('src'); imNext(im);                                   // cancels the request that hangs
-  }, imWait(u));
+    var o = imEnd(im), d; if (!o) return;
+    o.st.slow++; o.st.pause = Date.now() + 1500; Diag.img.slow++; d = imD(o.h); d.slow++; d.row++; imLate(o.u);
+    if (imDead(o.u)) { if (!d.ok) imKeep(o.h, true); if (!o.px && T.Posters) T.Posters.probe(o.h, o.u); }
+    im.removeAttribute('src'); imNext(im, o.h);                                      // cancels the request that hangs
+  }, imWait(u, st));
   im.setAttribute('src', u);
 }
 function imEnd(im) { var o = im.__on; if (!o) return null; im.__on = null; clearTimeout(im.__tm); o.st.run--; IMN--; setTimeout(imKick, 0); return o; }
 window.__im = function (im, ok) {
-  var o = imEnd(im); if (!o) return;                                         // an answer for an address already given up
-  if (ok) { o.st.ok++; o.st.ms += Date.now() - o.t0; if (im.__f) Diag.img.alt++; else Diag.img.ok++; if (o.st.ok === 1 && !o.px) imSlowSave(o.h, false); return; }
-  o.st.err++; imNext(im);
+  var o = imEnd(im), d, I = Diag.img; if (!o) return;                                 // an answer for an address already given up
+  d = imD(o.h);
+  if (ok) {
+    im.__done = 1; clearTimeout(im.__rt); o.st.ok++; o.st.ms += Date.now() - o.t0; d.ok++; d.row = d.err = 0; if (d.ok === 1) imKeep(o.h, false); if (IML[o.h]) imLate(o.u);
+    if (im.__by && im.__by.indexOf(o.u) >= 0) I.name++; else if (im.__f) I.alt++; else I.ok++;
+    return;
+  }
+  o.st.err++; d.err++; d.at = Date.now(); imNext(im);
 };
-function imNext(im) {
-  var I = Diag.img;
-  if (!im.__f) im.__f = imHost(im.getAttribute('src') || im.getAttribute('data-src') || '');
-  var alt = String(im.getAttribute('data-alt') || '').split('|'), next = alt.shift();
-  if (next) { if (alt.length && alt[0]) im.setAttribute('data-alt', alt.join('|')); else im.removeAttribute('data-alt'); im.setAttribute('data-src', next); im.__q = 1; IMQ.unshift(im); setTimeout(imKick, 0); return; }
-  I.bad++; I.last = im.__f; im.__q = 0;
-  var box = im.parentNode; if (box) box.removeChild(im);
-  if (T.onImgDead) try { T.onImgDead(box); } catch (e) {}                  // the library asks the title's details for another picture
+/* hung: a server that just let this picture hang - its other addresses (http instead of https ...) would only hang as well */
+function imNext(im, hung) {
+  var alt = imList(im, 'data-alt'), next = '';
+  if (!im.__f) im.__f = imHost(im.getAttribute('src') || im.getAttribute('data-src') || hung && 'http://' + hung || '');
+  while (alt.length && !next) { next = alt.shift(); if (hung && hostName(next) === hung) next = ''; }
+  imPut(im, 'data-alt', alt); im.removeAttribute('data-src');
+  if (next) im.setAttribute('data-src', next);
+  if (next || im.getAttribute('data-t')) imFront(im); else if (im.__find) im.__idle = 1; else imFail(im);   // __find: the lookup by name is still going on
+}
+function imFail(im) {
+  var I = Diag.img, box = im.parentNode; im.__q = 0; im.__done = 1; clearTimeout(im.__rt);
+  if (im.__f) { I.bad++; I.last = im.__f; }
+  if (box) box.removeChild(im);
+  if (T.onImgDead) try { T.onImgDead(box); } catch (e) {}                            // the library asks the title's details for another picture
+}
+/* the poster by the title's name: asked when no address is left (__idle), or when the provider's picture is late. Found: it takes
+ * over, the provider's addresses come after it. Not found: the provider's picture keeps its time, then the image cache. */
+function imByName(im) {
+  var it = null; try { it = JSON.parse(im.getAttribute('data-t')); } catch (e) {}
+  im.removeAttribute('data-t'); im.__find = 1; clearTimeout(im.__rt);
+  function go(r) {
+    var late = imList(im, 'data-late'), alt = imList(im, 'data-alt'), u = im.getAttribute('data-src'), o, d;
+    im.__find = 0; if (im.__done || !im.isConnected) return;
+    im.removeAttribute('data-late');
+    if (!r) {
+      imPut(im, 'data-alt', alt = alt.concat(late)); if (!im.__idle) return;
+      if (alt.length) { im.setAttribute('data-src', alt.shift()); imPut(im, 'data-alt', alt); imFront(im); } else imFail(im);
+      return;
+    }
+    o = imEnd(im); if (o) {                                                           // the provider's request is still open: given up
+      if (Date.now() - o.t0 >= 2000) { o.st.slow++; Diag.img.slow++; d = imD(o.h); d.cut++; imLate(o.u); }
+      im.removeAttribute('src'); u = o.u;
+    }
+    im.__by = r.u; im.setAttribute('data-src', r.u[0]); imPut(im, 'data-alt', r.u.slice(1).concat(u ? [u] : [], alt, late)); imFront(im);
+  }
+  if (!it || !T.Posters) go(null); else T.Posters.find(it, function () { return im.isConnected && !im.__done; }).then(go, function () { go(null); });
 }
 if (window.MutationObserver) new MutationObserver(function (ms) {           // pictures put on screen anywhere join the queue
   var i, j, n, l;
   for (i = 0; i < ms.length; i++) for (j = 0; j < ms[i].addedNodes.length; j++) {
     n = ms[i].addedNodes[j]; if (n.nodeType !== 1) continue;
-    if (n.tagName === 'IMG') imQueue(n); else if (n.querySelectorAll) { l = n.querySelectorAll('img[data-src]'); for (var k = 0; k < l.length; k++) imQueue(l[k]); }
+    if (n.tagName === 'IMG') imQueue(n); else if (n.querySelectorAll) { l = n.querySelectorAll('img[data-src],img[data-t]'); for (var k = 0; k < l.length; k++) imQueue(l[k]); }
   }
   imKick();
 }).observe(document.documentElement, { childList: true, subtree: true });
@@ -1830,7 +1906,7 @@ var T = window.__tv = {
   scale: function () { return SCALE; }, cw: function () { return CW; }, scrollLive: scrollLive, tapLive: tapLive, swipeLive: swipeLive, handleKey: handle, hasAV: hasAV, engineMode: engineMode, engineIsAV: engineIsAV, applyEngine: applyEngine, getLang: function () { return lang; }, setLang: function (l) { lang = l; Store.set('lang', l); applyLang(); },
   loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null,
   epgRows: function () { if (S.screen === 'browse' && chList) { chList.clear(); chList.render(); renderNow(); } },
-  Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null, AccMeta: AccMeta, hashStr: hashStr, mask: mask, makeClient: makeClient, fetchLive: fetchLive,
+  VER: VER, Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null, AccMeta: AccMeta, hashStr: hashStr, mask: mask, makeClient: makeClient, fetchLive: fetchLive,
   setForm: function (f) { F = f; }
 };
 
@@ -1842,7 +1918,9 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
   Store.set('run', { t: Date.now(), screen: 'accounts' });
 })();
 applyLang();
-T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix; T.isTizenAV = isTizenAV;
+T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix; T.isTizenAV = isTizenAV; T.imDead = imDead; T.imRevive = imRevive; T.hostName = hostName;
+T.ownHost = ownHost; T.imStat = function (u) { return imSt(imHost(u)); };
+T.imVia = function (u) { var v = IMV[hostName(u)]; return v && u.indexOf(v[0] + ':') !== 0 && !/^https?:\/\/[^\/]+:\d/i.test(u) ? v[0] + u.slice(u.indexOf(':')) : u; };   // over the scheme that worked
 T.imgProxyBase = function (b) { if (b) IMG_PROXY = b; return IMG_PROXY; };   // tests point it at the mock server
 /* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */
 var startId = Store.get('defAcc', '') || S.last, lastA = Prefs.startLast && !T.crashed && startId ? S.accounts.filter(function (a) { return a.id === startId; })[0] : null;

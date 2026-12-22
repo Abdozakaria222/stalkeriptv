@@ -7,9 +7,11 @@
 | Accounts (Stalker / Xtream / M3U) | `localStorage.accounts` | yes | yes |
 | Live favourites, last channel per account | `fav_<account>`, `lastCh_<account>` | yes | yes (favourites merged on restore) |
 | Movie/series favourites, history, resume positions | `favm_`, `hist_`, `pos_` + account | yes | yes |
-| Settings, language, relay, XMLTV URL, player engine, subtitle service logins | `prefs`, `lang`, `relay`, `xmltv`, `engine`/`aengine`/`pcplayer`, `os*` … | yes | yes |
+| Settings, language, relay, XMLTV URL, player engine, subtitle service logins, TMDB key | `prefs`, `lang`, `relay`, `xmltv`, `engine`/`aengine`/`pcplayer`, `os*`, `tmdbKey` … | yes | yes |
 | Account status, default account | `accMeta`, `defAcc` | yes | default yes, status no |
 | Channel lists, guide, playlist movies/series | IndexedDB `stalkertv` (`live:`, `epg:`, `m3uv:`) | yes (rebuilt if missing) | no (caches) |
+| Posters found by title | IndexedDB `stalkertv` (`posters`) | yes (looked up again if missing) | no (cache) |
+| Picture servers that do not answer / need more time | `imgSlow`, `imgVia` | yes (7 days) | no (belong to this device) |
 | M3U playlist chosen as a file | IndexedDB `m3ufile:<account>` | yes | no (choose the file again on a new device) |
 | Phone-mailbox key, crash notes, run state | `ghKey`, `crash`, `lastErr`, `run` | yes | no (belong to this device) |
 

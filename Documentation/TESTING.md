@@ -1,4 +1,4 @@
-# Testing matrix — 3.8.6
+# Testing matrix — 3.9.0
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -68,7 +68,7 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | Visible tiles with a picture | 14 of 15; the dead address keeps its letter | simulated |
 | Loaded on the first try / over http after https failed / failed | 11 / 3 / 1 | simulated |
 | `//h.tv/a.jpg`, `/img/a.jpg`, `h.tv/a.jpg`, `" https://h.tv/a.jpg "` | `http://h.tv/a.jpg`, server + `/img/a.jpg`, `http://h.tv/a.jpg`, trimmed | simulated |
-| TMDB poster | asked as w500, then over http, then at the provider's size; other hosts are not resized | simulated |
+| TMDB poster | asked as w342 for tiles (w500 on the title page), then over http, then at the provider's size; other hosts are not resized | simulated |
 | Xtream titles with no picture in the list (only in `get_vod_info`) | filled on screen from the details | simulated |
 | A list picture that fails every way, with a working one in `get_vod_info` | replaced from the details: 15 of 15 tiles show a picture | simulated |
 | `http://h.tv:80/a.jpg` / `http://h.tv:8080/a.jpg` | also tried as `https://h.tv/a.jpg` / not tried over https (another port) | simulated |
@@ -77,16 +77,44 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | Picture server that never answers (6 of 7 posters), details on a working server | 2 / 15 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 6 s, then skipped (3.8.4: 2 / 8 / 15, 8 s) | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |
 
+## Posters by title (3.9.0)
+
+`byName` in `tv/test/run.js`: 40 movies named the way providers write them (`EN - Story 40 (2000)`, `|AR-SUB| Story 33 1993 4K`,
+`Story.39.1999.1080p.WEB-DL`, an Arabic name with "film" in front ...). Neither the provider's picture server nor the image
+cache answers, as on the owner's TV. The film databases are played by the mock server in the formats of the real ones
+(Cinemeta and TVmaze from public samples, Wikipedia / Wikidata / TMDB from their documentation). Of the 15 tiles on screen 12 can
+be found: 9 on Cinemeta, 2 Arabic ones on Wikipedia (one through Wikidata's IMDb id), 1 only through the TMDB id in the
+title's details; 2 have another year in the database and 1 is unknown, so those three must keep their letter.
+
+| Test | Result | Status |
+|---|---|---|
+| First start, server not known yet: tiles with a poster after 2 / 4 / 6 / 12 s | 0 / 10 / 11 / 12 of 15 | simulated |
+| The three titles without a right match | keep their letter; no wrong poster asked | simulated |
+| Next start: after 0.5 s | 12 of 15, no lookup (kept in IndexedDB) | simulated |
+| First start after 3.8.6 (which remembered the dead server): after 1 / 2 / 4 s | 6 / 11 / 12 of 15 | simulated |
+| Provider without any picture address: after 1 / 2 / 4 s | 6 / 11 / 12 of 15 | simulated |
+| Title page | bigger poster and a wide background, both by name | simulated |
+| With a TMDB key / with a wrong key | TMDB first, 11 of 15 after 2 s / refused (the 4 lookups under way), then the others, 11 of 15 after 2 s | simulated |
+| Cinemeta and its picture server do not answer: after 9 / 12 / 18 s | 1 / 9 / 10 of 15, from Wikipedia | simulated |
+| Cinemeta refuses https (certificate): after 1 / 2 / 4 s | 6 / 11 / 12 of 15 over http; the TMDB key is never sent over http | simulated |
+| Series found only on TVmaze: after 1 / 3 / 7 s | 1 / 5 / 12 of 12 (kept under its limit of about 20 calls in 10 s) | simulated |
+| Server that answers one picture in five: after 2 / 4 s, then the next category after 1 s | 1 / 11, then 13 of 15 | simulated |
+| Server that needs 8 s for each picture, titles by name off | found out in the background, used again with a 16 s limit; 12 of 15 after 50 s | simulated |
+| TMDB key form: nonsense / wrong key / right key | refused / "not right" / "works", saved, shown as •••• + last 4 | simulated |
+| Names: 90 typical provider names cleaned; same name, sequel, other year, remake, series years | as expected (`T.Posters.clean`, `T.Posters.pick`) | simulated |
+| Windows version (`pc/StalkerTV.py` server) | 11 of 15 after 5 s, 0 page errors | PC server |
+| The real Cinemeta, TVmaze, Wikipedia, Wikidata and TMDB, and the UA43TU7000 | — | not tested by the developer |
+
 ## Pictures through the image cache (3.8.6)
 
-`picProxy` in `tv/test/run.js`: every poster is on a public picture server that never answers (`pics.example`, mapped to
+`picProxy` in `tv/test/run.js` (posters by title off, they would come first): every poster is on a public picture server that never answers (`pics.example`, mapped to
 the mock server so it is not a home-network address); the mock server stands in for wsrv.nl.
 
 | Test | Result | Status |
 |---|---|---|
-| First start: tiles with a picture after 3 / 6 / 9 / 12 s | 0 / 0 / 15 / 15 of 15, all through the cache; the dead server got 3 requests, all cancelled | simulated |
+| First start: tiles with a picture after 3 / 6 / 9 / 12 s | 0 / 0 / 15 / 15 of 15, all through the cache; the dead server got 3 requests, all cancelled, and 1 from the background check | simulated |
 | The dead server remembered for the next start | yes | simulated |
-| Next start: tiles with a picture after 3 s | 15 of 15 through the cache; the dead server got no request | simulated |
+| Next start: tiles with a picture after 3 s | 15 of 15 through the cache; the dead server got only the background check | simulated |
 | Sent to the cache: public picture server / the account's own server / address with a login / with the account's user name / its password (other case) / its MAC (encoded) / home-network address / user name before the host | yes / no / no / no / no / no / no / no | simulated |
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
