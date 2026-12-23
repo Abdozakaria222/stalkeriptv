@@ -416,14 +416,31 @@ async function pictures(browser) {
 /* the picture on Samsung's player: only documented display modes, the full-screen rect, "zoom" becomes "fill", the rect is
  * set again once the stream's real size is known, and the 4K fix (for a TV that takes a 3840x2160 rect) */
 async function display(browser) {
-  var x = await toLive(browser), page = x.page, out = {};
-  function sim() { return page.evaluate(function () { return { scr: window.__stalker.S.screen, rect: __sim.rect, mode: String(__sim.mode).replace('PLAYER_DISPLAY_MODE_', ''), rects: __sim.rects.length, disp: window.__tv.Diag.disp }; }); }
-  out.preview = await sim();
+  var x = await toLive(browser), page = x.page, out = {}, t, k, q;
+  function sim() { return page.evaluate(function () { return { scr: window.__stalker.S.screen, rect: __sim.rect, mode: String(__sim.mode).replace('PLAYER_DISPLAY_MODE_', ''), shows: __sim.shows(), rects: __sim.rects.length, disp: window.__tv.Diag.disp }; }); }
+  function brief(q) { return q.shows + ' ' + q.mode; }
+  async function played(key) { var a = await press(page, key); await waitFrame(page, a, 15000); await sleep(900); return sim(); }
+  // the channel list's small picture and full screen, there and back, for an HD and a 4K channel; also on a TV that puts the rect back to the whole screen when LETTER_BOX is set after it
+  out.preview = await sim(); out.small = {};
+  for (k of ['hd', '4k', '4k tizen9']) {
+    await page.evaluate(function (k) { __sim.video = /4k/.test(k) ? { w: 3840, h: 2160 } : { w: 1920, h: 1080 }; __sim.tizen9 = /tizen9/.test(k); }, k);
+    await press(page, 'ArrowDown'); q = [brief(await played('Enter'))];
+    await press(page, 'Enter'); await sleep(700); q.push(brief(await sim())); await press(page, 'Escape'); await sleep(700); q.push(brief(await sim())); out.small[k] = q;
+  }
+  out.small.ratios = {}; for (k of ['auto', 'fill', 'zoom', '169', '43', '219']) { await page.evaluate(function (a) { var T = window.__tv; T.Prefs.aspect = a; T.Player.applyAspect(); }, k); await sleep(100); out.small.ratios[k] = brief(await sim()); }
+  await page.evaluate(function () { window.__tv.Prefs.aspect = 'fit'; });
+  out.small.shapes = {}; for (k of ['640x480', '1920x800', '720x576', '1440x1080', '3840x2160']) { await page.evaluate(function (k) { var q = k.split('x').map(Number); __sim.video = { w: q[0], h: q[1] }; window.__tv.Player._vsize(); }, k); await sleep(100); out.small.shapes[k] = brief(await sim()); }
+  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = true; T.Player.applyAspect(); }); await sleep(100); out.small.uhdFixOn = brief(await sim()); await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = false; T.Player.applyAspect(); __sim.tizen9 = false; });
+  // PLAY/PAUSE on the list: the next way for this kind of channel (here 4K), then back to the first; "once" opens the channel again after full screen
+  out.ways = []; for (k = 0; k < 5; k++) { var o0 = await page.evaluate(function () { return __sim.counts.open; }); q = await played('MediaPlayPause'); var w = { shows: brief(q), disp: q.disp, toast: await txt(page, '#toast'), opened: (await page.evaluate(function () { return __sim.counts.open; })) - o0 };
+    await press(page, 'Enter'); await sleep(500); w.full = brief(await sim()); o0 = await page.evaluate(function () { return __sim.counts.open; }); await press(page, 'Escape'); await sleep(2600); w.back = brief(await sim()); w.openedAgain = (await page.evaluate(function () { return __sim.counts.open; })) - o0; out.ways.push(w); }
+  out.saved = await page.evaluate(function () { return { uhd: localStorage.getItem('smU'), hd: localStorage.getItem('smH') }; });
+  await page.evaluate(function () { __sim.video = { w: 1920, h: 1080 }; }); await press(page, 'ArrowDown'); await played('Enter');
   await press(page, 'Enter'); await sleep(1500); out.full = await sim();
   out.modes = {};
-  for (var k of ['fit', 'auto', 'fill', 'zoom', '169', '43', '219']) {
+  for (k of ['fit', 'auto', 'fill', 'zoom', '169', '43', '219']) {
     await page.evaluate(function (a) { var T = window.__tv; T.Prefs.aspect = a; T.Player.applyAspect(); }, k); await sleep(80);
-    var q = await sim(); out.modes[k] = q.rect + ' ' + q.mode;
+    q = await sim(); out.modes[k] = q.rect + ' ' + q.mode;
   }
   await page.evaluate(function () { var T = window.__tv; T.Prefs.aspect = 'fit'; __sim.video = { w: 3840, h: 2160 }; T.Player._vsize(); }); await sleep(80);
   out.uhdFixOff = (await sim()).disp;
@@ -433,7 +450,7 @@ async function display(browser) {
   var u = await sim(); out.uhdFixOnTvTakes = u.rect + '  ·  ' + u.disp;
   await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = false; __sim.uhdRects = false; __sim.video = { w: 1920, h: 1080 }; T.Player.applyAspect(); });
   // a new channel: the rect is sent at open and again after the first picture
-  var r0 = (await sim()).rects, t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900);
+  var r0 = (await sim()).rects; t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900);
   out.rectsPerTune = (await sim()).rects - r0;
   await viol(page, 'display'); await x.ctx.close(); return out;
 }

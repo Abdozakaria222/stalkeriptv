@@ -1,4 +1,4 @@
-# Testing matrix — 3.9.1
+# Testing matrix — 3.9.2
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -148,6 +148,22 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
 
+## Small picture of the channel list (3.9.2)
+
+`display` in `tv/test/run.js`. The simulator follows what was reported for UN55TU7000 (Tizen 5.5): LETTER_BOX in a window
+smaller than the screen = sound only. It also has a Tizen 9 mode (LETTER_BOX set after a small rect puts the rect back to the
+whole screen).
+
+| Test | Result | Status |
+|---|---|---|
+| 3.9.1 in this simulator | small picture not visible (fault reproduced) | simulated |
+| HD and 4K channel: list → full screen → list, also in Tizen 9 mode | 970,0,950,534 → 0,0,1920,1080 → 970,0,950,534, always visible | simulated |
+| Aspect settings in the small window | FULL_SCREEN in the window or in a computed rect inside it | simulated |
+| 640x480 / 1920x800 / 720x576 in the small window | 4:3 / 2.4:1 inside it / fills it | simulated |
+| PLAY/PAUSE on the list, 5 times | the 5 ways one after another, then the first again; saved for 4K channels apart | simulated |
+| "Fix 4K picture" on | small window unchanged | simulated |
+| The small picture on the UA43TU7000 | — | not tested by the developer |
+
 ## Screen fit (3.8.5)
 
 `display` in `tv/test/run.js`. The AVPlay simulator refuses display modes Samsung does not document and rects outside
@@ -156,7 +172,7 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Test | Result | Status |
 |---|---|---|
 | Preview / full screen rect | 970,0,950,534 / 0,0,1920,1080 | simulated |
-| fit / auto / fill / zoom / 16:9 / 4:3 / 21:9 | LETTER_BOX / AUTO_ASPECT_RATIO / FULL_SCREEN / FULL_SCREEN / full rect / 240,0,1440,1080 / 0,129,1920,823 | simulated |
+| Full screen: fit / auto / fill / zoom / 16:9 / 4:3 / 21:9 | LETTER_BOX / AUTO_ASPECT_RATIO / FULL_SCREEN / FULL_SCREEN / full rect / 240,0,1440,1080 / 0,129,1920,823 | simulated |
 | Undocumented display modes sent | 0 | simulated |
 | Rect sent per channel change | 2 (at open, again after the first picture with the real size) | simulated |
 | 4K fix on, TV refuses a 3840x2160 rect / takes it | normal rect kept / 0,0,3840,2160 | simulated |

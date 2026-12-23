@@ -245,7 +245,7 @@ T.M3U = M3U; T.parseM3U = parseM3U; T.Files = Files; T.fmt = fmt;
 /* ======================================================================
  * backup / restore
  * ==================================================================== */
-var SKIP = /^(run|crash|lastErr|liveChk_|h5fail_|osTok|osCache|__seeded|ghKey|restored|imgSlow|imgVia|imgLate|scRun|scBad|scNo|scTry|scW)/;
+var SKIP = /^(run|crash|lastErr|liveChk_|h5fail_|osTok|osCache|__seeded|ghKey|restored|imgSlow|imgVia|imgLate|scRun|scBad|scNo|scTry|scW|smH|smU)/;
 function backupData() {
   var d = {}, i, k;
   for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && !SKIP.test(k)) d[k] = localStorage.getItem(k); }

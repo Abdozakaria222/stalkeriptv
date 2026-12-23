@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.9.1';
+var VER = '3.9.2';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -76,7 +76,7 @@ var I18N = {
     test: 'اختبار الاتصال', save: 'حفظ', cancel: 'إلغاء', del: 'حذف', delSure: 'اضغط مرة أخرى للتأكيد', lang: 'English', last: 'آخر استخدام',
     connecting: 'جاري الاتصال بالسيرفر…', loadingCh: 'جاري تحميل القنوات…', retry: 'إعادة المحاولة', back: 'رجوع',
     all: 'كل القنوات', favs: 'المفضلة', search: 'بحث', searchPh: 'ابحث عن قناة…', noCh: 'لا توجد قنوات هنا', noEpg: 'لا يوجد دليل برامج لهذه القناة',
-    now: 'الآن', guide: 'الدليل', today: 'اليوم', toCats: 'التصنيفات', next: 'التالي', tuning: 'جاري فتح القناة…', buffering: 'تحميل البث…', playErr: 'تعذّر تشغيل هذه القناة', reconn: 'جاري إعادة الاتصال…', retryOk: 'اضغط OK للمحاولة مرة أخرى', pickCh: 'اختر قناة للتشغيل',
+    now: 'الآن', guide: 'الدليل', today: 'اليوم', toCats: 'التصنيفات', next: 'التالي', tuning: 'جاري فتح القناة…', buffering: 'تحميل البث…', playErr: 'تعذّر تشغيل هذه القناة', reconn: 'جاري إعادة الاتصال…', retryOk: 'اضغط OK للمحاولة مرة أخرى', smHint: 'ضبط الصورة', smWay: 'الصورة الصغيرة: طريقة %1 من %2. لو مش مظبوطة دوس \u200e▶❚❚\u200e تاني.', pickCh: 'اختر قناة للتشغيل',
     chan: 'قناة', open: 'فتح', edit: 'تعديل', play: 'تشغيل', full: 'ملء الشاشة', fav: 'مفضلة', accts: 'الحسابات', reload: 'تحديث', ch: 'القنوات',
     zap: 'تغيير القناة', list: 'القائمة', exit: 'خروج',
     errNet: 'تعذّر الوصول للسيرفر. تأكد من الرابط ومن اتصال الإنترنت.',
@@ -101,7 +101,7 @@ var I18N = {
     test: 'Test connection', save: 'Save', cancel: 'Cancel', del: 'Delete', delSure: 'Press again to confirm', lang: 'عربي', last: 'Last used',
     connecting: 'Connecting to server…', loadingCh: 'Loading channels…', retry: 'Retry', back: 'Back',
     all: 'All channels', favs: 'Favorites', search: 'Search', searchPh: 'Search channels…', noCh: 'No channels here', noEpg: 'No program guide for this channel',
-    now: 'NOW', guide: 'Guide', today: 'Today', toCats: 'Categories', next: 'NEXT', tuning: 'Opening channel…', buffering: 'Buffering…', playErr: 'Could not play this channel', reconn: 'Reconnecting…', retryOk: 'Press OK to try again', pickCh: 'Pick a channel to play',
+    now: 'NOW', guide: 'Guide', today: 'Today', toCats: 'Categories', next: 'NEXT', tuning: 'Opening channel…', buffering: 'Buffering…', playErr: 'Could not play this channel', reconn: 'Reconnecting…', retryOk: 'Press OK to try again', smHint: 'Picture', smWay: 'Small picture: way %1 of %2. Not right? Press ▶❚❚ again.', pickCh: 'Pick a channel to play',
     chan: 'Channel', open: 'Open', edit: 'Edit', play: 'Play', full: 'Fullscreen', fav: 'Favorite', accts: 'Accounts', reload: 'Reload', ch: 'Channels',
     zap: 'Change channel', list: 'List', exit: 'Exit',
     errNet: 'Could not reach the server. Check the URL and your internet connection.',
@@ -375,6 +375,13 @@ var Prefs = Store.get('prefs', null) || {};
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
 var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9 };
+/* The small picture of the channel list on Samsung's player. Never LETTER_BOX there: a 2020 TV (TU7000, Tizen 5.5) then shows no
+ * picture while the sound plays (3.8.5 - 3.9.1 did that). FULL_SCREEN fills the window. TVs still differ, mostly with 4K, and an app
+ * cannot see what the TV draws: PLAY/PAUSE on the list goes to the next way and keeps it, apart for 4K and other channels.
+ *   fill: FULL_SCREEN, then the rect            x2: the same, but in 3840x2160 for 4K once it plays
+ *   once: the same, set only before the stream starts (it is opened again when the list comes back from full screen)
+ *   auto: the rect, then AUTO_ASPECT_RATIO (as up to 3.8.4)      half: left and top halved (a 2017 4K TV doubles them) */
+var SMALL = ['fill', 'x2', 'once', 'auto', 'half'];
 
 /* ---- HLS quality (variant playlists) ---- */
 var Quality = {
@@ -428,7 +435,15 @@ var Player = {
     if (!this._sk) { try { fn(); return true; } catch (e) { return false; } }
     (this._q || (this._q = {}))[kind] = fn; Diag.deferred++; return true;
   },
-  setRect: function (r) { this.rect = r; this.applyAspect(); },
+  setRect: function (r) {
+    var back = r === PREV && this.rect !== PREV; this.rect = r;
+    if (back && this.active && isTizenAV() && S.playing && this.small() === 'once') { tune(S.playing, true); return; }
+    this.applyAspect();
+  },
+  /* is it a 4K channel: by the picture's size once it plays; before, by its size the last time or by its name */
+  _big: {},
+  uhd: function () { var c = S.playing || {}; return this.vw ? this.vw >= 2560 : this._big[c.id] !== undefined ? this._big[c.id] : /\b(?:4k|uhd|2160p?)\b/i.test(c.name || ''); },
+  small: function () { return SMALL[Store.get(this.uhd() ? 'smU' : 'smH', 0)] || 'fill'; },
   vw: 0, vh: 0,
   /* the playing video's real size, known once it plays; the picture is set again with it (some TVs only place a 4K picture
    * right when the rect comes after the 4K decoder has started) */
@@ -445,28 +460,36 @@ var Player = {
       });
     } catch (e2) {}
     if (w !== this.vw || h !== this.vh || !this._vsz) { this.vw = w; this.vh = h; this._vsz = 1; }
+    if (w && S.playing && !(this.opts && this.opts.vod)) this._big[S.playing.id] = w >= 2560;
     this.applyAspect();
   },
   /* screen fit: fit / stretch / zoom(crop) / forced 16:9, 4:3, 21:9 — AVPlay display mode or <video> object-fit */
   /* the picture on Samsung's player: only the three display modes Samsung documents (LETTER_BOX, FULL_SCREEN,
    * AUTO_ASPECT_RATIO; the old "CROPPED_FULL" is not one of them), rects in 1920x1080 as documented. Samsung's player cannot
    * crop for apps (setVideoRoi is for signage only), so "zoom" becomes "fill" there. uhdFix: for a TV that draws a 4K stream
-   * in a quarter of the screen, the rect is sent in 3840x2160 for 4K video (a setting, off by default). */
+   * in a quarter of the screen, the full screen's rect is sent in 3840x2160 for 4K video (a setting, off by default).
+   * Order: FULL_SCREEN before the rect, LETTER_BOX after it - so LETTER_BOX never meets a small rect. */
   applyAspect: function () {
-    var r = this.rect, a = Prefs.aspect || 'fit', tv = isTizenAV(), x = r.x, y = r.y, w = r.w, h = r.h, fw, fh, ar;
+    var r = this.rect, a = Prefs.aspect || 'fit', tv = isTizenAV(), small = tv && r !== FULL, x = r.x, y = r.y, w = r.w, h = r.h, fw, fh, ar, q;
     if (tv && a === 'zoom') a = 'fill';
     ar = ASPR[a];
+    if (small && !ar && a !== 'fill' && this.vw && this.vh) { q = this.vw / this.vh; if (q > 1.9 || (q > 1.28 && q < 1.4 && this.vw !== 1440)) ar = q; }   // "fit" in the small window, which the TV itself would fill: only for shapes that are certain (720x576 can be 4:3 or 16:9)
     if (ar) { fw = Math.min(r.w, r.h * ar); fh = fw / ar; w = Math.round(fw); h = Math.round(fh); x = r.x + Math.round((r.w - w) / 2); y = r.y + Math.round((r.h - h) / 2); }
     if (this.av) {
       if (!this.active) return;
-      var self = this, m = tv ? (a === 'auto' ? 'AUTO_ASPECT_RATIO' : a === 'fit' ? 'LETTER_BOX' : 'FULL_SCREEN') : (a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO');
-      var k = tv && Prefs.uhdFix && this.vw >= 2560 ? 2 : 1;
+      var self = this, way = small ? this.small() : '', live = this.st !== 'IDLE', k = 1, m;
+      if (way === 'once' && live) return;
+      if (small) { m = way === 'auto' ? 'AUTO_ASPECT_RATIO' : 'FULL_SCREEN'; if (way === 'x2' && live && this.vw >= 2560) k = 2; if (way === 'half') { x = Math.round(x / 2); y = Math.round(y / 2); } }
+      else { m = tv ? (a === 'auto' ? 'AUTO_ASPECT_RATIO' : a === 'fit' ? 'LETTER_BOX' : 'FULL_SCREEN') : (a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO'); if (tv && Prefs.uhdFix && this.vw >= 2560) k = 2; }
       this.avDo('aspect', function () {
         var av = webapis.avplay, how = '';
-        if (k > 1) { try { av.setDisplayRect(x * k, y * k, w * k, h * k); how = '×2'; } catch (e) { how = '×2 ✗'; } }
-        if (how !== '×2') { try { av.setDisplayRect(x, y, w, h); } catch (e0) {} }
-        try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { m = 'LETTER_BOX'; try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} }
-        Diag.disp = w + '×' + h + (x || y ? ' @' + x + ',' + y : '') + '  ·  ' + m + (self.vw ? '  ·  ' + self.vw + '×' + self.vh : '') + (how ? '  ·  ' + how : '');
+        function mode() { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { if (small) return; m = 'LETTER_BOX'; try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} } }
+        function place() {
+          if (k > 1) { try { av.setDisplayRect(x * k, y * k, w * k, h * k); how = '×2'; } catch (e) { how = '×2 ✗'; } }
+          if (how !== '×2') { try { av.setDisplayRect(x, y, w, h); } catch (e0) { how = '✗'; } }
+        }
+        if (tv && m === 'FULL_SCREEN') { mode(); place(); } else { place(); mode(); }
+        Diag.disp = w + '×' + h + (x || y ? ' @' + x + ',' + y : '') + '  ·  ' + m + (self.vw ? '  ·  ' + self.vw + '×' + self.vh : '') + (how ? '  ·  ' + how : '') + (small ? '  ·  ' + (SMALL.indexOf(way) + 1) + '/' + SMALL.length : '');
       });
     } else {
       vid.style.objectFit = a === 'fill' || ar ? 'fill' : a === 'zoom' ? 'cover' : 'contain';
@@ -1478,6 +1501,7 @@ function startBrowse() {
     '<span><b class="k g">●</b>' + esc(t('search')) + '</span> ' +
     '<span><b class="k y">●</b>' + esc(t('accts')) + '</span> ' +
     '<span><b class="k b">●</b>' + esc(t('reload')) + '</span> ' +
+    (isTizenAV() ? '<span><b class="k">▶❚❚</b>' + esc(t('smHint')) + '</span> ' : '') +
     '<span class="kr">▸ ' + esc(t('toCats')) + '</span></div>';
   $('#accChip').textContent = S.acc.name;
   go('browse');
@@ -1754,6 +1778,7 @@ function browseKey(k) {
   if (k === 'chup') { zap(-1); return; }
   if (k === 'chdown') { zap(1); return; }
   if (k === 'info') { return; }
+  if (k === 'playpause' || k === 'play' || k === 'pause') { nextSmall(); return; }
   if (z === 'chan') {
     if (k === 'up') { if (chList.focus > 0) { chList.setFocus(chList.focus - 1); soonNow(); } else setZone('search'); }
     else if (k === 'down') { chList.setFocus(chList.focus + 1); soonNow(); }
@@ -1769,6 +1794,14 @@ function browseKey(k) {
     else if (k === 'right') setZone('cat');
     else if (k === 'ok') { $('#q').focus(); }
   }
+}
+/* the small picture is missing, cut or in the wrong place: the next way to place it, kept for channels like this one. The channel is
+ * opened again, because a TV may take a way only before the stream starts */
+function nextSmall() {
+  if (!isTizenAV() || !S.playing) return;
+  var f = Player.uhd() ? 'smU' : 'smH', n = (Store.get(f, 0) + 1) % SMALL.length; Store.set(f, n);
+  toast(t('smWay').replace('%1', n + 1).replace('%2', SMALL.length), 7000);
+  clearTimeout(nextSmall.t); nextSmall.t = setTimeout(function () { if (S.screen === 'browse' && S.playing) tune(S.playing, true); }, 450);
 }
 function fullKey(k) {
   if (k === 'back') { leaveFull(); return; }

@@ -227,7 +227,7 @@ body.e2 .nu.cur{background:rgba(34,211,238,.1);font-weight:700}
 .pgm{position:absolute;left:100px;right:8px;bottom:4px;height:3px;background:rgba(255,255,255,.12)}
 .pgm u{display:block;height:100%;background:#22d3ee}
 body.e2 .keys{position:absolute;left:44px;right:auto;top:1010px;width:900px;height:44px;line-height:44px;background:none;border:0;padding:0;font-size:20px;color:#9fb0c6;display:flex;align-items:center;justify-content:flex-start;direction:ltr}
-body.e2 .keys span{margin:0 16px 0 0}
+body.e2 .keys span{margin:0 10px 0 0}
 body.e2 .keys .kr{margin-left:auto;margin-right:0;color:#c9d6e8}
 body.e2 .chip{left:540px;max-width:150px}
 body.e2 .ch .meta .ev{display:flex;align-items:baseline;unicode-bidi:normal}

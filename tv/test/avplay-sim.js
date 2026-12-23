@@ -19,6 +19,17 @@
   var L = {}, timers = [], tick = 0, stalled = false, pos = 0, suspended = false, SK = null, skN = 0;
   sim.seekCfg = { rtt: C.seekRtt || 200, rate: C.seekRate || 4 }; sim.blocked = []; sim.seeks = []; sim.bufTimeout = 20;
   sim.video = { w: 1920, h: 1080 }; sim.rect = ''; sim.rects = []; sim.mode = ''; sim.uhdRects = false;
+  /* what the viewer sees. A 2020 TV (TU7000, Tizen 5.5): LETTER_BOX in a window smaller than the screen shows no picture while the
+   * sound plays (reported for UN55TU7000 in teng-lin/nsh-platform-tizen). sim.tizen9: LETTER_BOX set after a small rect puts the rect
+   * back to the whole screen (reported for Tizen 9 in NuvioMedia/NuvioTVSmart #1914). Checked shortly after each change: an app that
+   * leaves the picture like that is reported as a violation */
+  sim.tizen9 = !!C.tizen9;
+  sim.shows = function () {
+    if (sim.state !== 'PLAYING' && sim.state !== 'PAUSED' && sim.state !== 'READY') return 'nothing plays';
+    if (sim.rect !== '0,0,1920,1080' && sim.rect !== '0,0,3840,2160' && /LETTER_BOX/.test(sim.mode)) return 'sound only (letter box in a small window)';
+    var r = sim.rect.split(',').map(Number); return r[0] >= 1920 && !sim.uhdRects ? 'off the screen' : sim.rect;
+  };
+  function look() { clearTimeout(look.t); look.t = setTimeout(function () { var w = sim.shows(); if (/sound only|off the/.test(w)) sim.viol.push({ fn: 'picture not visible: ' + w + ' ' + sim.rect, state: sim.state, t: now() }); }, 60); }
   function now() { return performance.now(); }
   function busy(ms) { var e = now() + ms; while (now() < e) { /* the real calls are synchronous */ } }
   function rec(ev, x) { sim.log.push({ ev: ev, t: now(), url: sim.url, x: x }); sim.counts[ev] = (sim.counts[ev] || 0) + 1; if (sim.log.length > 4000) sim.log.splice(0, 1000); }
@@ -61,11 +72,11 @@
     setDisplayRect: function (x, y, w, h) { gate('setDisplayRect'); rec('setDisplayRect', [x, y, w, h].join(',')); need('setDisplayRect', ['IDLE', 'READY', 'PLAYING', 'PAUSED']);
       var W = sim.uhdRects ? 3840 : 1920, H = sim.uhdRects ? 2160 : 1080;
       if (x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > W || y + h > H) throw err('InvalidValuesError', 'rect out of the screen');
-      sim.rect = [x, y, w, h].join(','); sim.rects.push(sim.rect); },
+      sim.rect = [x, y, w, h].join(','); sim.rects.push(sim.rect); look(); },
     /* only the three modes Samsung documents; anything else is InvalidValuesError (Tizen 5.5) */
     setDisplayMethod: function (m) { gate('setDisplayMethod'); rec('setDisplayMethod', m); need('setDisplayMethod', ['IDLE', 'READY', 'PLAYING', 'PAUSED']);
       if (['PLAYER_DISPLAY_MODE_LETTER_BOX', 'PLAYER_DISPLAY_MODE_FULL_SCREEN', 'PLAYER_DISPLAY_MODE_AUTO_ASPECT_RATIO'].indexOf(m) < 0) { sim.viol.push({ fn: 'setDisplayMethod ' + m + ' (not a documented mode)', state: sim.state, t: now() }); throw err('InvalidValuesError', 'mode'); }
-      sim.mode = m; },
+      sim.mode = m; if (sim.tizen9 && /LETTER_BOX/.test(m)) sim.rect = '0,0,1920,1080'; look(); },
     prepare: function () { gate('prepare'); rec('prepare-SYNC'); sim.viol.push({ fn: 'prepare (synchronous)', state: sim.state, t: now() }); need('prepare', ['IDLE', 'READY']); busy(1500); sim.state = 'READY'; },
     prepareAsync: function (ok, fail) { gate('prepareAsync');
       rec('prepareAsync'); need('prepareAsync', ['IDLE', 'READY']);
@@ -77,7 +88,7 @@
       }, function () { if (my !== sim.inst) return; rec('prepareError'); if (fail) fail('PLAYER_ERROR_CONNECTION_FAILED'); });
     },
     play: function () { gate('play');
-      rec('play'); need('play', ['READY', 'PAUSED']); var my = sim.inst, was = sim.state; sim.state = 'PLAYING';
+      rec('play'); need('play', ['READY', 'PAUSED']); var my = sim.inst, was = sim.state; sim.state = 'PLAYING'; look();
       if (was === 'PAUSED') { startTicks(my); return; }
       later(function () { if (my !== sim.inst) return; sim.frames.push({ t: now(), url: sim.url }); rec('frame'); if (L.oncurrentplaytime) L.oncurrentplaytime(pos); startTicks(my); }, FIRST);
     },

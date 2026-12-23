@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-23 · version 3.9.1
+Last update: 2026-12-23 · version 3.9.2
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,21 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.9.2 (2026-12-23)
+
+- The small picture of the channel list was gone on the owner's TV: sound only (his photo, a 4K channel). A fault of 3.8.5,
+  which changed "fit" to LETTER_BOX for both windows. Another developer reported the same on a TV of this series
+  (UN55TU7000, Tizen 5.5): LETTER_BOX in a window smaller than the screen shows no picture while the sound plays
+  (teng-lin/nsh-platform-tizen, pull request 1, `runtime/avplay.js`).
+- The small window now uses FULL_SCREEN (it fills the window), set before the rect; full screen keeps LETTER_BOX, set after the
+  rect. So LETTER_BOX never meets a small rect, also while switching. 4:3 (square pixels) and wide films keep their shape in the
+  small window; 720x576 fills it, because its shape is not known.
+- PLAY/PAUSE on the channel list goes to the next of 5 ways to place the small picture and keeps it, apart for 4K and other
+  channels, because TVs differ and an app cannot see what the TV draws. Key hint on the list (Samsung TV only).
+- "Fix 4K picture" now belongs to full screen only: in the small window its doubled position could be off the screen.
+- Simulator: LETTER_BOX in a small window, or a rect off the screen, is reported as "picture not visible" in every scenario.
+  3.9.1 fails that check, 3.9.2 passes.
 
 ## Done in 3.9.1 (2026-12-23)
 

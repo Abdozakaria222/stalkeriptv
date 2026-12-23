@@ -109,6 +109,15 @@ node tv/test/run.js <مجلد نسخة مفكوكة> after out.json
 - لو التطبيق قفل أو علّق مرتين واللقطات شغالة، أو أول 6 أفلام مشتغلتش لقطاتها، الإعداد بيتحوّل لصور لوحده وبتظهر رسالة.
 - الإعدادات: «خلفية صفحة الفيلم»: لقطات من الفيلم / صور متحركة / صورة ثابتة. والنتيجة بتظهر في «تشخيص الأداء».
 
+## 3.9.2
+
+تصليح الصورة الصغيرة في قائمة القنوات: كانت بتختفي والصوت شغال. السبب من 3.8.5: طريقة العرض LETTER_BOX في شباك أصغر من
+الشاشة مبتظهرش صورة على شاشات TU7000 (مطوّر تاني سجّل نفس الحاجة على UN55TU7000). دلوقتي الشباك الصغير بيستخدم FULL_SCREEN،
+وملء الشاشة زي ما هو.
+
+- زرار ▶❚❚ وانت في القائمة بيجرّب طريقة تانية لمكان الصورة الصغيرة (5 طرق)، وبيحفظها: للـ 4K لوحدها ولباقي القنوات لوحدها.
+- «تصحيح صورة 4K» بقى لملء الشاشة بس.
+
 Credits: TV data and images by [TVmaze](https://www.tvmaze.com) (CC BY-SA). Title data and posters from Cinemeta / metahub
 (Stremio), Wikipedia and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB (only with the
 owner's own key; an app given to the public also has to show the TMDB logo).
