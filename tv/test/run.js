@@ -7,7 +7,8 @@ var path = require('path'), cp = require('child_process'), fs = require('fs');
 var pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/npm-tools/node_modules/playwright'); }
 var BUILD = path.resolve(process.argv[2]), LABEL = process.argv[3] || 'build', OUT = process.argv[4] || '', ONLY = (process.argv[5] || '').replace(/^only=/, '').split(',').filter(Boolean);
 var PORT = 8700 + Math.floor(Math.random() * 200), BASE = 'http://127.0.0.1:' + PORT + '/';
-var P2 = '.example:' + PORT + '/', PBASE = { cinemeta: 'http://cm' + P2 + 'cm', metahub: 'http://hub' + P2 + 'hub', tvmaze: 'http://tvm' + P2 + 'tvm', wiki: 'http://wiki' + P2 + 'wiki/{l}', wikidata: 'http://wd' + P2 + 'wd', tmdb: 'http://tmdb' + P2 + 'tmdb3', tmdbImg: 'http://tmdbimg' + P2 + 'tmdbimg/', dns: 'http://dns' + P2 + 'dns' };   // the film databases, played by the mock server
+var P2 = '.example:' + PORT + '/', PBASE = { cinemeta: 'http://cm' + P2 + 'cm', metahub: 'http://hub' + P2 + 'hub', tvmaze: 'http://tvm' + P2 + 'tvm', wiki: 'http://wiki' + P2 + 'wiki/{l}', wikidata: 'http://wd' + P2 + 'wd', tmdb: 'http://tmdb' + P2 + 'tmdb3', tmdbImg: 'http://tmdbimg' + P2 + 'tmdbimg/', eps: 'http://eps' + P2 + 'eps', dns: 'http://dns' + P2 + 'dns' };   // the film databases, played by the mock server
+var FILM = process.env.STK_FILM || '/tmp/stk-film.webm';   // the moving background's test film (made on the first run, needs ffmpeg)
 var R = { label: LABEL, scen: {}, errors: [], viol: [] };
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function get(p) { return new Promise(function (res, rej) { require('http').get(BASE + p, function (r) { var b = ''; r.on('data', function (d) { b += d; }); r.on('end', function () { try { res(JSON.parse(b)); } catch (e) { res(b); } }); }).on('error', rej); }); }
@@ -557,13 +558,121 @@ async function byName(browser) {
   await viol(page, 'byName'); await ctx.close(); return out;
 }
 
+/* the moving background of a title's page (js/scenes.js): scenes from the film in a silent <video>, or a slideshow. What matters:
+ * the <video> is gone and its connection closed before AVPlay opens, nothing is opened when the subscription is in use, and
+ * whatever fails ends in pictures */
+async function scenes(browser) {
+  if (!fs.existsSync(FILM)) cp.execFileSync(path.join(__dirname, 'make-film.sh'), [FILM], { stdio: 'inherit' });
+  var out = {}, base = { accounts: [ACCS()[1]], lastAcc: 'a2' }, DEF = { n: 300, down: 0, dead: '', vod: 40, names: 1, pics: 0, film: 1, rate: 600000, maxc: 1, act: 0, lag: 0, strict: 0, backs: 3 };
+  async function film() { var j = await get('__film'); return typeof j === 'string' ? JSON.parse(j) : j; }
+  async function reqs() { var j = await get('__stats'), o = {}; Object.keys(j).forEach(function (k) { if (/^(film|xtream:auth|xtream:get_vod_info|stalker:vod:create_link|eps|wide|hub:background|tmdb:|stream$)/.test(k)) o[k] = j[k]; }); await get('__reset'); return o; }
+  function st(p) { return p.evaluate(function () { var T = window.__tv, C = T.Scenes.C, v = document.querySelector('#dscene video'); return { on: C.on, film: C.film, slid: C.slid, dv: document.body.classList.contains('dv'), video: !!v, at: v ? Math.round(v.currentTime) : null, muted: v ? v.muted : null, pics: C.pics.length, N: T.Diag.scenes }; }); }
+  async function until(p, ms, f) { var t0 = Date.now(), s; while (Date.now() - t0 < ms) { s = await st(p); if (f(s)) { s.ms = Date.now() - t0; return s; } await sleep(50); } s = await st(p); s.ms = -1; return s; }
+  async function start(conf, extra, fast) {                                          // to the library (movies)
+    await cfg(Object.assign({}, DEF, conf || {})); await get('__film0'); await get('__reset');
+    var ctx = await newCtx(browser, Object.assign({}, base, extra || {})), p = await open(ctx); await waitScr(p, 'accounts');
+    if (fast !== false) await p.evaluate(function () { var K = window.__tv.Scenes.K; K.show = 2000; K.total = 8000; K.pic = 1500; K.start = 6000; });
+    await press(p, 'Enter'); await waitScr(p, 'hub', 20000); await sleep(400); return { ctx: ctx, p: p };
+  }
+  async function lib(p, kind) { for (var i = 0; i < (kind === 'series' ? 2 : 1); i++) { await press(p, 'ArrowRight'); await sleep(150); } await press(p, 'Enter'); await waitScr(p, 'lib', 8000); await sleep(1500); await press(p, 'ArrowRight'); await sleep(300); }
+  async function title(p, right) { for (var i = 0; i < (right || 0); i++) { await press(p, 'ArrowRight'); await sleep(120); } await get('__reset'); await press(p, 'Enter'); await waitScr(p, 'detail', 8000); }
+  async function back(p) { await press(p, 'Escape'); await waitScr(p, 'lib', 8000); await sleep(250); }
+  function reason(p) { return p.evaluate(function () { return window.__tv.Diag.scenes.why; }); }
+  var x, p, s, t, f, l;
+
+  // A: a movie: the scenes, then pictures; the keys while they play
+  x = await start(); p = x.p; await lib(p); await title(p);
+  s = await until(p, 12000, function (s) { return s.film; }); out.film = { firstPictureAfterPageMs: s.ms, state: s };
+  await sleep(300); t = Date.now(); for (var i = 0; i < 10; i++) { await press(p, i % 2 ? 'ArrowLeft' : 'ArrowRight'); } out.film.tenKeysMs = Date.now() - t;
+  await p.screenshot({ path: '/tmp/scenes-film.png' });
+  s = await until(p, 40000, function (s) { return !s.video; }); out.film.over = { afterMs: s.ms, state: s }; await sleep(300); f = await film(); out.film.server = { openNow: f.now, startedAt: f.log.map(function (l) { return Math.round(l.from / 1000) + 'k'; }), kb: Math.round(f.bytes / 1024) }; out.film.requests = await reqs();
+  await sleep(3500); s = await st(p); out.film.then = s; f = await film(); out.film.openedAgain = f.now;
+  await p.screenshot({ path: '/tmp/scenes-pics.png' });
+
+  // B: OK (play) while a scene is on: AVPlay may open only after the <video> is gone; then Back: pictures only
+  await back(p); await title(p, 1); await until(p, 12000, function (s) { return s.film; }); await sleep(500); await get('__film0');
+  l = await p.evaluate(function () { window.__sim.reset(); return performance.now(); }); t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000);
+  f = await waitFrame(p, t, 20000); s = await p.evaluate(function (t) { var o = window.__sim.log.filter(function (e) { return e.ev === 'open' && e.t > t; })[0], C = window.__tv.Scenes.C; return { openMs: o ? Math.round(o.t - t) : null, video: !!document.querySelector('#dscene video'), goneBeforeOpenMs: o ? Math.round(o.t - (C.gone - (Date.now() - performance.now()))) : null, layer: getComputedStyle(document.getElementById('dscene')).display }; }, t);
+  out.play = { okToPictureMs: f ? Math.round(f.t - t) : null, avplayOpenedAfterMs: s.openMs, videoGoneBeforeMs: s.goneBeforeOpenMs, videoLeft: s.video, layer: s.layer, filmConnections: (await film()).now };
+  await sleep(1000); await press(p, 'Escape'); await waitScr(p, 'detail', 8000); s = await until(p, 5000, function (s) { return s.slid; }); await sleep(2500); s = await st(p); out.play.backOnPage = { pictures: s.slid, video: s.video, filmConnections: (await film()).now };
+
+  // C: leaving at every moment: before it starts, while it loads, while it plays
+  out.leave = []; l = [300, 1700, 2600, 4500];
+  for (i = 0; i < l.length; i++) { await back(p); await get('__film0'); await title(p, 1); await sleep(l[i]); s = await st(p); t = Date.now(); await back(p); await sleep(250); f = await film(); out.leave.push({ afterMs: l[i], was: s.film ? 'film' : s.video ? 'loading' : 'waiting', video: (await st(p)).video, dv: (await st(p)).dv, open: f.now }); await title(p); }
+  await viol(p, 'scenes'); await x.ctx.close();
+
+  // D: the subscription is in use on another device; E: a 4K title; two connections, one in use
+  x = await start({ act: 1 }); p = x.p; await lib(p); await title(p); await sleep(5000); s = await st(p); out.inUse = { why: await reason(p), pictures: s.slid, requests: await reqs(), filmRequests: (await film()).log.length };
+  await cfg({ act: 1, maxc: 2 }); await p.evaluate(function () { window.__tv.Scenes.C.slots = null; }); await back(p); await title(p, 2); s = await until(p, 12000, function (s) { return s.film; }); out.oneOfTwo = { film: s.film, title: await txt(p, '#s-detail h1') };
+  await cfg({ act: 0, maxc: 1 }); await back(p); await get('__film0'); await press(p, 'ArrowDown'); await sleep(200); await title(p); await sleep(4000); s = await st(p); out.uhd = { title: await txt(p, '#s-detail h1'), why: await reason(p), pictures: s.slid, filmRequests: (await film()).log.length }; await viol(p, 'scenes'); await x.ctx.close();
+
+  // F: films that do not start: refused, never answering, not a film; after the third none is asked for in this run
+  x = await start({ film: 2 }); p = x.p; await lib(p); out.fails = []; l = [2, 3, 4, 1];
+  for (i = 0; i < l.length; i++) { await cfg({ film: l[i] }); if (i) await back(p); await get('__film0'); await title(p, i ? 1 : 0); s = await until(p, 12000, function (s) { return s.N.bad > i || s.film; }); await sleep(2500); s = await st(p); out.fails.push({ mode: l[i], why: await reason(p), video: s.video, pictures: s.slid, open: (await film()).now, off: await p.evaluate(function () { return window.__tv.Scenes.C.off; }) }); }
+  // the next start on a TV where no film has played yet: after 6 failures in all the setting becomes pictures, and says so
+  await cfg({ film: 2 }); await viol(p, 'scenes'); await p.close(); p = await open(x.ctx); await waitScr(p, 'accounts'); await press(p, 'Enter'); await waitScr(p, 'hub', 20000); await sleep(400); await lib(p);
+  for (i = 0; i < 3; i++) { if (i) await back(p); await title(p, i ? 1 : 0); await until(p, 12000, function (s) { return s.N.bad > i; }); await sleep(300); }
+  await sleep(6000); out.neverWorks = await p.evaluate(function () { var e = document.getElementById('toast'); return { failedThisRun: window.__tv.Diag.scenes.bad, setting: window.__tv.Prefs.scenes, toast: e.style.display === 'block' ? e.textContent : '' }; });
+  await viol(p, 'scenes'); await x.ctx.close();
+
+  // G: a server that notices a closed connection late and refuses the next one meanwhile: the player tries again by itself, and
+  // no scenes are opened after that in this run (after the second time: never again on this account)
+  x = await start(); p = x.p; await lib(p); await title(p); s = await until(p, 12000, function (s) { return s.film; }); await sleep(600);
+  await cfg({ strict: 1, lag: 1500 }); t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000); f = await waitFrame(p, t, 20000);
+  out.refusedOnce = { film: s.film, okToPictureMs: f ? Math.round(f.t - t) : null, refused: (await reqs())['film:403'] || 0 }; await cfg({ strict: 0 });
+  await sleep(500); await press(p, 'Escape'); await waitScr(p, 'detail', 8000); await back(p); await title(p, 1); await sleep(4500); s = await st(p); out.refusedOnce.nextTitle = { video: s.video, film: s.film, pictures: s.slid, why: s.N.why, saved: await p.evaluate(function () { return JSON.parse(localStorage.getItem('scNo')); }) };
+  // a title that cannot be played at all, right after its scenes: the error comes in the end
+  await p.evaluate(function () { window.__tv.Scenes.set('video'); }); await back(p); await title(p, 1); s = await until(p, 12000, function (s) { return s.film; }); await cfg({ strict: 1, maxc: 0 }); t = Date.now(); await press(p, 'Enter'); await waitScr(p, 'vod', 8000);
+  for (i = 0; i < 300; i++) { l = await p.evaluate(function () { var m = document.getElementById('stageMsg'); return m && m.className; }); if (/err/.test(l || '')) break; await sleep(50); } out.neverPlays = { film: s.film, errorAfterMs: Date.now() - t, stage: l, refused: (await reqs())['film:403'] || 0 };
+  await viol(p, 'scenes'); await x.ctx.close();
+  // OK while the scenes still load: a server that refuses at first (its fault is known once the next try plays), and a dead title (nothing is concluded)
+  x = await start({ film: 3 }); p = x.p; await lib(p); await title(p); s = await until(p, 8000, function (s) { return s.video; }); await sleep(300); await cfg({ strict: 1, lag: 1500 }); t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000); f = await waitFrame(p, t, 20000);
+  out.whileLoading = { video: s.video, okToPictureMs: f ? Math.round(f.t - t) : null, off: await p.evaluate(function () { return window.__tv.Scenes.C.off; }) }; await cfg({ strict: 0, lag: 0 }); await sleep(400); await press(p, 'Escape'); await waitScr(p, 'detail', 8000);
+  await p.evaluate(function () { window.__tv.Scenes.set('video'); }); await cfg({ dead: 'vod5039' }); await back(p); await title(p, 1); s = await until(p, 8000, function (s) { return s.video; }); await sleep(300); t = Date.now(); await press(p, 'Enter'); await waitScr(p, 'vod', 8000);
+  for (i = 0; i < 300; i++) { l = await p.evaluate(function () { var m = document.getElementById('stageMsg'); return m && m.className; }); if (/err/.test(l || '')) break; await sleep(50); } out.deadTitle = { title: await p.evaluate(function () { return window.__tv.vodCtx().name; }), video: s.video, errorAfterMs: Date.now() - t, stage: l, off: await p.evaluate(function () { return window.__tv.Scenes.C.off; }) }; await cfg({ dead: '', film: 1 });
+  await press(p, 'Escape'); await waitScr(p, 'detail', 8000); await back(p); await title(p, 1); s = await until(p, 12000, function (s) { return s.film; }); out.deadTitle.nextTitleHasScenes = s.film; await viol(p, 'scenes'); await x.ctx.close();
+
+  // OK pressed before the title's details are here: they arrive while it plays and must not bring the background back over the film
+  x = await start(); p = x.p; await lib(p); await cfg({ rtt: 900 }); await press(p, 'ArrowRight'); await sleep(60); await press(p, 'Enter'); await waitScr(p, 'detail', 8000); await sleep(150); t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000);
+  f = await waitFrame(p, t, 25000); out.quickOk = { played: !!f }; await sleep(4000); out.quickOk.after = await p.evaluate(function () { var T = window.__tv; return { screen: T.S.screen, on: T.Scenes.C.on, ready: T.Scenes.C.ready, layer: getComputedStyle(document.getElementById('dscene')).display, video: !!document.querySelector('#dscene video') }; });
+  await press(p, 'Escape'); await waitScr(p, 'detail', 8000); s = await until(p, 6000, function (s) { return s.slid; }); out.quickOk.back = { pictures: s.slid, video: s.video }; await cfg({ rtt: 120 }); await viol(p, 'scenes');
+  // a film resumed from the hub ("continue watching"), then Back: its page has the details and the moving pictures
+  await press(p, 'Escape'); await waitScr(p, 'lib', 8000); await sleep(200); await press(p, 'Escape'); await sleep(300); if (await scr(p) === 'lib') await press(p, 'Escape'); await waitScr(p, 'hub', 8000); await sleep(400);
+  await navTo(p, '#s-hub [data-act="resume"]'); out.resumed = { focus: await p.evaluate(function () { return window.__stalker.Nav.cur.getAttribute('data-act'); }) }; await press(p, 'Enter'); out.resumed.screen = await waitScr(p, ['vod', 'detail'], 8000); await sleep(3500); if (await scr(p) === 'vod') await press(p, 'Escape'); await waitScr(p, 'detail', 8000); s = await until(p, 6000, function (s) { return s.slid; });
+  out.resumed.page = { pictures: s.slid, video: s.video, plot: await txt(p, '#s-detail .dplot') }; await viol(p, 'scenes'); await x.ctx.close();
+
+  // H: the setting
+  x = await start(); p = x.p; await navTo(p, '#s-hub [data-act="settings"]'); await press(p, 'Enter'); await waitScr(p, 'settings', 8000); await sleep(200); await navTo(p, '#s-settings [data-act="scenes"]');
+  out.setting = { rows: [await txt(p, '#s-settings [data-act="scenes"] .sv')] }; for (i = 0; i < 2; i++) { await press(p, 'Enter'); await sleep(200); out.setting.rows.push(await txt(p, '#s-settings [data-act="scenes"] .sv')); }
+  await press(p, 'Escape'); await waitScr(p, 'hub', 8000); await sleep(300); await lib(p); await title(p); await sleep(4000); s = await st(p); out.setting.off = { on: s.on, dv: s.dv, requests: await reqs(), film: (await film()).log.length };
+  t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000); f = await waitFrame(p, t, 20000); out.setting.off.okToPictureMs = f ? Math.round(f.t - t) : null; await sleep(600); await press(p, 'Escape'); await waitScr(p, 'detail', 8000); await sleep(200);   // the same without scenes, to compare
+  await p.evaluate(function () { window.__tv.Scenes.set('pics'); }); await back(p); await title(p, 1); await sleep(4000); s = await st(p); out.setting.pics = { slid: s.slid, video: s.video, requests: await reqs(), film: (await film()).log.length }; await x.ctx.close();
+
+  // I: series: the first episode of the first season; its episode stills
+  x = await start(); p = x.p; await lib(p, 'series'); await title(p); s = await until(p, 12000, function (s) { return s.film; }); await p.screenshot({ path: '/tmp/scenes-series.png' }); f = await film(); out.series = { film: s.film, at: s.at, episode: f.log[0] && f.log[0].id, requests: await reqs() };
+  await press(p, 'ArrowDown'); await sleep(100); await press(p, 'ArrowRight'); await sleep(300); s = await st(p); out.series.otherSeason = { film: s.film, video: s.video, season: await p.evaluate(function () { var e = document.querySelector('#s-detail .schip.on'); return e && e.textContent; }) };
+  // the app goes to the background and comes back
+  await p.evaluate(function () { Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return window.__hid; } }); window.__hid = true; document.dispatchEvent(new Event('visibilitychange')); }); await sleep(300); s = await st(p); out.series.hidden = { video: s.video, on: s.on, open: (await film()).now };
+  await p.evaluate(function () { window.__hid = false; document.dispatchEvent(new Event('visibilitychange')); }); s = await until(p, 9000, function (s) { return s.film; }); out.series.shownAgain = s.film; await viol(p, 'scenes'); await x.ctx.close();
+
+  // J: a Stalker portal
+  x = await start({}, { accounts: [ACCS()[0]], lastAcc: 'a1' }); p = x.p; await lib(p); await title(p); s = await until(p, 12000, function (s) { return s.film || s.N.bad; }); out.stalker = { film: s.film, why: s.N.why, requests: await reqs() }; await viol(p, 'scenes'); await x.ctx.close();
+
+  // K: the app died twice with scenes on: the setting becomes pictures, once it says so
+  x = await start({}, { scRun: 1, scBad: [1, 0], run: { t: Date.now() - 60000, screen: 'detail' } }); p = x.p; await sleep(6500); out.crash = await p.evaluate(function () { var e = document.getElementById('toast'); return { setting: window.__tv.Prefs.scenes, saved: JSON.parse(localStorage.getItem('prefs') || '{}').scenes, toast: e.style.display === 'block' ? e.textContent : '' }; }); await x.ctx.close();
+
+  // L: with the owner's TMDB key: TMDB's wide pictures too
+  x = await start({ backs: 0, act: 1 }, { tmdbKey: '0123456789abcdef0123456789abcdef' }); p = x.p; await lib(p); await title(p); await sleep(7000); s = await st(p); out.tmdb = { slid: s.slid, pics: s.pics, requests: await reqs() }; await x.ctx.close();
+  await cfg({ film: 0, names: 0, maxc: 1, act: 0, lag: 0, strict: 0, backs: 0 }); return out;
+}
+
 (async function () {
-  var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'] });
+  var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'], env: Object.assign({}, process.env, { STK_FILM: FILM }) });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc', '--host-resolver-rules=MAP *.example 127.0.0.1'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['byName', byName], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['byName', byName], ['scenes', scenes], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

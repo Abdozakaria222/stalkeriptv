@@ -45,7 +45,8 @@
     tick = setInterval(function () { if (my !== sim.inst || stalled || suspended || sim.state !== 'PLAYING') return; pos += 500; if (L.oncurrentplaytime) L.oncurrentplaytime(pos); }, 500);
   }
   var av = {
-    open: function (u) { gate('open'); rec('open'); need('open', ['NONE', 'IDLE']); busy(OPEN); sim.inst++; sim.state = 'IDLE'; sim.url = String(u); sim.buf = {}; L = {}; pos = 0; stalled = false; sim.bufTimeout = 20; },
+    /* Samsung: a <video> and AVPlay cannot play at the same time - one that still has an address when AVPlay opens is a mistake of the app */
+    open: function (u) { gate('open'); rec('open'); need('open', ['NONE', 'IDLE']); if (document.querySelector('video[src]')) sim.viol.push({ fn: 'open while a <video> is loaded', state: sim.state, t: now() }); busy(OPEN); sim.inst++; sim.state = 'IDLE'; sim.url = String(u); sim.buf = {}; L = {}; pos = 0; stalled = false; sim.bufTimeout = 20; },
     close: function () { gate('close'); rec('close'); busy(CLOSE); clearT(); sim.inst++; sim.state = 'NONE'; L = {}; },
     stop: function () { gate('stop'); rec('stop'); busy(STOP); clearT(); sim.inst++; if (sim.state !== 'NONE') sim.state = 'IDLE'; },
     getState: function () { gate('getState'); return sim.state; },

@@ -12,6 +12,7 @@
 | Channel lists, guide, playlist movies/series | IndexedDB `stalkertv` (`live:`, `epg:`, `m3uv:`) | yes (rebuilt if missing) | no (caches) |
 | Posters found by title | IndexedDB `stalkertv` (`posters`) | yes (looked up again if missing) | no (cache) |
 | Picture servers that do not answer / need more time | `imgSlow`, `imgVia` | yes (7 days) | no (belong to this device) |
+| How the moving background behaves on this device | `scRun`, `scBad`, `scNo`, `scTry` | yes | no (belong to this device) |
 | M3U playlist chosen as a file | IndexedDB `m3ufile:<account>` | yes | no (choose the file again on a new device) |
 | Phone-mailbox key, crash notes, run state | `ghKey`, `crash`, `lastErr`, `run` | yes | no (belong to this device) |
 

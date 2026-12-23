@@ -9,7 +9,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), url = require('url');
 var APP = path.resolve(process.argv[2] || '.'), PORT = Number(process.argv[3] || 8765), SIM = path.join(__dirname, 'avplay-sim.js');
-var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0, pics: 0, names: 0, cmHang: 0, wsrvHang: 0 };
+var CFG = { n: 3000, rtt: 120, bw: 2500000, down: 0, dead: '', vod: 40, m3uOrder: 'fwd', m3uExtra: 0, pics: 0, names: 0, cmHang: 0, wsrvHang: 0, film: 0, rate: 400000, maxc: 1, act: 0, lag: 0, strict: 0, backs: 0 };
 /* pictures (pics=1): movie posters in the forms providers use. The newest movie has a dead address; then by turns an https address on this
  * plain-http port (the TLS handshake fails, like a host an older TV cannot reach over https; the same over http works), a
  * protocol-relative one, a path on the server, a normal http one. */
@@ -33,6 +33,40 @@ function vname(i) {
   return ['EN - Story ' + i + ' (' + y + ')', '|AR-SUB| Story ' + i + ' ' + y + ' 4K', 'Story ' + i + ' (' + y + ')', AR_FILM + ' ' + AR_TALE + ' ' + i + ' (' + y + ')', 'NF - Story ' + i + ' (' + y + ') HD',
     'Unknown ' + i + ' (' + y + ')', 'Story ' + i + ' (' + (y - 9) + ')', 'Story.' + i + '.' + y + '.1080p.WEB-DL'][i % 8];
 }
+/* film=1: the links of movies and episodes are a real film (the file in $STK_FILM), sent at `rate` bytes/s with Range support, so
+ * the background's <video> can play and seek it. film=2: 404, 3: never answers, 4: not a film. The page's <video> always sends a
+ * Range header; the AVPlay simulator does not and gets the short stand-in. strict=1: a link opened while the account's
+ * connections (maxc; lag = ms until the server notices that one was closed) are all taken is refused with 403. backs=N: N wide pictures per title. */
+var FILM = process.env.STK_FILM || '', FC = { now: 0, max: 0, bytes: 0, log: [], shut: [] };
+function taken() { var n = Date.now(); FC.shut = FC.shut.filter(function (t) { return n - t < CFG.lag; }); return CFG.act + FC.now + FC.shut.length; }
+function film(req, res, id) {
+  var r = /bytes=(\d+)-(\d*)/.exec(req.headers.range || ''), size, from, to, fd, t, buf = Buffer.alloc(65536), done = false;
+  if (CFG.strict && taken() >= CFG.maxc) { count('film:403'); res.writeHead(403); return res.end(); }
+  if (!r) return stream('vod' + id, res);
+  count('film:req');
+  if (CFG.film === 2) { res.writeHead(404); return res.end('nf'); }
+  if (CFG.film === 4) { res.writeHead(200, { 'Content-Type': 'video/mp4' }); return res.end(Buffer.alloc(50000, 0x41)); }
+  FC.now++; FC.max = Math.max(FC.max, FC.now); FC.log.push({ id: id, from: Number(r[1]), t: Date.now() });
+  function close() { if (done) return; done = true; clearInterval(t); if (fd) fs.closeSync(fd); FC.now--; FC.shut.push(Date.now()); }
+  req.on('close', close); res.on('close', close);
+  if (CFG.film === 3) return;
+  size = fs.statSync(FILM).size; from = Number(r[1]); to = r[2] ? Math.min(Number(r[2]), size - 1) : size - 1;
+  setTimeout(function () {
+    if (done) return; fd = fs.openSync(FILM, 'r');
+    res.writeHead(206, { 'Content-Type': 'video/webm', 'Accept-Ranges': 'bytes', 'Content-Range': 'bytes ' + from + '-' + to + '/' + size, 'Content-Length': to - from + 1 });
+    t = setInterval(function () {
+      if (res.writableNeedDrain) return; var n = Math.min(65536, Math.round(CFG.rate / 10), to - from + 1); if (n <= 0) { clearInterval(t); res.end(); return; }
+      n = fs.readSync(fd, buf, 0, n, from); from += n; FC.bytes += n; res.write(Buffer.from(buf.slice(0, n)));
+    }, 100);
+  }, CFG.rtt + 60);
+}
+var HUES = [205, 28, 280, 140, 350, 60, 180, 100];
+function wides(name) { var l = [], i; for (i = 1; i <= CFG.backs; i++) l.push('http://127.0.0.1:' + PORT + '/wide/' + name + '-' + i); return l; }
+function wide(name, res) {                                                            // a wide picture (SVG: a real size without a file)
+  var h = 0, i; for (i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 997; h = HUES[h % 8];
+  res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'max-age=600' });
+  res.end('<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(' + h + ',70%,62%)"/><stop offset="1" stop-color="hsl(' + ((h + 60) % 360) + ',60%,22%)"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><circle cx="' + (300 + h) + '" cy="300" r="170" fill="hsl(' + ((h + 180) % 360) + ',60%,70%)"/><text x="60" y="660" font-size="48" fill="#fff">' + name.replace(/[<&>]/g, '') + '</text></svg>');
+}
 function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub, TVmaze, Wikipedia, Wikidata, TMDB, DNS over https)
   var m, n, y, l = [];
   function js(o, code) { setTimeout(function () { res.writeHead(code || 200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end(JSON.stringify(o)); }, CFG.rtt + 60); }
@@ -42,7 +76,7 @@ function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub
       { id: 'tt' + (1000000 + n), imdb_id: 'tt' + (1000000 + n), type: 'movie', name: 'Story ' + n, releaseInfo: String(y), poster: 'http://hub.example:' + PORT + '/hub/poster/small/tt' + (1000000 + n) + '/img' }]; }
     return js({ metas: l });
   }
-  if (/^\/hub\/background\/medium\/tt\d+\/img$/.test(p)) { count('hub:background'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
+  if (/^\/hub\/background\/medium\/tt\d+\/img$/.test(p)) { count('hub:background'); if (CFG.film) return wide(p.split('/')[4], res); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
   if ((m = p.match(/^\/hub\/poster\/(small|medium)\/tt(\d+)\/img$/))) { if (CFG.cmHang) return; count('hub:' + (Number(m[2]) >= 2000000 ? 'WRONG' : m[1])); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); res.end(PNG); return; }
   if (p === '/tvm/search/shows') { count('tvm'); n = Number((String(q.q).match(/^Saga (\d+)$/) || [])[1]); return js(n ? [{ score: 0.9, show: { name: 'Saga ' + n, premiered: '2015-03-01', ended: null, image: { medium: 'http://hub.example:' + PORT + '/hub/tvm/' + n + '.png' }, externals: {} } }] : []); }
   if (/^\/hub\/tvm\//.test(p)) { count('hub:tvm'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
@@ -59,8 +93,11 @@ function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub
   if ((m = p.match(/^\/tmdb3\/(configuration|search\/(movie|tv))$/))) {
     count('tmdb:' + m[1]); if (q.api_key !== '0123456789abcdef0123456789abcdef') return js({ status_code: 7, status_message: 'Invalid API key' }, 401);
     if (m[1] === 'configuration') return js({ images: {} });
-    n = Number((String(q.query).match(/(\d+)$/) || [])[1]); return js({ results: n && /Story|\u062d\u0643\u0627\u064a\u0629/.test(q.query) && !/Unknown/.test(q.query) ? [{ title: String(q.query), release_date: tyear(n) + '-05-01', poster_path: '/s' + n + '.jpg' }] : [] });
+    n = Number((String(q.query).match(/(\d+)$/) || [])[1]); return js({ results: n && /Story|\u062d\u0643\u0627\u064a\u0629/.test(q.query) && !/Unknown/.test(q.query) ? [{ id: 40000 + n, title: String(q.query), release_date: tyear(n) + '-05-01', poster_path: '/s' + n + '.jpg' }] : [] });
   }
+  if (/^\/eps\/tt\d+\/\d+\/\d+\/w780\.jpg$/.test(p)) { count('eps'); return wide(p.slice(5), res); }
+  if ((m = p.match(/^\/tmdb3\/(movie|tv)\/(\d+)\/images$/))) { count('tmdb:images'); if (q.api_key !== '0123456789abcdef0123456789abcdef') return js({}, 401); for (n = 1; n <= 5; n++) l.push({ file_path: '/wide' + m[2] + '_' + n + '.jpg', width: 1920, height: 1080 }); return js({ id: Number(m[2]), backdrops: l }); }
+  if (/^\/tmdbimg\/w1280\/wide/.test(p)) { count('tmdb:wide'); return wide(p.split('/').pop(), res); }
   if (/^\/tmdbimg\//.test(p)) { count('hub:tmdb'); res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(PNG); return; }
   if (p === '/dns') { count('dns'); return js({ Status: 0, Answer: [{ name: q.name, type: 1, data: '203.0.113.7' }] }); }
   res.writeHead(404); res.end('nf');
@@ -126,7 +163,7 @@ function stalker(q, res) {
 function xtream(q, res) {
   var a = q.action || ''; count('xtream:' + (a || 'auth'));
   if (q.username !== 'u1' || q.password !== 'p1') return send(res, 200, { user_info: { auth: 0 } }, null, 'xt_auth');
-  if (!a) return send(res, 200, { user_info: { auth: 1, status: 'Active', exp_date: '1830297600', max_connections: '1', active_cons: '0', is_trial: '0' }, server_info: { url: '127.0.0.1', port: String(PORT) } }, null, 'xt_auth');
+  if (!a) return send(res, 200, { user_info: { auth: 1, status: 'Active', exp_date: '1830297600', max_connections: String(CFG.maxc), active_cons: String(taken()), is_trial: '0' }, server_info: { url: '127.0.0.1', port: String(PORT) } }, null, 'xt_auth');
   if (a === 'get_live_categories') return send(res, 200, GEN.map(function (g, i) { return { category_id: String(i + 1), category_name: g }; }), null, a);
   if (a === 'get_live_streams') return send(res, 200, chans(true), null, a);
   if (a === 'get_short_epg') return send(res, 200, { epg_listings: epg(true) }, null, 'xt_short_epg');
@@ -139,7 +176,11 @@ function xtream(q, res) {
   }
   if (a === 'get_series_categories') return send(res, 200, CFG.names ? [{ category_id: '1', category_name: 'Drama', parent_id: 0 }] : [], null, a);
   if (a === 'get_series') { var sr = [], k; for (k = 1; CFG.names && k <= 12; k++) sr.push({ num: k, name: 'EN| Saga ' + k + ' S0' + (1 + k % 3), series_id: 8000 + k, cover: pic(k), category_id: '1', last_modified: String(1700000000 + k) }); return send(res, 200, sr, null, a); }
-  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: vname(n), tmdb_id: CFG.names && n % 16 === 5 ? 70000 + n : '', plot: 'Plot ' + n, movie_image: CFG.names ? pic(n) : CFG.pics ? 'http://127.0.0.1:' + PORT + '/img/info' + n + '.png' : '', rating: '6.5', duration: '01:00:00' }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
+  if (a === 'get_series_info' && CFG.film) {
+    var sn = Number(q.series_id) - 8000, ep = {}, x, y0; for (x = 1; x <= 2; x++) { ep[x] = []; for (y0 = 1; y0 <= 6; y0++) ep[x].push({ id: String(sn * 1000 + x * 100 + y0), episode_num: y0, title: 'Part ' + y0, container_extension: 'mkv', info: { duration: '00:45:00', movie_image: CFG.backs ? 'http://127.0.0.1:' + PORT + '/wide/still' + sn + '-' + x + '-' + y0 : '' } }); }
+    return send(res, 200, { info: { name: 'Saga ' + sn, plot: 'A saga in two seasons. '.repeat(8), cover: '', releaseDate: '2015-03-01', backdrop_path: [] }, episodes: ep }, null, a);
+  }
+  if (a === 'get_vod_info') { var n = Number(q.vod_id) - 5000; return send(res, 200, { info: { name: vname(n), tmdb_id: CFG.names && n % 16 === 5 ? 70000 + n : '', plot: 'Plot ' + n, movie_image: CFG.names ? pic(n) : CFG.pics ? 'http://127.0.0.1:' + PORT + '/img/info' + n + '.png' : '', rating: '6.5', duration: '01:00:00', backdrop_path: wides('film' + n) }, movie_data: { stream_id: Number(q.vod_id), name: 'Movie ' + n, container_extension: 'mp4' } }, null, a); }
   return send(res, 200, [], null, a);
 }
 /* M3U playlist: live channels (with tvg-id / logo / group), movies, series episodes, a url-tvg guide; m3uOrder=rev reverses it */
@@ -174,14 +215,18 @@ http.createServer(function (req, res) {
   if (p === '/__reset') { STATS = {}; res.writeHead(200); return res.end('ok'); }
   if (/\/portal\.php$/.test(p) || /\/load\.php$/.test(p)) return stalker(q, res);
   if (/\/player_api\.php$/.test(p)) return xtream(q, res);
+  if (p === '/__film') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ now: FC.now, max: FC.max, bytes: FC.bytes, log: FC.log })); }
+  if (p === '/__film0') { FC.max = FC.now; FC.bytes = 0; FC.log = []; FC.shut = []; res.writeHead(200); return res.end('ok'); }
+  if (/^\/wide\//.test(p)) { count('wide'); return wide(p.slice(6), res); }
   if (/^\/img\//.test(p)) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
   if (/^\/img404\//.test(p)) { count('img404'); res.writeHead(404); return res.end('nf'); }
-  if (/^\/(cm|hub|tvm|wiki|wd|tmdb3|tmdbimg|dns)(\/|$)/.test(p)) return films(p, u, q, res);
+  if (/^\/(cm|hub|tvm|wiki|wd|tmdb3|tmdbimg|dns|eps)(\/|$)/.test(p)) return films(p, u, q, res);
   if (/^\/imgslow\//.test(p)) { count('imgslow'); var sl = setTimeout(function () { try { res.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' }); res.end(PNG); count('imgslow:done'); } catch (e) {} }, 8000); req.on('close', function () { clearTimeout(sl); }); return; }
   if (/^\/wsrv\//.test(p)) { count('wsrv'); if (CFG.wsrvHang) return; res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }   // the image cache, standing in for wsrv.nl
   if (/^\/imghang\//.test(p)) { count('imghang'); var hg = setTimeout(function () { try { res.writeHead(504); res.end(); } catch (e) {} }, 90000); req.on('close', function () { clearTimeout(hg); count('imghang:closed'); }); return; }
   if (p === '/m3u/list.m3u') { count('m3u:list'); return send(res, 200, m3u(), 'audio/x-mpegurl', 'm3u'); }
   if (p === '/m3u/epg.xml') { count('m3u:epg'); return send(res, 200, xmltv(), 'text/xml', 'epg'); }
+  var fm = CFG.film && (p.match(/^\/xt\/(?:movie|series)\/u1\/p1\/(\d+)\.\w+$/) || p.match(/^\/stream\/vod(\d+)\.\w+$/)); if (fm) return film(req, res, fm[1]);
   var m = p.match(/^\/stream\/([\w]+)\.\w+$/) || p.match(/^\/xt\/live\/[^\/]+\/[^\/]+\/(\d+)\.\w+$/) || p.match(/^\/(?:movie|series)\/[^\/]+\/[^\/]+\/(\w+)\.\w+$/); if (m) return stream(m[1], res);
   if (p.indexOf('$WEBAPIS/webapis/webapis.js') >= 0) { res.writeHead(200, { 'Content-Type': MIME['.js'] }); return res.end(fs.readFileSync(SIM)); }
   var f = path.join(APP, p === '/' ? 'index.html' : p);

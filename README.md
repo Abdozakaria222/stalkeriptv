@@ -32,11 +32,12 @@ Each card shows the type, ★ for the default account and the last connection / 
 
 ## Outside services for posters
 
-Used only for a movie or series without a picture, or whose picture server does not answer. Each can be turned off in Settings.
+Used for a movie or series without a picture, or whose picture server does not answer, and for the wide pictures behind a
+title's page. They can be turned off in Settings.
 
 | Service | What it gets | When |
 |---|---|---|
-| Cinemeta + images.metahub.space (Stremio) | the title's name (IMDb id for the picture) | first, no key |
+| Cinemeta + images.metahub.space, episodes.metahub.space (Stremio) | the title's name (IMDb id for the pictures; season and episode number for episode stills) | first, no key |
 | [TVmaze](https://www.tvmaze.com) (data CC BY-SA) | the series' name | series Cinemeta does not have |
 | Wikipedia, Wikidata | the title's name or TMDB id | Arabic titles; the rest as a last try |
 | TMDB | the title's name, with your own free API key | only when you enter a key. This product uses the TMDB API but is not endorsed or certified by TMDB. |

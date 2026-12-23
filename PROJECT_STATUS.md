@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-23 · version 3.9.0
+Last update: 2026-12-23 · version 3.9.1
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,28 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.9.1 (2026-12-23)
+
+- A moving background on a title's page (`tv/js/scenes.js`), asked for by the owner ("the trailer playing behind the page, even
+  faint, or scenes instead of the picture"). On the Samsung TV the page shows scenes of the film itself, or of a series' first
+  episode: 4 scenes of 10 s, silent and dimmed, 1.5 s after the title's details are here. Before, between and after them it
+  shows the title's wide pictures, one every 7 s, when it has two or more.
+- Why not the trailer: trailers are YouTube videos, and YouTube allows nothing in front of its player. Why not AVPlay: it has no
+  mute (Tizen mutes the whole TV). So the scenes play in a muted HTML5 `<video>`; Samsung says a `<video>` and AVPlay cannot
+  play at the same time, so it is removed and 400 ms pass before AVPlay opens anything.
+- It gives way: no film is opened when the subscription's connections are all in use (asked from the server for each title),
+  for 4K / HDR titles or above 16 Mbit/s, when the player is still busy, or after the title was played from its page. After 3
+  films that did not start, a stop that took over 1.5 s, or a title refused right after its scenes, the rest of the run shows
+  pictures. When the server refuses the title because it still counts the scenes' connection, the player tries again by itself
+  (after 2.5 s, then 6 s); the second time that happens, scenes stay off for that account.
+- The setting changes itself to pictures, with a message, when the app died or a stop froze it twice while scenes were on, or
+  when none of the first 6 films played on that TV.
+- Setting "Title page background": scenes from the film (the TV's default) / moving pictures (the default on Android and Windows) /
+  still picture. Diagnostics row with films played / failed, time to the first scene, longest stop and the last reason.
+- Pictures come from the provider's `backdrop_path` (all of them now, also when it is a text instead of a list), episode stills,
+  TMDB (own key), metahub (background; episode stills of a series with an IMDb id).
+- A movie resumed from the home screen: Back now shows its page with the plot and details.
 
 ## Done in 3.9.0 (2026-12-23)
 

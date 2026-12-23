@@ -296,3 +296,19 @@ html[dir=ltr] #ptype,.en #ptype{direction:ltr}
 .amtype{font-size:22px;padding:2px 12px;border-radius:12px;background:rgba(255,255,255,.1);vertical-align:middle;margin:0 10px}
 .note.amst.ok{color:#a7f3d0}
 .note.amst.bad{color:#fecaca}
+
+/* ===== moving background of a title's page (js/scenes.js): the film or two pictures, and one shade over them ===== */
+#dscene{position:absolute;left:0;top:0;width:1920px;width:var(--cw,1920px);height:1080px;z-index:2;overflow:hidden;display:none;background:#05080e;pointer-events:none}
+#dscene video,#dscene img,#dscene i{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+#dscene video,#dscene img{object-fit:cover}
+#dscene img{opacity:0;transition:opacity .9s linear}
+#dscene img.on{opacity:1}
+#dscene.film img{opacity:0}
+#dscene i{background:linear-gradient(0deg,rgba(5,8,14,.84),rgba(5,8,14,.5) 15%,rgba(5,8,14,.42) 38%,rgba(5,8,14,.76) 60%,rgba(5,8,14,.8))}
+.dback,.dshade{transition:opacity .9s linear}
+body.dv .dback,body.dv .dshade{opacity:0}
+body.dv .dinfo{text-shadow:0 2px 8px rgba(0,0,0,.85)}
+body.dv .dbtn,body.dv .deps{text-shadow:none}
+body.dv .dbtn:not(.pri),body.dv .schip:not(.on),body.dv .ep{background:rgba(7,12,22,.68)}
+body.dv .schip.on{background:rgba(8,52,62,.86)}
+body.dv .ep.focus{background:rgba(9,58,68,.88)}

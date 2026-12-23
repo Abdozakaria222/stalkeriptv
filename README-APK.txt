@@ -44,3 +44,5 @@ https is tried over http before the letter is shown.
 picture's address, never your account server or login); Settings can turn it off.
 3.9.0: posters by title: when a movie or series has no picture, or its picture server does not answer, the poster is looked up by
 name and year (Cinemeta, TVmaze, Wikipedia; TMDB with your own free key). Only the name and year are sent; Settings can turn it off.
+3.9.1: a moving background on a movie's or series' page: its wide pictures one after another. Settings -> "Title page background"
+can also show silent scenes from the film itself (they use data and one of the subscription's connections) or the still picture.

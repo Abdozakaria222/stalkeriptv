@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.9.0';
+var VER = '3.9.1';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -500,6 +500,7 @@ var Player = {
   },
   stop: function () {
     if (hasAV) document.documentElement.classList.remove('h5');   // page goes back to the light transparent layer over the AVPlay plane
+    if (this.active || vid.getAttribute('src')) this.stoppedAt = Date.now();
     this.gen++; clearTimeout(this._wd); this._watch(false); this.active = false; this.onTime = null; this.onSub = null; this.paused = false; this._skp = null; this._skCb = null; this._q = null; this._openQ = null; this.firstAt = 0;
     if (this._sk) this._rel = true;                     // AVPlay is still seeking: stop + close it the moment the seek ends (now they would block the app until then)
     else if (this.av) this._release();
@@ -529,7 +530,7 @@ var Player = {
   },
   play: function (url, h, opts) {
     this.opts = opts || {};
-    opts = opts || {};
+    opts = opts || {}; if (T.Scenes) T.Scenes.stop();
     var keepTime = opts.onTime || null, keepSub = opts.onSub || null;
     this.stop(); applyEngine(opts.vod);
     if (hasAV && !this.av && Store.get('h5fail_' + (opts.vod ? 'vod' : 'live'), 0) >= 1) { this.av = true; document.documentElement.classList.remove('h5'); }   // this kind of stream already failed in HTML5 on this TV
@@ -903,6 +904,7 @@ var FULLSCR = { full: 1, vod: 1 }, VIDSCR = { browse: 1, full: 1, vod: 1 };
 function flushRun() { if (saveRun.n) { clearTimeout(saveRun.t); Store.set('run', { t: Date.now(), screen: saveRun.n }); saveRun.n = null; } }
 function saveRun(name) { saveRun.n = name; clearTimeout(saveRun.t); saveRun.t = setTimeout(flushRun, 500); }
 function go(name) {
+  if (name !== 'detail' && T && T.Scenes) T.Scenes.stop(true);                            // the moving background belongs to the title's page only
   S.screen = name; saveRun(name);
   SCREENS.forEach(function (n) { var e = $('#s-' + n); if (e) e.classList.toggle('on', n === name); });
   var vis = !!VIDSCR[name];
@@ -1919,7 +1921,7 @@ window.addEventListener('error', function (e) { try { Store.set('lastErr', { t: 
 })();
 applyLang();
 T.qHtml = qHtml; T.dateTxt = dateTxt; T.clock2 = clockTxt2; T.imgTag = imgTag; T.imgFix = imgFix; T.isTizenAV = isTizenAV; T.imDead = imDead; T.imRevive = imRevive; T.hostName = hostName;
-T.ownHost = ownHost; T.imStat = function (u) { return imSt(imHost(u)); };
+T.ownHost = ownHost; T.vpnWrap = vpnWrap; T.tmdbSize = tmdbSize; T.imStat = function (u) { return imSt(imHost(u)); };
 T.imVia = function (u) { var v = IMV[hostName(u)]; return v && u.indexOf(v[0] + ':') !== 0 && !/^https?:\/\/[^\/]+:\d/i.test(u) ? v[0] + u.slice(u.indexOf(':')) : u; };   // over the scheme that worked
 T.imgProxyBase = function (b) { if (b) IMG_PROXY = b; return IMG_PROXY; };   // tests point it at the mock server
 /* "start with the last channel" (Settings): straight to the last account's last channel, unless the last run crashed */

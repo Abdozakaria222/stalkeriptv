@@ -12,7 +12,7 @@
 'use strict';
 var T = window.__tv, Store = T.Store, Prefs = T.Prefs, t = T.t, IDB = T.IDB, Diag = T.Diag;
 var B = window.__posterBase || { cinemeta: 'https://v3-cinemeta.strem.io', metahub: 'https://images.metahub.space', tvmaze: 'https://api.tvmaze.com', wiki: 'https://{l}.wikipedia.org',
-  wikidata: 'https://www.wikidata.org', tmdb: 'https://api.themoviedb.org/3', tmdbImg: 'https://image.tmdb.org/t/p/', dns: 'https://dns.google/resolve' };   // tests point these at the mock server
+  wikidata: 'https://www.wikidata.org', tmdb: 'https://api.themoviedb.org/3', tmdbImg: 'https://image.tmdb.org/t/p/', eps: 'https://episodes.metahub.space', dns: 'https://dns.google/resolve' };   // tests point these at the mock server
 var UAH = { 'Api-User-Agent': 'StalkerTV/' + T.VER + ' (https://github.com/Abdozakaria222/stalkeriptv)' };   // Wikimedia asks apps to say who they are
 var enc = encodeURIComponent;
 
@@ -213,16 +213,16 @@ function tmdb(q, y, sr, ar) {
   function go(year) {
     return tmdbGet('/search/' + (sr ? 'tv' : 'movie') + '?include_adult=false&language=' + (ar ? 'ar' : 'en-US') + (year ? '&year=' + year : '') + '&query=' + enc(q)).then(function (j) {
       var l = ((j && j.results) || []).filter(function (r) { return r.poster_path; }).map(function (r) {
-        return { n: r.title || r.name, n2: r.original_title || r.original_name, y: Number(yr(r.release_date || r.first_air_date)) || 0, e: sr ? 9999 : 0, p: r.poster_path, b: r.backdrop_path || '' };
+        return { n: r.title || r.name, n2: r.original_title || r.original_name, y: Number(yr(r.release_date || r.first_air_date)) || 0, e: sr ? 9999 : 0, p: r.poster_path, b: r.backdrop_path || '', t: r.id };
       }), c = pick(l, q, y, sr);
       if (!c && l.length === 1 && y && l[0].y === Number(y)) c = l[0];                 // found under another of its names, in the right year
-      return c ? { s: 'TMDB', p: c.p, b: c.b, u: [] } : null;
+      return c ? { s: 'TMDB', p: c.p, b: c.b, t: c.t, u: [] } : null;
     });
   }
   if (sr || !y) return go('');
   return go(y).then(function (r) { return r || go(''); });
 }
-function tmdbId(id, sr) { return tmdbGet('/' + (sr ? 'tv' : 'movie') + '/' + id + '?language=en-US').then(function (j) { return j && j.poster_path ? { s: 'TMDB', p: j.poster_path, b: j.backdrop_path || '', u: [] } : null; }); }
+function tmdbId(id, sr) { return tmdbGet('/' + (sr ? 'tv' : 'movie') + '/' + id + '?language=en-US').then(function (j) { return j && j.poster_path ? { s: 'TMDB', p: j.poster_path, b: j.backdrop_path || '', t: id, u: [] } : null; }); }
 /* the addresses of a found poster: for a tile, for the title page (big = 1) or for that page's background (big = 2: a wide picture
  * of the title first); servers known not to answer are left out */
 function urls(r, big) {
@@ -309,6 +309,21 @@ function find(it, alive) {
   });
 }
 
+/* wide pictures of a title for the moving background of its page (scenes.js): TMDB's own set (only with the key), a series'
+ * episode stills and the title's background. Gives addresses; the caller drops those that do not load */
+function stills(it, seasons) {
+  return find(it).then(function () {
+    var e = cached(steps(it).k), r = (e && e.r) || {}, sr = it.kind !== 'movie', id = it.tmdb || r.t || '', i = r.i || (it.imdb ? ttId(it.imdb) : ''), l = [];
+    if (r.b) l.push(B.tmdbImg + 'w1280' + r.b);
+    if (i) l.push(B.metahub + '/background/medium/' + i + '/img');
+    if (i && sr && !r.b) (seasons || []).slice(0, 1).forEach(function (se) { se.eps.slice(0, 8).forEach(function (x) { if (x.num) l.push(B.eps + '/' + i + '/' + se.n + '/' + x.num + '/w780.jpg'); }); });
+    if (!id || !tkey()) return l;
+    return tmdbGet('/' + (sr ? 'tv' : 'movie') + '/' + id + '/images?include_image_language=null').then(function (j) {
+      return ((j && j.backdrops) || []).filter(function (x) { return x.file_path && x.file_path !== r.b; }).slice(0, 8).map(function (x) { return B.tmdbImg + 'w1280' + x.file_path; }).concat(l);
+    }, function () { return l; });
+  }).then(function (l) { return l.map(T.imVia); }, function () { return []; });
+}
+
 /* ---- a picture server that stopped answering: asked once more in the background, with a long limit, over https and http. If a
  * picture does arrive, the server is used again (with the time it needs). Diag.probe keeps the result for the diagnostics page.
  * Only the server's name goes to the DNS check, and not when it is the account's own server. */
@@ -350,7 +365,7 @@ function probeOne() {
 function validKey(k) { return /^[0-9a-f]{32}$/i.test(k) || /^eyJ[\w\-]+\.[\w\-]+\.[\w\-]+$/.test(k); }
 function forget() { Object.keys(MEM).forEach(function (k) { if (!MEM[k].r) delete MEM[k]; }); NO = {}; SRC.tmdb = null; save(); }   // titles not found so far are asked again
 T.Posters = {
-  on: function () { return Prefs.posters !== false; }, find: find, probe: probe, clean: clean, norm: norm, pick: pick, forget: forget, src: SRC, hasKey: function () { return !!tkey(); },
+  on: function () { return Prefs.posters !== false; }, find: find, stills: stills, probe: probe, clean: clean, norm: norm, pick: pick, forget: forget, src: SRC, hasKey: function () { return !!tkey(); },
   keyForm: function (back) {
     T.showFields({
       title: 'TMDB', note: t('tmdbHelp'), fields: [['tmdbKey', t('tmdbKey'), 'API Key', Store.get('tmdbKey', '')]],

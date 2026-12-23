@@ -1,4 +1,4 @@
-# Testing matrix — 3.9.0
+# Testing matrix — 3.9.1
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -76,6 +76,35 @@ fails over https but works over http, protocol-relative, a path on the server, p
 | Diagnostics for that list | 33 of 40 listed with a picture (`stream_icon`); empty field named: `stream_icon` | simulated |
 | Picture server that never answers (6 of 7 posters), details on a working server | 2 / 15 / 15 of 15 tiles with a picture after 5 / 10 / 15 s; the dead server got 3 requests, all cancelled after 6 s, then skipped (3.8.4: 2 / 8 / 15, 8 s) | simulated |
 | The provider's posters on the Samsung UA43TU7000 | — | not tested by the developer |
+
+## Moving background of a title's page (3.9.1)
+
+`scenes` in `tv/test/run.js`. The mock server serves a real 10-minute film (WebM made by `tv/test/make-film.sh`, because
+Playwright's Chromium plays no H.264) at a limited speed with Range support and counts its open connections; the AVPlay
+simulator reports an error of the app when AVPlay opens while a `<video>` still has an address. Scenes are 2 s long here
+instead of 10.
+
+| Test | Result | Status |
+|---|---|---|
+| Page opened → first moving scene | 2.7 s (1.5 s of it is the wait); muted; 4 scenes, then the pictures; connection closed, not opened again | simulated |
+| Ten key presses while a scene plays | 40 ms in all | simulated |
+| OK (play) during a scene | `<video>` gone 0.4 s before AVPlay opens, first picture after 1.7 s (1.3 s with scenes off); no connection left | simulated |
+| Back from the film | pictures only, no film opened | simulated |
+| Leaving the page before / while loading / while playing | no `<video>`, no open connection | simulated |
+| Subscription in use (1 of 1) / 1 of 2 in use | no film request, pictures / scenes | simulated |
+| 4K title | no film request, pictures | simulated |
+| Film refused / never answers / not a film | pictures each time; after the third none is asked for in this run | simulated |
+| 6 films, none played, over two starts | setting changed to pictures, message shown | simulated |
+| Server that still counts the closed connection and refuses the title | plays by itself 4.3 s after OK; no scenes in the rest of the run | simulated |
+| Server that refuses it for good | error message after 9.2 s (3 tries) | simulated |
+| OK while the scenes still load: server refuses at first / title is dead | plays by itself after 4.3 s, no scenes afterwards / error after 3.4 s (2 tries), scenes stay on for other titles | simulated |
+| OK pressed before the details arrive | they do not bring the background over the playing film | simulated |
+| Series | first episode; goes on when the season changes; stops when the app is hidden, starts again after | simulated |
+| Stalker portal | plays through `create_link` | simulated |
+| App died twice with scenes on | setting changed to pictures, message shown | simulated |
+| Setting: scenes / pictures / off | off: no request, still picture; pictures: no film request | simulated |
+| Windows version (`pc/StalkerTV.py` server): pictures (default), scenes when chosen | both work, 0 page errors | PC server |
+| How a `<video>` behaves on the UA43TU7000 (format support, dimming, silence, time to stop), and with a real provider | — | not tested by the developer |
 
 ## Posters by title (3.9.0)
 

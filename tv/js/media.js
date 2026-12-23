@@ -38,6 +38,11 @@ var AR = {
   posters: 'البوسترات بالاسم لو المزوّد مبعتهاش', postersNote: 'لو الفيلم مالوش صورة، أو سيرفر الصور مش بيرد، البرنامج بيدوّر على البوستر باسم الفيلم وسنته في Cinemeta وTVmaze.com وويكيبيديا (وTMDB لو كتبت مفتاحك). بيتبعت الاسم والسنة بس.',
   tmdbRow: 'مفتاح TMDB (اختياري)', tmdbNone: 'من غير مفتاح', tmdbNote: 'بيجيب بوسترات أكتر، خصوصاً للأفلام والمسلسلات العربي. المفتاح مجاني من themoviedb.org.', tmdbKey: 'مفتاح TMDB', tmdbBad: 'المفتاح مش صح', tmdbOk: 'المفتاح شغال',
   tmdbHelp: 'اعمل حساب مجاني على themoviedb.org\u200f، وبعدها من Settings افتح API واطلب مفتاح، وانسخ الـ API Key واكتبه هنا (تقدر تبعته من الموبايل بالكود).\u200f This product uses the TMDB API but is not endorsed or certified by TMDB.',
+  scenes: 'خلفية صفحة الفيلم', scVideo: 'لقطات من الفيلم', scPics: 'صور متحركة', scOffV: 'صورة ثابتة',
+  scenesNote: 'لقطات من الفيلم نفسه (أو أول حلقة) بتشتغل ورا الصفحة من غير صوت حوالي 40 ثانية، وبتسحب من النت ومن أجهزة الاشتراك وهي شغالة. لو الاشتراك مشغول أو الفيلم 4K بتظهر صور بدلها.',
+  scOff: 'لقطات الفيلم في الخلفية تعّبت الشاشة مرتين، فاتحوّلت لصور. تقدر ترجّعها من الإعدادات.',
+  scNone: 'لقطات الفيلم مش بتشتغل على الشاشة دي، فالخلفية بقت صور متحركة. تقدر تجربها تاني من الإعدادات.',
+  dgSc: 'خلفية صفحة الفيلم', dgScD: 'أفلام لقطاتها اشتغلت ✓ · فشلت ✗ · الوقت لحد أول لقطة · أطول وقت أخده إيقافها ■ · آخر سبب إنها مظهرتش.',
   dgPics: 'أفلام ومسلسلات جاية بلينك صورة', dgPicEmpty: 'حقول الصورة في اللي من غير صورة',
   dgHostD: 'لكل سيرفر صور: اتحملت ✓ · مردّتش في الوقت ⧗ · رفضت ✗ · اتخطّت لأنه مردّش ⤼ · متوسط الوقت. والاتصال بالسيرفر مباشر ولا عن طريق الريلاي.',
   dgRoute: 'الاتصال بسيرفر الحساب', dgRelay: 'عن طريق الريلاي', dgDirect: 'مباشر', dgNoRelay: 'مفيش ريلاي متظبط',
@@ -74,6 +79,11 @@ var EN = {
   posters: 'Posters by name when the provider has none', postersNote: 'When a title has no picture, or its picture server does not answer, the app looks the poster up by the title\'s name and year on Cinemeta, TVmaze.com and Wikipedia (and TMDB with your own key). Only the name and the year are sent.',
   tmdbRow: 'TMDB key (optional)', tmdbNone: 'no key', tmdbNote: 'Finds more posters, above all for Arabic movies and series. The key is free at themoviedb.org.', tmdbKey: 'TMDB key', tmdbBad: 'The key is not right', tmdbOk: 'The key works',
   tmdbHelp: '1) Open a free account at themoviedb.org  2) In Settings open API and ask for a key  3) Copy the API Key and enter it here (you can send it from your phone with the code).  This product uses the TMDB API but is not endorsed or certified by TMDB.',
+  scenes: 'Title page background', scVideo: 'Scenes from the film', scPics: 'Moving pictures', scOffV: 'Still picture',
+  scenesNote: 'Silent scenes from the film (or the first episode) play behind its page for about 40 s. They use data and one of the subscription\'s connections. When it is in use, or for 4K films, pictures are shown instead.',
+  scOff: 'Film scenes in the background gave this TV trouble twice, so they were changed to pictures. You can turn them back on in Settings.',
+  scNone: 'Film scenes do not play in the background on this TV, so it shows moving pictures now. You can try them again in Settings.',
+  dgSc: 'Title page background', dgScD: 'Films whose scenes played ✓ · failed ✗ · time to the first scene · longest time to stop them ■ · the last reason they were not shown.',
   dgPics: 'Movies and series listed with a picture', dgPicEmpty: 'Picture fields of those without one',
   dgHostD: 'Per picture server: loaded ✓ · no answer in time ⧗ · refused ✗ · skipped because it never answered ⤼ · average time. And whether the account server is reached directly or through the relay.',
   dgRoute: 'Account server reached', dgRelay: 'through the relay', dgDirect: 'directly', dgNoRelay: 'no relay set up',
@@ -111,6 +121,11 @@ function absUrl(u) {
   var m = String(S.portal && S.portal.root || '').match(/^(https?:\/\/[^\/]+)/); if (!m) return '';
   return m[1] + (u.charAt(0) === '/' ? '' : '/') + u;
 }
+/* the wide pictures of a title: a list on most panels, one address or a JSON text on some */
+function backs(v) {
+  if (typeof v === 'string') { v = v.replace(/^\s+|\s+$/g, ''); if (v.charAt(0) === '[') { try { v = JSON.parse(v); } catch (e) { v = []; } } else v = [v]; }
+  return (Array.isArray(v) ? v : []).filter(function (x) { return typeof x === 'string' && x.length > 6; });
+}
 /* what the picture loader may use to find a title's poster by name; inf: its details, when they are here */
 function picInfo(it, inf, big) {
   var p = { kind: it.kind, name: it.name, year: it.year || '', oname: it.oname || '', imdb: '', tmdb: '', big: big || 0, late: [it.backdrop], hold: false };
@@ -139,7 +154,7 @@ X.vodAll = function (kind, cat) {
     a.forEach(function (c) {
       var name = String(c.name || c.title || '').replace(/^\s+|\s+$/g, ''); if (!name) return;
       if (isS) out.push({ kind: 'series', id: String(c.series_id), name: name, poster: pickPic(c, 'xt'), cat: String(c.category_id), rating: c.rating || '', year: String(c.releaseDate || c.year || '').slice(0, 4),
-        added: Number(c.last_modified) || 0, plot: c.plot || '', backdrop: (c.backdrop_path && c.backdrop_path[0]) || '' });
+        added: Number(c.last_modified) || 0, plot: c.plot || '', backdrop: backs(c.backdrop_path)[0] || '' });
       else out.push({ kind: 'movie', id: String(c.stream_id), name: name, poster: pickPic(c, 'xt'), cat: String(c.category_id), rating: c.rating || '', year: String(c.year || '').slice(0, 4),
         added: Number(c.added) || 0, ext: c.container_extension || 'mp4' });
     });
@@ -172,15 +187,15 @@ function xId(v, url, kind) {
 }
 X.vodInfo = function (it) {
   return this.req('get_vod_info', { vod_id: it.id }).then(function (j) {
-    var i = (j && j.info) || {}, md = (j && j.movie_data) || {};
-    return { plot: i.plot || i.description || '', cast: i.cast || i.actors || '', director: i.director || '', genre: i.genre || '', year: String(i.releasedate || i.releaseDate || '').slice(0, 4),
-      rating: i.rating || '', dur: i.duration || '', backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.movie_image || i.cover_big || i.cover || i.stream_icon || '', ext: md.container_extension,
+    var i = (j && j.info) || {}, md = (j && j.movie_data) || {}, bk = backs(i.backdrop_path);
+    return { backs: bk, vw: Number(i.video && i.video.width) || 0, kbps: Number(i.bitrate) || 0, plot: i.plot || i.description || '', cast: i.cast || i.actors || '', director: i.director || '', genre: i.genre || '', year: String(i.releasedate || i.releaseDate || '').slice(0, 4),
+      rating: i.rating || '', dur: i.duration || '', backdrop: bk[0] || '', poster: i.movie_image || i.cover_big || i.cover || i.stream_icon || '', ext: md.container_extension,
       tmdb: xId(i.tmdb_id || i.tmdb, i.kinopoisk_url, 'movie'), imdb: String(i.imdb_id || '').replace(/\D/g, ''), oname: i.o_name || i.original_name || i.name || '' };
   }).catch(function () { return {}; });
 };
 X.seriesInfo = function (it) {
   return this.req('get_series_info', { series_id: it.id }).then(function (j) {
-    var i = (j && j.info) || {}, eps = (j && j.episodes) || {}, seasons = [];
+    var i = (j && j.info) || {}, eps = (j && j.episodes) || {}, seasons = [], bk = backs(i.backdrop_path);
     if (Array.isArray(eps)) eps = { '1': eps };
     Object.keys(eps).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (k) {
       seasons.push({ n: Number(k) || 1, eps: (eps[k] || []).map(function (e) {
@@ -190,7 +205,7 @@ X.seriesInfo = function (it) {
       }) });
     });
     return { plot: i.plot || '', cast: i.cast || '', director: i.director || '', genre: i.genre || '', year: String(i.releaseDate || '').slice(0, 4), rating: i.rating || '',
-      backdrop: (i.backdrop_path && i.backdrop_path[0]) || '', poster: i.cover || i.cover_big || i.movie_image || '', seasons: seasons,
+      backs: bk, backdrop: bk[0] || '', poster: i.cover || i.cover_big || i.movie_image || '', seasons: seasons,
       tmdb: xId(i.tmdb || i.tmdb_id, i.kinopoisk_url, 'tv'), oname: i.o_name || i.original_name || i.name || '' };
   }).catch(function () { return { seasons: [] }; });
 };
@@ -725,13 +740,13 @@ function infoCached(it) { var k = itemKey(it); if (!INFO[k]) { INFO[k] = (it.kin
 function prefetchInfo() { clearTimeout(prefetchInfo.t); prefetchInfo.t = setTimeout(function () { var it = S.screen === 'rows' ? curItem() : S.screen === 'lib' ? libItem() : null; if (it && (it.kind === 'movie' || it.kind === 'series')) { try { infoCached(it); } catch (e) {} } }, 220); }
 function openDetail(it, opts) {
   opts = opts || {};
-  Dt.it = it; Dt.info = {}; Dt.seasons = []; Dt.si = 0; Dt.ei = 0; Dt.zone = 'btns'; Dt.bi = 0; Dt.sy = 0; Dt.auto = opts.auto || null; Dt.from = opts.from || 'hub'; var tok = ++Dt.tok;
+  Dt.it = it; Dt.info = {}; Dt.ready = false; Dt.seasons = []; Dt.si = 0; Dt.ei = 0; Dt.zone = 'btns'; Dt.bi = 0; Dt.sy = 0; Dt.auto = opts.auto || null; Dt.from = opts.from || 'hub'; var tok = ++Dt.tok;
   if (it.kind === 'movie' && Dt.auto) { playMovie(it, Dt.auto.ms); return; }
   go('detail'); renderDetail();
   var pr = infoCached(it);
   pr.then(function (info) {
     if (tok !== Dt.tok) return;
-    Dt.info = info || {}; Dt.seasons = Dt.info.seasons || [];
+    Dt.info = info || {}; Dt.ready = true; Dt.seasons = Dt.info.seasons || [];
     if (it.kind === 'series') {
       var h = Hist.find(itemKey(it)), want = (Dt.auto && Dt.auto.epId) || (h && h.ep && h.ep.id);
       if (want) Dt.seasons.forEach(function (se, si) { se.eps.forEach(function (e, ei) { if (e.id === want) { Dt.si = si; Dt.ei = ei; } }); });
@@ -775,6 +790,7 @@ function renderDetail() {
   }
   h += T.hintBar([['', 'OK', t('play')], ['r', '●', t('fav')], ['', '⟲', t('back')]]);
   s.innerHTML = h; s.__btns = btns; paintDetail();
+  if (T.Scenes) T.Scenes.page(it, inf, Dt.seasons, Dt.ready, Dt.tok);                 // the moving background
 }
 function epRow(e, i) {
   var p = Pos.get('e:' + e.id), pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0, done = pct >= 95;
@@ -844,17 +860,22 @@ function startVod(ctx, ms) {
   if (!Prefs.resume) ms = 0; V.startMs = ms || 0;
   go('vod'); renderVod(); T.stageMsg('load', t('tuning')); showVodOsd(true);
   if (!vodMeta().plot) { var it0 = ctx.item; (it0.kind === 'series' ? S.portal.seriesInfo(it0) : S.portal.vodInfo(it0)).then(function (inf) { if (tok !== V.tok || !inf) return; V.info = inf; refreshVodMeta(); }).catch(function () {}); }
-  S.portal.vodLink(ctx.meta).then(function (url) {
+  S.portal.vodLink(ctx.meta).then(function (url) { return T.Scenes ? T.Scenes.free(ctx.item, Dt.tok).then(function () { return url; }) : url; }).then(function (url) {
     if (tok !== V.tok) return;
     if (T.Diag.cur) T.Diag.cur.tLink = Date.now();
     Player.play(url, {
-      onState: function (st) { if (tok !== V.tok) return; V.buf = st === 'buffering'; vodStage(); if (st === 'playing') showVodOsd(); },
+      onState: function (st) { if (tok !== V.tok) return; V.buf = st === 'buffering'; vodStage(); if (st === 'playing') { if (ctx.again) T.Scenes.started(); showVodOsd(); } },
       onSeek: function (on) {
         if (tok !== V.tok) return; clearTimeout(V.slowT); V.slow = false;
         if (on) V.slowT = setTimeout(function () { if (tok === V.tok && Player.seeking()) { V.slow = true; vodStage(); } }, 10000);
         vodStage(); showVodOsd(on);
       },
-      onError: function () { if (tok !== V.tok) return; T.stageMsg('err', t('playErr') + '\n' + t('retryHint')); showVodOsd(true); },
+      onError: function () {
+        if (tok !== V.tok) return;
+        var w = !Player.firstAt && T.Scenes ? T.Scenes.refused(ctx.again || 0) : 0;      // the server may still be counting the background's connection: tried again by itself
+        if (w) { ctx.again = (ctx.again || 0) + 1; Player.stop(); T.stageMsg('load', t('tuning')); setTimeout(function () { if (tok === V.tok) startVod(ctx, ms); }, w); return; }
+        T.stageMsg('err', t('playErr') + '\n' + t('retryHint')); showVodOsd(true);
+      },
       onEnd: function () { if (tok === V.tok) vodEnded(); },
       onReady: function () { if (tok !== V.tok) return; V.dur = Player.dur; updateVodBar(Player.ms); var tt = $('#vtot'); if (tt) tt.textContent = fmtMs(V.dur); T.Subs.ready(); if (T.Subs.vodReady) T.Subs.vodReady(); Quality.load(Player.master || Player.url).then(function () { if (tok === V.tok) refreshVq(); }); }
     }, { vod: true, startMs: ms || 0, onTime: function (m) { if (tok === V.tok) onVodTime(m); }, onSub: function (txt, d) { if (tok === V.tok) T.Subs.cue(txt, d); } });
@@ -933,6 +954,7 @@ function exitVod() {
   var c = V.ctx, ms = Player.ms; V.tok++; clearTimeout(V.seekT); clearTimeout(V.slowT); V.seekAcc = 0;
   if (c && V.dur && ms > 3000 && ms / V.dur < 0.95) saveProgress(ms); else if (c && V.dur && ms / V.dur >= 0.95) { Pos.set(c.key, V.dur, V.dur); Hist.remove(itemKey(c.item)); }
   Player.stop(); T.Subs.stop(); T.stageMsg(null); V.ctx = null;
+  if (c && Dt.it === c.item && !Dt.ready && Dt.it.kind === 'movie' && V.info) { Dt.info = V.info; Dt.ready = true; }   // resumed straight from the hub: its page has the details now
   if (Dt.it && S.screen === 'vod') { go('detail'); renderDetail(); } else openHub();
 }
 function vodKey(k) {
@@ -1075,7 +1097,7 @@ var QUAL = ['auto', '1080', '720', '480', '360'];
 function diagVal() { var c = Store.get('crash', null); return c ? c.screen : t('diagNone'); }
 function diagDesc() { var c = Store.get('crash', null), e = Store.get('lastErr', null); return (c ? t('diagScreen') + ': ' + c.screen + '. ' : '') + (e ? t('diagErr') + ': ' + e.m + ' (' + e.l + ')' : ''); }
 function qLabel(q) { return q === 'auto' ? t('auto') : q + 'p'; }
-var St = { sy: 0 };
+var St = { sy: 0 }, SCNT = { video: 'scVideo', pics: 'scPics', off: 'scOffV' };
 var ASPK = ['fit', 'fill', 'zoom', '169', '43', '219'], ASPK_TV = ['fit', 'auto', 'fill', '169', '43', '219'], ASPT = { fit: 'aspFit', auto: 'aspAuto', fill: 'aspFill', zoom: 'aspZoom', '169': 'asp169', '43': 'asp43', '219': 'asp219' };
 function aspKeys() { return T.isTizenAV() ? ASPK_TV : ASPK; }   // Samsung's player: no zoom (it cannot crop), and its own "auto"
 function aspLabel(k) { return t(ASPT[k] || 'aspFit'); }
@@ -1090,7 +1112,7 @@ function openSettings(pref) {
     row('resume', t('resumePlay'), onOff(Prefs.resume), '') + row('fast', t('fastStart'), onOff(Prefs.fast), t('fastNote')) + row('startLast', t('startLast'), onOff(Prefs.startLast), t('startLastNote')) + (window.ANDROID_APP ? row('engine', t('engine'), Store.get('aengine', 'vlc') === 'exo' ? 'ExoPlayer' : 'VLC', t('aEngineNote')) : T.hasAV ? row('engine', t('engine'), ({ auto: t('engAuto'), html5: 'HTML5', avplay: 'AVPlay' })[T.engineMode()], t('engineNote')) : (window.PC && window.PC.vlc ? row('engine', t('engine'), ({ vlc: 'VLC', vlcwin: t('engVlcWin'), ffmpeg: 'ffmpeg' })[pcEngine()], t('pcPlayerNote')) : '')) + row('aspect', t('aspect'), aspLabel(T.isTizenAV() && Prefs.aspect === 'zoom' ? 'fill' : Prefs.aspect), T.isTizenAV() ? t('aspTvNote') : t('aspNote')) + (T.isTizenAV() ? row('uhdFix', t('uhdFix'), onOff(Prefs.uhdFix), t('uhdFixNote')) : '') + row('hist', t('clearHist'), '', '');
   h += '<div class="sh">' + esc(t('subsT')) + '</div>' + row('subs', t('subAuto'), onOff(Prefs.subs), t('subNote')) + row('subLang', t('subTo'), T.Subs.langName(Prefs.subLang), '') + row('subBoth', t('subBoth'), onOff(Prefs.subBoth), '') + row('subSize', t('subSize'), t(Prefs.subSize === 'xl' ? 'sizeXL' : Prefs.subSize === 'l' ? 'sizeL' : 'sizeM'), '') +
     row('osub', '🌐 ' + t('osRow'), Store.get('osKey', '') ? t('osOnV') : t('osOffV'), t('osRowNote'));
-  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('posters', t('posters'), onOff(Prefs.posters), t('postersNote')) +
+  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('scenes', t('scenes'), t(SCNT[Prefs.scenes]), t('scenesNote')) + row('posters', t('posters'), onOff(Prefs.posters), t('postersNote')) +
     row('tmdb', t('tmdbRow'), T.Posters.hasKey() ? '••••' + String(Store.get('tmdbKey', '')).slice(-4) : t('tmdbNone'), t('tmdbNote')) + row('imgProxy', t('imgProxy'), onOff(Prefs.imgProxy), t('imgProxyNote')) +
     (T.ptCan && T.ptCan() ? row('ptype', t('ptRow'), onOff(Store.get('ptype', true) !== false), t('ptNote')) : '') +
     (T.phoneBox ? row('pmode', '📱 ' + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
@@ -1200,6 +1222,7 @@ function settingsKey(k) {
   else if (a === 'subSize') { Prefs.subSize = Prefs.subSize === 'm' ? 'l' : Prefs.subSize === 'l' ? 'xl' : 'm'; T.savePrefs(); openSettings(a); }
   else if (a === 'aspect') { var ak = aspKeys(); Prefs.aspect = ak[(ak.indexOf(Prefs.aspect) + 1) % ak.length]; T.savePrefs(); Player.applyAspect(); openSettings(a); }
   else if (a === 'uhdFix') { Prefs.uhdFix = !Prefs.uhdFix; T.savePrefs(); Player.applyAspect(); openSettings(a); }
+  else if (a === 'scenes') { T.Scenes.set(T.Scenes.modes[(T.Scenes.modes.indexOf(Prefs.scenes) + 1) % T.Scenes.modes.length]); openSettings(a); }
   else if (a === 'imgProxy' || a === 'posters') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
   else if (a === 'tmdb') T.Posters.keyForm(function () { openSettings('tmdb'); });
   else if (a === 'perf') { Prefs.perf = !Prefs.perf; T.savePrefs(); openSettings(a); }
@@ -1270,6 +1293,7 @@ function openDiag(pref) {
   h += row('i8b', t('dgSeek'), D.seeks ? D.seeks + '×  ·  ' + fmtD(D.seekLast) + '  ·  ' + fmtD(D.seekMax) + (D.seekFail ? '  ·  ✗ ' + D.seekFail : '') : '–', '');
   h += row('i8c', t('dgWait'), String(D.deferred), '');
   h += row('i8v', t('dgDisp'), D.disp || '–', t('uhdFixNote'));
+  var sc = D.scenes || {}; h += row('i8s', t('dgSc'), t(SCNT[Prefs.scenes]) + '\u200e  ·  ' + sc.ok + ' ✓  ·  ' + sc.bad + ' ✗' + (sc.ok ? '  ·  ' + fmtD(sc.first) : '') + (sc.stop ? '  ·  ■ ' + fmtD(sc.stop) : '') + (sc.why ? '  ·  ' + sc.why : ''), t('dgScD'));
   h += row('i8r', t('dgRoute'), (S.portal && S.portal.via === 'relay' ? t('dgRelay') : t('dgDirect')) + (T.relayOf && T.relayOf(S.acc) ? '' : '  ·  ' + t('dgNoRelay')), t('dgHostD'));
   if (!(D.img.bad || D.img.slow)) h += dgPics(row);
   h += '<div class="sh">' + esc(t('dgList')) + '</div>';
@@ -1295,7 +1319,7 @@ function dgKey(k) {
   if (k === 'back') { St.dg = false; openSettings('perfdiag'); return; }
   if (k === 'up' || k === 'down') { Nav.move(k); settingsScroll(); return; }
   if (k === 'ok' && Nav.cur && Nav.cur.getAttribute('data-act') === 'dgReset') {
-    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, name: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }; if (D.find) { D.find.n = D.find.hit = D.find.none = D.find.net = 0; D.find.by = {}; } D.probe = {}; D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
+    var D = T.Diag, x; D.tunes = D.opens = D.reconnects = D.bufEv = D.bufMs = D.seeks = D.seekLast = D.seekMax = D.seekFail = D.deferred = 0; D.img = { ok: 0, alt: 0, name: 0, bad: 0, last: '', det: 0, slow: 0, hosts: {} }; if (D.find) { D.find.n = D.find.hit = D.find.none = D.find.net = 0; D.find.by = {}; } D.probe = {}; if (D.scenes) { D.scenes.ok = D.scenes.bad = D.scenes.n = D.scenes.first = D.scenes.stop = 0; D.scenes.why = ''; } D.pics = { n: 0, ok: 0, by: {}, empty: '' }; D.req = []; D.err = []; for (x in D.hit) D.hit[x] = 0; openDiag('dgReset');
   }
 }
 
