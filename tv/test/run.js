@@ -430,7 +430,7 @@ async function display(browser) {
   out.small.ratios = {}; for (k of ['auto', 'fill', 'zoom', '169', '43', '219']) { await page.evaluate(function (a) { var T = window.__tv; T.Prefs.aspect = a; T.Player.applyAspect(); }, k); await sleep(100); out.small.ratios[k] = brief(await sim()); }
   await page.evaluate(function () { window.__tv.Prefs.aspect = 'fit'; });
   out.small.shapes = {}; for (k of ['640x480', '1920x800', '720x576', '1440x1080', '3840x2160']) { await page.evaluate(function (k) { var q = k.split('x').map(Number); __sim.video = { w: q[0], h: q[1] }; window.__tv.Player._vsize(); }, k); await sleep(100); out.small.shapes[k] = brief(await sim()); }
-  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = true; T.Player.applyAspect(); }); await sleep(100); out.small.uhdFixOn = brief(await sim()); await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = false; T.Player.applyAspect(); __sim.tizen9 = false; });
+  await page.evaluate(function () { __sim.tizen9 = false; });
   // PLAY/PAUSE on the list: the next way for this kind of channel (here 4K), then back to the first; "once" opens the channel again after full screen
   out.ways = []; for (k = 0; k < 5; k++) { var o0 = await page.evaluate(function () { return __sim.counts.open; }); q = await played('MediaPlayPause'); var w = { shows: brief(q), disp: q.disp, toast: await txt(page, '#toast'), opened: (await page.evaluate(function () { return __sim.counts.open; })) - o0 };
     await press(page, 'Enter'); await sleep(500); w.full = brief(await sim()); o0 = await page.evaluate(function () { return __sim.counts.open; }); await press(page, 'Escape'); await sleep(2600); w.back = brief(await sim()); w.openedAgain = (await page.evaluate(function () { return __sim.counts.open; })) - o0; out.ways.push(w); }
@@ -443,12 +443,16 @@ async function display(browser) {
     q = await sim(); out.modes[k] = q.rect + ' ' + q.mode;
   }
   await page.evaluate(function () { var T = window.__tv; T.Prefs.aspect = 'fit'; __sim.video = { w: 3840, h: 2160 }; T.Player._vsize(); }); await sleep(80);
-  out.uhdFixOff = (await sim()).disp;
-  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = true; T.Player.applyAspect(); }); await sleep(80);
-  out.uhdFixOnTvRefuses = (await sim()).disp;
-  await page.evaluate(function () { __sim.uhdRects = true; window.__tv.Player.applyAspect(); }); await sleep(80);
-  var u = await sim(); out.uhdFixOnTvTakes = u.rect + '  ·  ' + u.disp;
-  await page.evaluate(function () { var T = window.__tv; T.Prefs.uhdFix = false; __sim.uhdRects = false; __sim.video = { w: 1920, h: 1080 }; T.Player.applyAspect(); });
+  out.full4k = brief(await sim()); out.shapes4k = {}; for (k of ['4096x2160', '3840x1600', '2880x2160']) { await page.evaluate(function (k) { var q = k.split('x').map(Number); __sim.video = { w: q[0], h: q[1] }; window.__tv.Player._vsize(); }, k); await sleep(80); out.shapes4k[k] = brief(await sim()); }
+  // the owner's TV and his saved settings: it takes a rect of 3840x2160, and "fix 4K picture" is still on from an older version. A 4K channel opened in full screen, then from the list, then back
+  await viol(page, 'display'); await page.evaluate(function () { __sim.uhdRects = true; __sim.video = { w: 3840, h: 2160 }; window.__tv.Prefs.uhdFix = true; });
+  t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); q = [brief(await sim())]; await sleep(900); q.push(brief(await sim())); await press(page, 'Escape'); await sleep(700); q.push(brief(await sim())); await press(page, 'Enter'); await sleep(700); q.push(brief(await sim())); out.owner = q;
+  // a TV that places 4K in 3840x2160: the menu in full screen goes to the next way until the picture is whole; the next 4K channel is right at once, an HD one is not touched
+  await page.evaluate(function () { __sim.plane4k = true; window.__tv.Player.applyAspect(); }); await sleep(100); q = [brief(await sim())]; await press(page, 'KeyY'); await sleep(250);
+  if (await page.evaluate(function () { var M = window.__tv.menu, i = -1; M.items.forEach(function (x, k) { if (x.big) i = k; }); if (i < 0) return false; M.idx = i; return true; })) for (k = 0; k < 4; k++) { await press(page, 'Enter'); await sleep(120); q.push(brief(await sim())); if (/^0,0,1920,1080 /.test(q[q.length - 1])) break; }
+  else q.push('no way in the menu'); out.plane4k = { ways: q, line: await page.evaluate(function () { var e = document.querySelector('#pmenu .pmi.focus'); return e && e.textContent; }), saved: await page.evaluate(function () { return localStorage.getItem('fuU'); }) };
+  await press(page, 'Escape'); await sleep(200); t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900); out.plane4k.nextChannel = brief(await sim()); await page.evaluate(function () { __sim.video = { w: 1920, h: 1080 }; }); t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900); out.plane4k.hdChannel = brief(await sim());
+  out.plane4k.menuOnHd = await page.evaluate(function () { return window.__tv.Player.uhd(); }); await page.evaluate(function () { localStorage.removeItem('fuU'); __sim.plane4k = false; __sim.uhdRects = false; });
   // a new channel: the rect is sent at open and again after the first picture
   var r0 = (await sim()).rects; t = await press(page, 'ArrowUp'); await waitFrame(page, t, 15000); await sleep(900);
   out.rectsPerTune = (await sim()).rects - r0;

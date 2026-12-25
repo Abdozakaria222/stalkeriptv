@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.11.1';
+var VER = '3.11.2';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -371,7 +371,7 @@ var PREV = { x: 970 + CW - 1920, y: 0, w: 950, h: 534 }, FULL = { x: 0, y: 0, w:
 
 /* ---- user preferences (Netflix-style settings) ---- */
 var Prefs = Store.get('prefs', null) || {};
-(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false, imgProxy: true, posters: true, skin: 'classic' });
+(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, imgProxy: true, posters: true, skin: 'classic' });
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
 /* ---- the look (Settings): 'classic' is the original one, the others are css/skins.css + js/skins.js. Here is only what must be known
@@ -397,6 +397,13 @@ var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9
  *   once: the same, set only before the stream starts (it is opened again when the list comes back from full screen)
  *   auto: the rect, then AUTO_ASPECT_RATIO (as up to 3.8.4)      half: left and top halved (a 2017 4K TV doubles them) */
 var SMALL = ['fill', 'x2', 'once', 'auto', 'half'];
+/* A 4K picture in full screen on Samsung's player is placed the way the small one is: FULL_SCREEN, then the rect, in 1920x1080 as Samsung
+ * documents. Until 3.11.1 it was LETTER_BOX like the others, and a setting ("fix 4K picture", prefs.uhdFix) sent the rect in 3840x2160 once
+ * the channel played: on the owner's TV that is the top left quarter of the picture at twice its size. That setting is gone and an old "on" is
+ * not looked at. For a TV that differs, the menu in full screen (yellow) goes to the next way and keeps it for 4K:
+ *   fill: FULL_SCREEN, then the rect            box: the rect, then LETTER_BOX (3.9.2 - 3.11.1)
+ *   x2: as fill, in 3840x2160 once it plays     auto: the rect, then AUTO_ASPECT_RATIO */
+var BIG = ['fill', 'box', 'x2', 'auto'];
 
 /* ---- HLS quality (variant playlists) ---- */
 var Quality = {
@@ -457,8 +464,10 @@ var Player = {
   },
   /* is it a 4K channel: by the picture's size once it plays; before, by its size the last time or by its name */
   _big: {},
-  uhd: function () { var c = S.playing || {}; return this.vw ? this.vw >= 2560 : this._big[c.id] !== undefined ? this._big[c.id] : /\b(?:4k|uhd|2160p?)\b/i.test(c.name || ''); },
+  uhd: function () { var c = S.playing || {}; return this.vw ? this.vw >= 2560 : this.opts && this.opts.vod ? false : this._big[c.id] !== undefined ? this._big[c.id] : /\b(?:4k|uhd|2160p?)\b/i.test(c.name || ''); },
   small: function () { return SMALL[Store.get(this.uhd() ? 'smU' : 'smH', 0)] || 'fill'; },
+  big: function () { return BIG[Store.get('fuU', 0)] || 'fill'; },
+  bigWay: function (next) { var n = Store.get('fuU', 0); if (next) { n = (n + 1) % BIG.length; Store.set('fuU', n); this.applyAspect(); } return [n + 1, BIG.length]; },
   vw: 0, vh: 0,
   /* the playing video's real size, known once it plays; the picture is set again with it (some TVs only place a 4K picture
    * right when the rect comes after the 4K decoder has started) */
@@ -481,30 +490,34 @@ var Player = {
   /* screen fit: fit / stretch / zoom(crop) / forced 16:9, 4:3, 21:9 — AVPlay display mode or <video> object-fit */
   /* the picture on Samsung's player: only the three display modes Samsung documents (LETTER_BOX, FULL_SCREEN,
    * AUTO_ASPECT_RATIO; the old "CROPPED_FULL" is not one of them), rects in 1920x1080 as documented. Samsung's player cannot
-   * crop for apps (setVideoRoi is for signage only), so "zoom" becomes "fill" there. uhdFix: for a TV that draws a 4K stream
-   * in a quarter of the screen, the full screen's rect is sent in 3840x2160 for 4K video (a setting, off by default).
+   * crop for apps (setVideoRoi is for signage only), so "zoom" becomes "fill" there. 4K in full screen: see BIG.
    * Order: FULL_SCREEN before the rect, LETTER_BOX after it - so LETTER_BOX never meets a small rect. */
   applyAspect: function () {
-    var r = this.rect, a = Prefs.aspect || 'fit', tv = isTizenAV(), small = tv && r !== FULL, x = r.x, y = r.y, w = r.w, h = r.h, fw, fh, ar, q;
+    var r = this.rect, a = Prefs.aspect || 'fit', tv = isTizenAV(), small = tv && r !== FULL, big = tv && !small && this.uhd(), way = small ? this.small() : big ? this.big() : '', x = r.x, y = r.y, w = r.w, h = r.h, fw, fh, ar, q;
     if (tv && a === 'zoom') a = 'fill';
     ar = ASPR[a];
     if (small && !ar && a !== 'fill' && this.vw && this.vh) { q = this.vw / this.vh; if (q > 1.9 || (q > 1.28 && q < 1.4 && this.vw !== 1440)) ar = q; }   // "fit" in the small window, which the TV itself would fill: only for shapes that are certain (720x576 can be 4:3 or 16:9)
+    if (big && a === 'fit' && (way === 'fill' || way === 'x2') && this.vw && this.vh) { q = this.vw / this.vh; if (Math.abs(q - 16 / 9) > 0.02) ar = q; }   // a 4K film in its own shape, not stretched
     if (ar) { fw = Math.min(r.w, r.h * ar); fh = fw / ar; w = Math.round(fw); h = Math.round(fh); x = r.x + Math.round((r.w - w) / 2); y = r.y + Math.round((r.h - h) / 2); }
     if (this.av) {
       if (!this.active) return;
-      var self = this, way = small ? this.small() : '', live = this.st !== 'IDLE', k = 1, m;
+      var self = this, live = this.st !== 'IDLE', k = 1, m;
       if (way === 'once' && live) return;
       if (small) { m = way === 'auto' ? 'AUTO_ASPECT_RATIO' : 'FULL_SCREEN'; if (way === 'x2' && live && this.vw >= 2560) k = 2; if (way === 'half') { x = Math.round(x / 2); y = Math.round(y / 2); } }
-      else { m = tv ? (a === 'auto' ? 'AUTO_ASPECT_RATIO' : a === 'fit' ? 'LETTER_BOX' : 'FULL_SCREEN') : (a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO'); if (tv && Prefs.uhdFix && this.vw >= 2560) k = 2; }
+      else { m = tv ? (a === 'auto' || (big && a === 'fit' && way === 'auto') ? 'AUTO_ASPECT_RATIO' : a === 'fit' && (!big || way === 'box') ? 'LETTER_BOX' : 'FULL_SCREEN') : (a === 'fill' || ar ? 'FULL_SCREEN' : a === 'zoom' ? 'CROPPED_FULL' : 'AUTO_ASPECT_RATIO'); if (big && way === 'x2' && live && this.vw >= 2560) k = 2; }
       this.avDo('aspect', function () {
-        var av = webapis.avplay, how = '';
+        var av = webapis.avplay, how = '', at = [x, y, w, h, k].join(' ');
         function mode() { try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_' + m); } catch (e1) { if (small) return; m = 'LETTER_BOX'; try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX'); } catch (e3) {} } }
         function place() {
           if (k > 1) { try { av.setDisplayRect(x * k, y * k, w * k, h * k); how = '×2'; } catch (e) { how = '×2 ✗'; } }
           if (how !== '×2') { try { av.setDisplayRect(x, y, w, h); } catch (e0) { how = '✗'; } }
         }
-        if (tv && m === 'FULL_SCREEN') { mode(); place(); } else { place(); mode(); }
-        Diag.disp = w + '×' + h + (x || y ? ' @' + x + ',' + y : '') + '  ·  ' + m + (self.vw ? '  ·  ' + self.vw + '×' + self.vh : '') + (how ? '  ·  ' + how : '') + (small ? '  ·  ' + (SMALL.indexOf(way) + 1) + '/' + SMALL.length : '');
+        if (tv && m === 'FULL_SCREEN') {
+          mode(); if (big && live && self._sent === at) { try { av.setDisplayRect(x * k, y * k, w * k - 2, h * k - 2); } catch (e4) {} }   // the same rect as before the TV knew that the picture is 4K: it may skip an equal one, so it gets another one first
+          place();
+        } else { place(); mode(); }
+        self._sent = at;
+        Diag.disp = w + '×' + h + (x || y ? ' @' + x + ',' + y : '') + '  ·  ' + m + (self.vw ? '  ·  ' + self.vw + '×' + self.vh : '') + (how ? '  ·  ' + how : '') + (small ? '  ·  ' + (SMALL.indexOf(way) + 1) + '/' + SMALL.length : big ? '  ·  4K ' + (BIG.indexOf(way) + 1) + '/' + BIG.length : '');
       });
     } else {
       vid.style.objectFit = a === 'fill' || ar ? 'fill' : a === 'zoom' ? 'cover' : 'contain';
@@ -588,7 +601,7 @@ var Player = {
   },
   _open: function (url, h, opts, gen) {
     if (this.av && this._sk) { this._openQ = { url: url, h: h, opts: opts, gen: gen }; return; }   // the last movie is still seeking: open right after it
-    var self = this; this.url = url; url = vpnWrap(url); this.vw = this.vh = 0; this._vsz = 0;
+    var self = this; this.url = url; url = vpnWrap(url); this.vw = this.vh = 0; this._vsz = 0; this._sent = '';
     function ok() { return gen === self.gen; }
     function end() { if (!ok()) return; if (h.onEnd) h.onEnd(); else h.onError('ended'); }
     Diag.opens++; if (Diag.cur) { Diag.cur.tOpen = Date.now(); Diag.cur.proto = Diag.proto(this.url); }

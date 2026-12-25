@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-25 · version 3.11.1
+Last update: 2026-12-25 · version 3.11.2
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,20 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.11.2 (2026-12-25)
+
+- "The 4K channel zooms by itself" (the owner, with two photos): the TV showed the top left quarter of the picture at twice its size.
+  That is what the setting "Fix 4K picture" (3.8.5, for the quarter-screen picture of 3.8.4) does on his TV: it sent the rect in
+  3840x2160 as soon as the size of the video was known, 0.4 s after the first picture, and Samsung counts rects in 1920x1080. Whether
+  the setting was on is not known from the photos; it is the only place in the app that doubles the rect.
+- The setting is gone, and an old "on" is not looked at. A 4K picture in full screen is placed the way the small one is: FULL_SCREEN,
+  then the rect in 1920x1080 (a film in another shape gets its own rect). After the first picture the rect is sent again, and when it is
+  the same one, a slightly smaller one goes first, for a TV that skips an equal rect.
+- For a TV that differs: playback options in full screen (yellow key) → "Another way to show it (1 of 4)", only while 4K plays. The menu
+  stays open, so the picture beside it shows what each way does; the way is kept for 4K (`fuU`).
+- Simulator: a TV that takes a 3840x2160 rect shows the picture cut, and that counts as a fault in every scenario. 3.11.1 with the old
+  setting on fails it the way the owner described (whole at first, cut after the first picture); 3.11.2 passes.
 
 ## Done in 3.11.1 (2026-12-25)
 

@@ -22,14 +22,18 @@
   /* what the viewer sees. A 2020 TV (TU7000, Tizen 5.5): LETTER_BOX in a window smaller than the screen shows no picture while the
    * sound plays (reported for UN55TU7000 in teng-lin/nsh-platform-tizen). sim.tizen9: LETTER_BOX set after a small rect puts the rect
    * back to the whole screen (reported for Tizen 9 in NuvioMedia/NuvioTVSmart #1914). Checked shortly after each change: an app that
-   * leaves the picture like that is reported as a violation */
-  sim.tizen9 = !!C.tizen9;
+   * leaves the picture like that is reported as a violation.
+   * sim.uhdRects: the TV takes a rect of 3840x2160. The owner's TV does, and then shows the top left quarter of the picture at twice its
+   * size (his photos of 2026-12-25): "cut". sim.plane4k: a TV that places 4K in 3840x2160 (his photo of 3.8.4: a quarter of the screen) */
+  sim.tizen9 = !!C.tizen9; sim.plane4k = false;
   sim.shows = function () {
     if (sim.state !== 'PLAYING' && sim.state !== 'PAUSED' && sim.state !== 'READY') return 'nothing plays';
     if (sim.rect !== '0,0,1920,1080' && sim.rect !== '0,0,3840,2160' && /LETTER_BOX/.test(sim.mode)) return 'sound only (letter box in a small window)';
-    var r = sim.rect.split(',').map(Number); return r[0] >= 1920 && !sim.uhdRects ? 'off the screen' : sim.rect;
+    var r = sim.rect.split(',').map(Number); if (r[0] >= 1920 && !sim.uhdRects) return 'off the screen';
+    if (sim.plane4k && sim.video.w >= 2560) return r.map(function (v) { return v / 2; }).join(',');
+    return r[0] + r[2] > 1920 || r[1] + r[3] > 1080 ? 'cut: ' + Math.round(192000 / r[2]) + '% of the width, enlarged' : sim.rect;
   };
-  function look() { clearTimeout(look.t); look.t = setTimeout(function () { var w = sim.shows(); if (/sound only|off the/.test(w)) sim.viol.push({ fn: 'picture not visible: ' + w + ' ' + sim.rect, state: sim.state, t: now() }); }, 60); }
+  function look() { clearTimeout(look.t); look.t = setTimeout(function () { var w = sim.shows(); if (/sound only|off the|cut:/.test(w)) sim.viol.push({ fn: 'picture not ' + (/cut/.test(w) ? 'whole: ' : 'visible: ') + w + ' ' + sim.rect, state: sim.state, t: now() }); }, 60); }
   function now() { return performance.now(); }
   function busy(ms) { var e = now() + ms; while (now() < e) { /* the real calls are synchronous */ } }
   function rec(ev, x) { sim.log.push({ ev: ev, t: now(), url: sim.url, x: x }); sim.counts[ev] = (sim.counts[ev] || 0) + 1; if (sim.log.length > 4000) sim.log.splice(0, 1000); }

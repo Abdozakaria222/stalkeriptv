@@ -1,4 +1,4 @@
-# Testing matrix — 3.11.1
+# Testing matrix — 3.11.2
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -148,6 +148,20 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
 
+## 4K in full screen (3.11.2)
+
+`display` in `tv/test/run.js`. The simulated TV takes a rect of 3840x2160 and then shows the top left quarter of the picture, as in the
+owner's photos; a second kind of TV places 4K in 3840x2160 (the quarter-screen picture of his photo of 3.8.4).
+
+| Test | Result | Status |
+|---|---|---|
+| 3.11.1 with "Fix 4K picture" on: a 4K channel opened in full screen | whole, then cut (50% of the width) after the first picture: fault reproduced | simulated |
+| 3.11.2, the same TV and saved settings: opened in full screen / after the first picture / list / full screen again | whole in all four | simulated |
+| A TV that places 4K in 3840x2160: the new line of the playback options | whole on the third way; kept; the next 4K channel is whole, an HD channel is not touched | simulated |
+| 4K films in other shapes (4096x2160, 3840x1600, 4:3) | their own shape, not stretched | simulated |
+| HD and SD channels | LETTER_BOX as before | simulated |
+| 4K on the UA43TU7000 with 3.11.2 | — | not tested by the developer |
+
 ## Backgrounds of the looks on the TV (3.11.1)
 
 On a Samsung TV the player's `<object>` is a hole over the whole screen. The test pictures now have it opaque and black outside the
@@ -240,5 +254,5 @@ whole screen).
 | Full screen: fit / auto / fill / zoom / 16:9 / 4:3 / 21:9 | LETTER_BOX / AUTO_ASPECT_RATIO / FULL_SCREEN / FULL_SCREEN / full rect / 240,0,1440,1080 / 0,129,1920,823 | simulated |
 | Undocumented display modes sent | 0 | simulated |
 | Rect sent per channel change | 2 (at open, again after the first picture with the real size) | simulated |
-| 4K fix on, TV refuses a 3840x2160 rect / takes it | normal rect kept / 0,0,3840,2160 | simulated |
+| 4K fix on, TV refuses a 3840x2160 rect / takes it (the setting is gone since 3.11.2) | normal rect kept / 0,0,3840,2160 | simulated |
 | The quarter-screen 4K picture on the UA43TU7000 | — | not tested by the developer |
