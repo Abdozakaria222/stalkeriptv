@@ -1,4 +1,4 @@
-# Testing matrix — 3.10.0
+# Testing matrix — 3.11.0
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -147,6 +147,37 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Sent to the cache: public picture server / the account's own server / address with a login / with the account's user name / its password (other case) / its MAC (encoded) / home-network address / user name before the host | yes / no / no / no / no / no / no / no | simulated |
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
+
+## Seven looks (3.11.0)
+
+`skins` in `tv/test/run.js` goes through the six looks with real key presses, each in Arabic and in English. `tv/test/audit.js` looks
+at the letters themselves on every screen. The TV's engine: the same pages in Chromium 69 (Electron 4), which is the version in
+Tizen 5.5, with a stand-in for the player.
+
+| Test | Result | Status |
+|---|---|---|
+| Update from a version without looks | the original look | simulated |
+| Original, Night, Bars, Poster against 3.10.0: 39 screens each in Arabic and in English | same pixels, except the page where the look is chosen (and QR codes, port numbers, the spinner) | compared |
+| Choosing each look with the arrows on the list; the large picture beside it follows; restart; an unknown name in the settings | applied at once, ticked and kept; unknown = original | simulated |
+| Home screens: everything can be reached with the arrows; in Glass, Marble and Silk they go the way they point or stay | yes / yes | simulated |
+| Silk: from the open section to its prints and back | back on the same section | simulated |
+| Film page: down and up between the rows of buttons; a series: buttons > seasons > episodes and back | a row at a time, in every look | simulated |
+| Small picture: rect sent to the player = the open place in the page, nothing over it, also after full screen | yes, each look and language | simulated |
+| Small picture: the inner edge of the frame round it = the picture's edge; the round corners of Glass | exact (4 and 12 px off in English before the fix) | simulated |
+| Settings: the chosen row stays clear of the edge and of the fade | yes | simulated |
+| Cut or overlapping texts, 28 screens per look and language | 0 | simulated |
+| Long names, 10 accounts, an account with nothing in it, a phone of 2400x1080 | what does not fit ends with "…"; nothing runs over another text | simulated |
+| JavaScript errors, AVPlay calls in a wrong state | 0 / 0 | simulated |
+| 14 changes of the look with key presses: DOM nodes, listeners, memory | +16 / +0 / +0.2 MB | simulated |
+| One step down in the channel list (script + layout, desktop) | original 0.5 ms, the others 0.6 - 1.3 ms | simulated |
+| Glass, Marble, Silk in Chromium 69: 13 screens each in Arabic and in English | no errors; same layout as in a new Chromium | compared by eye |
+| ... the place of the small picture is see-through there | all of it (Marble's brass edge covers 3 px on purpose) | measured |
+| Glass, Marble, Silk in Chromium 61: 12 screens each in Arabic | no errors | compared by eye |
+| Chromium 56 (Tizen 4) | the old engine did not start on the developer's machine | not tested |
+| Stalker and M3U accounts: home, live, a film, a series | pass in the three new looks | simulated |
+| Android page with a finger: every tile of the home screen, channels, categories, search, small picture, library, playing, settings, all seven looks | pass in Glass, Marble and Silk, Arabic and English | Android page in Chromium with a stand-in for the native player |
+| Windows: the real `pc/StalkerTV.py` server, seven looks, 71 fonts and pictures | all load | PC server (on Linux) |
+| The looks on the UA43TU7000, on a phone and on a Windows PC | — | not tested by the developer |
 
 ## Looks of the app (3.10.0)
 

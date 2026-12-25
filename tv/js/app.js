@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.10.0';
+var VER = '3.11.0';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -377,7 +377,7 @@ document.documentElement.classList.toggle('perf', !!Prefs.perf);
 /* ---- the look (Settings): 'classic' is the original one, the others are css/skins.css + js/skins.js. Here is only what must be known
  * before the first screen: the classes on <html> and where the small picture of the channel list is (x, y, w, h in Arabic, mirrored in
  * English; the classic look keeps its list on the left in both) ---- */
-var SKINS = ['classic', 'night', 'bars', 'poster'], SPOT = { night: [96, 150, 960, 540], bars: [64, 72, 992, 558], poster: [108, 84, 960, 540] };
+var SKINS = ['classic', 'night', 'bars', 'poster', 'glass', 'marble', 'silk'], SPOT = { night: [96, 150, 960, 540], bars: [64, 72, 992, 558], poster: [108, 84, 960, 540], glass: [64, 64, 1088, 612], marble: [96, 92, 1024, 576], silk: [100, 96, 1024, 576] };
 function skinId() { return SKINS.indexOf(Prefs.skin) > 0 ? Prefs.skin : ''; }
 function placePrev() {
   var p = SPOT[skinId()] || [970 + CW - 1920, 0, 950, 534];
@@ -1971,7 +1971,7 @@ var T = window.__tv = {
   scale: function () { return SCALE; }, cw: function () { return CW; }, scrollLive: scrollLive, tapLive: tapLive, swipeLive: swipeLive, handleKey: handle, hasAV: hasAV, engineMode: engineMode, engineIsAV: engineIsAV, applyEngine: applyEngine, getLang: function () { return lang; }, setLang: function (l) { lang = l; Store.set('lang', l); applyLang(); },
   loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null,
   SKINS: SKINS, skinId: skinId, applySkin: applySkin, PREV: PREV, em: em, focusAt: function () { return chList ? chList.focus : 0; },
-  live: { ev: evHtml, isFav: isFav, favCount: favCount, rowEpg: rowEpg, fresh: epgFresh, hm: fmtTime, genre: genreName },
+  live: { ev: evHtml, isFav: isFav, favCount: favCount, rowEpg: rowEpg, epg: epgFetch, now: epgNow, pct: pbPct, fresh: epgFresh, hm: fmtTime, genre: genreName },
   epgRows: function () { if (S.screen === 'browse' && chList) { chList.clear(); chList.render(); renderNow(); } },
   VER: VER, Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null, AccMeta: AccMeta, hashStr: hashStr, mask: mask, makeClient: makeClient, fetchLive: fetchLive,
   setForm: function (f) { F = f; }

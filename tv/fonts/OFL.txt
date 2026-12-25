@@ -6,6 +6,11 @@ IBM Plex Sans Arabic: Copyright 2019 IBM Corp. All rights reserved.
 IBM Plex Mono: Copyright 2017 IBM Corp. All rights reserved.
 Lalezar: Copyright 2015 The Lalezar Project Authors (https://github.com/BornaIz/Lalezar)
 Vazirmatn: Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
+Zain: Copyright 2024 The Zain Project Authors (https://github.com/googlefonts/zain)
+Reem Kufi: Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi)
+Almarai: Copyright (c) 2019 by Almarai. All rights reserved.
+Aref Ruqaa: Copyright 2015-2021 The Aref Ruqaa Project Authors (https://github.com/alif-type/aref-ruqaa), with Reserved Font Name EURM10.
+El Messiri: Copyright 2015 The El Messiri Project Authors (https://github.com/Gue3bara/El-Messiri)
 
 Change made here: in lalezar-la-400.woff2 the character "…" (U+2026) was taken out, because that font draws it as a single dot.
 

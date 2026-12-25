@@ -401,7 +401,7 @@ function prefetch() {
 }
 function hubKey(k) {
   if (k === 'back') { T.showAccounts(S.acc && S.acc.id); return; }
-  if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { Nav.move(k); return; }
+  if (k === 'left' || k === 'right' || k === 'up' || k === 'down') { if (!look() || !look().move(k)) Nav.move(k); return; }
   if (k !== 'ok' || !Nav.cur) return;
   var a = Nav.cur.getAttribute('data-act');
   if (a === 'live') T.enterLive();
@@ -412,6 +412,7 @@ function hubKey(k) {
   else if (a === 'accounts') T.showAccounts(S.acc.id);
   else if (a === 'resume') { var e = Hist.find(Nav.cur.getAttribute('data-key')); if (e) resumeEntry(e); }
   else if (a === 'title' && look()) { var ti = look().item(Nav.cur.getAttribute('data-key')); if (ti) openDetail(ti, { from: 'hub' }); }
+  else if (a === 'chan' && look()) { var ck = Nav.cur.getAttribute('data-key'), ch = S.channels.filter(function (c) { return String(c.id) === ck; })[0]; if (ch) { S.pendingCh = ch.id; T.enterLive(); } }
 }
 
 /* ======================================================================
@@ -816,6 +817,12 @@ function paintDetail() {
   var sc = s.querySelector('.dsc');
   if (sc) { var top = Dt.ei * 108, vh = epView(); if (top < Dt.sy) Dt.sy = top; else if (top + 100 > Dt.sy + vh) Dt.sy = look() ? top + 108 - Math.floor((vh + 8) / 108) * 108 : top + 100 - vh; if (Dt.sy < 0) Dt.sy = 0; sc.style.transform = 'translateY(' + (-Dt.sy) + 'px)'; }
 }
+/* a look may lay the buttons in rows, or one under the other: up and down go to the next row */
+function btnRow(d) {
+  var l = document.querySelectorAll('#s-detail .dbtn'), c = l[Dt.bi], i, y, by = 1e9, b = -1; if (!c) return false;
+  for (i = 0; i < l.length; i++) { y = (l[i].offsetTop - c.offsetTop) * d; if (y > c.offsetHeight / 2 && y < by - 4) { by = y; b = i; } }
+  if (b < 0) return false; Dt.bi = b; paintDetail(); return true;
+}
 function detailKey(k) {
   var it = Dt.it, btns = $('#s-detail').__btns || [];
   if (k === 'back') { backFromDetail(); return; }
@@ -823,6 +830,7 @@ function detailKey(k) {
   var isS = it.kind === 'series' && Dt.seasons.length;
   if (Dt.zone === 'btns') {
     if (k === 'left' || k === 'right') { Dt.bi = Math.max(0, Math.min(Dt.bi + btnStep(k), btns.length - 1)); paintDetail(); }
+    else if ((k === 'down' || k === 'up') && btnRow(k === 'down' ? 1 : -1)) { /* done */ }
     else if (k === 'down' && isS) { Dt.zone = 'seas'; paintDetail(); }
     else if (k === 'ok') {
       var a = btns[Dt.bi] && btns[Dt.bi].a;
@@ -1209,20 +1217,22 @@ function openLangPick() {
 }
 function settingsScroll() {
   var c = Nav.cur, sin = $('#sbox') && $('#sbox').firstChild; if (!c || !sin) return;
-  var top = c.offsetTop, vh = 790; if (top < St.sy + 60) St.sy = Math.max(0, top - 80); else if (top + c.offsetHeight > St.sy + vh) St.sy = top + c.offsetHeight - vh + 30;
-  sin.style.transform = 'translateY(' + (-St.sy) + 'px)'; var d = $('#sdesc'); if (d) d.textContent = c.getAttribute('data-desc') || '';
+  var g = T.Skin && T.Skin.mat() ? 84 : 0, top = c.offsetTop + (g && sin.offsetTop), vh = 790;       // those looks fade the last row away: the chosen one keeps clear of the edge
+  if (top < St.sy + 60) St.sy = Math.max(0, top - 80); else if (top + c.offsetHeight + g > St.sy + vh) St.sy = top + c.offsetHeight - vh + (g || 30);
+  sin.style.transform = 'translateY(' + (-St.sy) + 'px)'; sin.parentNode.classList.toggle('sc', St.sy > 0); var d = $('#sdesc'); if (d) d.textContent = c.getAttribute('data-desc') || '';
 }
-/* choosing the look: four cards with a picture each; OK changes the whole app at once */
+/* choosing the look: the names in a column and a picture of the one you stand on; OK changes the whole app at once */
 function openSkins(pref) {
   St.sk = true; St.dg = false; St.vpn = false; St.os = false; St.pick = false; go('settings'); T.applyLang(); var s = $('#s-settings'), cur = T.skinId() || 'classic';
-  s.innerHTML = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('skin')) + '</div><div class="skgrid">' + T.SKINS.map(function (x) {
-    return '<div class="skc f' + (x === cur ? ' cur' : '') + '" data-act="' + x + '"><img alt="" src="img/skin-' + x + '.jpg"><span class="skn">' + esc(t('sk_' + x)) + '</span><span class="skd">' + esc(t('skd_' + x)) + '</span>' + (x === cur ? '<b class="skon">✓</b>' : '') + '</div>';
-  }).join('') + '</div>' + T.hintBar([['', 'OK', t('skinPick')], ['', '⟲', t('back')]]);
-  Nav.init(s, '[data-act="' + (pref || cur) + '"]');
+  s.innerHTML = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('skin')) + '</div><div class="skl">' + T.SKINS.map(function (x) {
+    return '<div class="srow f' + (x === cur ? ' cur' : '') + '" data-act="' + x + '"><span class="skt"><b>' + esc(t('sk_' + x)) + '</b><i>' + esc(t('skd_' + x)) + '</i></span>' + (x === cur ? '<em class="skon">✓</em>' : '') + '</div>';
+  }).join('') + '</div><div class="skp"><img alt=""></div>' + T.hintBar([['', 'OK', t('skinPick')], ['', '⟲', t('back')]]);
+  Nav.init(s, '.skl [data-act="' + (pref || cur) + '"]'); skinShow();
 }
+function skinShow() { var im = $('#s-settings .skp img'); if (im && Nav.cur) im.src = 'img/skin-' + Nav.cur.getAttribute('data-act') + '.jpg'; }
 function skinKey(k) {
   if (k === 'back') { St.sk = false; openSettings('skin'); return; }
-  if (k === 'up' || k === 'down' || k === 'left' || k === 'right') { Nav.move(k); return; }
+  if (k === 'up' || k === 'down') { Nav.move(k); skinShow(); return; }
   if (k === 'ok' && Nav.cur) { var id = Nav.cur.getAttribute('data-act'); Prefs.skin = id; T.savePrefs(); T.applySkin(); T.Skin.fonts(); openSkins(id); toast(t('skin') + ': ' + t('sk_' + id), 1800); }
 }
 function settingsKey(k) {
@@ -1443,8 +1453,8 @@ T.scrollMedia = function (el, dx, dy, axis) {
     var box = $('#sbox'), sin = box && box.firstChild;
     if (!sin || !up(el, '#sbox', null)) return false;
     if (axis !== 'y') return true;
-    var smax = Math.max(0, sin.scrollHeight - box.clientHeight + 40);
-    St.sy = clampN(St.sy - dy, 0, smax); sin.style.transition = 'none'; sin.style.transform = 'translateY(' + (-St.sy) + 'px)';
+    var smax = Math.max(0, sin.scrollHeight - box.clientHeight + (T.Skin && T.Skin.mat() ? 84 : 40));
+    St.sy = clampN(St.sy - dy, 0, smax); box.classList.toggle('sc', St.sy > 0); sin.style.transition = 'none'; sin.style.transform = 'translateY(' + (-St.sy) + 'px)';
     clearTimeout(scrollMedia.st); scrollMedia.st = setTimeout(function () { sin.style.transition = ''; }, 300);
     return true;
   }

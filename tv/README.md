@@ -128,6 +128,16 @@ node tv/test/run.js <مجلد نسخة مفكوكة> after out.json
 - الخطوط جوه الملف (`fonts/`، رخصة SIL OFL)، فحجم الـ wgt بقى 1.1 ميجا.
 - الاختبار في `test/run.js` اسمه `skins`، و`test/audit.js` بيدوّر على أي كلام مقصوص أو راكب على كلام تاني.
 
+## 3.11.0
+
+تلات أشكال جديدة في «شكل البرنامج»: زجاج (النيل وقت الغروب ورا زجاج)، رخام (رخام أخضر ونحاس زي سينمات زمان)، حرير (ساتان لؤلؤي وخط
+رقعة). كده بقوا سبعة مع الأصلي. بعد التحديث مفيش حاجة بتتغيّر لحد ما تختار، والأشكال القديمة زي ما هي.
+
+- صفحة الاختيار بقت قايمة، وجنبها صورة كبيرة للشكل اللي واقف عليه. OK بيطبّقه على طول.
+- في الأشكال التلاتة الأسهم في الشاشة الرئيسية بتروح للي قدامها بالظبط أو تفضل مكانها، وفي صفحة الفيلم فوق وتحت بينقلوا بين صفين الزراير.
+- اتجرّبوا على نفس إصدار المتصفح اللي في الشاشة (Chromium 69) وعلى أقدم منه (61).
+- الخطوط الجديدة (Zain وReem Kufi وAlmarai وAref Ruqaa وEl Messiri) والرسومات جوه الملف، فحجم الـ wgt بقى 2.7 ميجا.
+
 Credits: TV data and images by [TVmaze](https://www.tvmaze.com) (CC BY-SA). Title data and posters from Cinemeta / metahub
 (Stremio), Wikipedia and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB (only with the
 owner's own key; an app given to the public also has to show the TMDB logo).

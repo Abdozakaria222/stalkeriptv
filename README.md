@@ -24,7 +24,7 @@ Each card shows the type, ★ for the default account and the last connection / 
 
 ## Looks
 
-Settings → Look of the app: Original (default), Night, Bars, Poster. The choice is applied at once and kept with the settings.
+Settings → Look of the app: Original (default), Night, Bars, Poster, Glass, Marble, Silk. The choice is applied at once and kept with the settings.
 Fonts: `tv/fonts` (SIL Open Font License, see `tv/fonts/OFL.txt`).
 
 ## Data and backup

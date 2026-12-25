@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-25 · version 3.10.0
+Last update: 2026-12-25 · version 3.11.0
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,26 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.11.0 (2026-12-25)
+
+- Three more looks, asked for by the owner after he saw their pictures ("add the three and leave me free to choose among the six"):
+  **Glass** (`glass`: frosted panes over the Nile at dusk), **Marble** (`marble`: green marble, brass, arches) and **Silk**
+  (`silk`: pearl satin, ruqaa writing, a ribbon for what is chosen). With Original, Night, Bars and Poster there are seven. Nothing
+  changes after an update until another look is chosen; the four earlier looks are the same pixel for pixel, apart from the page
+  where the look is chosen.
+- That page is a list now, with a large picture of the look you stand on beside it. OK applies it at once.
+- The three share the pages of the live list, the title and the settings (`mat()` in `js/skins.js`) and differ in their home
+  screens. Frames, plates and ribbons are 9-slice pictures (`border-image`), so they fit any size. Real blur does not exist on TVs
+  before Chromium 76, so the glass shows a blurred copy of the wallpaper, or of the title's picture drawn small on a canvas.
+- Their home screens have their own arrows (`move()` in `js/skins.js`): to what lies straight ahead, or nowhere. On a film's page,
+  where a look has the buttons in rows (Bars too), up and down go between the rows.
+- Settings: in these looks the row that does not fit whole fades away, and the chosen row stays clear of the edge.
+- Checked in the browser engine of the owner's TV (Chromium 69, from Electron 4) and in Chromium 61, not only in a new one. Found
+  there and fixed: the frame round the small picture was not drawn, and the ruqaa font's spaces were too wide.
+- New fonts: Zain, Reem Kufi, Almarai, Aref Ruqaa, El Messiri (SIL Open Font License, `tv/fonts/OFL.txt`). The pictures are our own
+  drawings. The `.wgt` grew from 1.1 MB to 2.7 MB.
+- Windows version: `.webp` pictures are sent with their own type.
 
 ## Done in 3.10.0 (2026-12-25)
 

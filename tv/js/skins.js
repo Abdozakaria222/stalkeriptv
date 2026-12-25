@@ -2,6 +2,9 @@
  *   night   a dark room: black, large type, and only the chosen thing is lit
  *   bars    the TV test card: every section has its own colour and keeps it on all its screens
  *   poster  old cinema: posters on the wall, tickets as buttons
+ *   glass   frosted glass over the Nile at dusk; what you choose is a clear white slab
+ *   marble  a cinema palace of the thirties: green marble, inlaid brass, arches; what you choose is a brass plate
+ *   silk    pearl satin and ruqaa writing; what you choose is a satin ribbon
  * css/skins.css holds the styles. Here is what needs other markup than the classic look: the home screen, the live list, the title's
  * page (names that are made to fit, without the "EN - ... FHD" around them) and the frame around the small live picture.
  * The ids, data-act values and keys are the same as in the classic look, so the rest of the app works without knowing about looks.
@@ -11,15 +14,19 @@
 var T = window.__tv, M = T.M, S = T.S, Store = T.Store, Nav = T.Nav, L = T.live, esc = T.esc, el = T.el, t = T.t, $ = T.$, html = document.documentElement;
 (function () {
   var AR = {
-    skin: 'شكل البرنامج', skinNote: 'أربع أشكال للبرنامج كله. تقدر تبدّل بينهم في أي وقت، وحساباتك ومفضلتك زي ما هي.', skinPick: 'اختيار',
-    sk_classic: 'الأصلي', sk_night: 'ليل', sk_bars: 'أشرطة', sk_poster: 'أفيش',
+    skin: 'شكل البرنامج', skinNote: 'سبع أشكال للبرنامج كله. تقدر تبدّل بينهم في أي وقت، وحساباتك ومفضلتك زي ما هي.', skinPick: 'اختيار',
+    sk_classic: 'الأصلي', sk_night: 'ليل', sk_bars: 'أشرطة', sk_poster: 'أفيش', sk_glass: 'زجاج', sk_marble: 'رخام', sk_silk: 'حرير',
     skd_classic: 'الكحلي والسماوي', skd_night: 'أسود هادي، واللي واقف عليه بينوّر', skd_bars: 'لون ثابت لكل قسم', skd_poster: 'أفيشات سينما وتذاكر',
+    skd_glass: 'النيل وقت الغروب ورا زجاج', skd_marble: 'رخام أخضر ونحاس زي سينمات زمان', skd_silk: 'ساتان لؤلؤي وخط رقعة',
+    chT: 'القنوات', newT: 'وصل جديد', favT: 'في المفضلة', until: 'لحد %1',
     ofN: '%1 من %2', left: 'فاضل %1', stopped: 'وقفت عند «%1»', lastChn: 'آخر قناة: %1', resumeAt: 'استكمال من %1', catsT: 'التصنيفات', hubEmpty: 'أهلاً بك', hubEmpty2: 'اللي هتتفرج عليه هيتعلّق هنا',
     acOf: 'حساب %1', setIn: ['الصورة والصوت', 'الترجمة', 'شكل البرنامج', 'النسخة الاحتياطية']
   }, EN = {
-    skin: 'Look', skinNote: 'Four looks for the whole app. Change it whenever you like; your accounts and favorites stay as they are.', skinPick: 'Choose',
-    sk_classic: 'Original', sk_night: 'Night', sk_bars: 'Bars', sk_poster: 'Poster',
+    skin: 'Look', skinNote: 'Seven looks for the whole app. Change it whenever you like; your accounts and favorites stay as they are.', skinPick: 'Choose',
+    sk_classic: 'Original', sk_night: 'Night', sk_bars: 'Bars', sk_poster: 'Poster', sk_glass: 'Glass', sk_marble: 'Marble', sk_silk: 'Silk',
     skd_classic: 'Navy and cyan', skd_night: 'Quiet black; what you choose lights up', skd_bars: 'One colour for each section', skd_poster: 'Cinema posters and tickets',
+    skd_glass: 'The Nile at dusk behind glass', skd_marble: 'Green marble and brass arches', skd_silk: 'Pearl satin and handwriting',
+    chT: 'Channels', newT: 'New', favT: 'In your favorites', until: 'Until %1',
     ofN: '%1 of %2', left: '%1 left', stopped: 'You stopped at “%1”', lastChn: 'Last channel: %1', resumeAt: 'Resume at %1', catsT: 'Categories', hubEmpty: 'Welcome', hubEmpty2: 'What you watch will hang here',
     acOf: 'Account %1', setIn: ['Picture and sound', 'Subtitles', 'Look of the app', 'Backup']
   }, k;
@@ -27,6 +34,7 @@ var T = window.__tv, M = T.M, S = T.S, Store = T.Store, Nav = T.Nav, L = T.live,
 })();
 function id() { return T.skinId(); }
 function on() { return !!id(); }
+function mat() { return id() === 'glass' || id() === 'marble' || id() === 'silk'; }           // the three made of a material share their pages
 function ar() { return T.getLang() === 'ar'; }
 function f1(k, a, b) { return String(t(k)).replace('%1', function () { return a; }).replace('%2', function () { return b; }); }
 function cut(s, n) { s = String(s); if (s.length <= n) return s; var i = s.lastIndexOf(' ', n); return s.slice(0, i > n * .6 ? i : n) + '\u2026'; }     // by hand: in a line of two directions the browser drops the beginning of the name
@@ -68,9 +76,9 @@ function part(d, o) { try { return d.toLocaleDateString(ar() ? 'ar-EG-u-nu-latn'
 function date(d) { return part(d, { weekday: 'long' }) + ' ' + part(d, { day: 'numeric' }) + ' ' + part(d, { month: 'long' }); }
 
 /* ---- big type that fits: the width of a text in em, measured once per text and font ---- */
-var cx = document.createElement('canvas').getContext('2d'), EM = {}, EMN = 0, FONT = { night: '700 100px Alexandria', bars: "700 100px 'IBM Plex Sans Arabic'", poster: '400 100px Lalezar' };
-function wid(s) { var f = FONT[id()], k = f + s; if (EM[k] === undefined) { if (++EMN > 600) { EM = {}; EMN = 0; } cx.font = f; EM[k] = cx.measureText(s).width / 100; } return EM[k]; }
-function one(s, w, max, min) { return Math.max(min, Math.min(max, Math.floor(w / Math.max(0.1, wid(s))))); }        // size for one line
+var cx = document.createElement('canvas').getContext('2d'), EM = {}, EMN = 0, FONT = { night: '700 100px Alexandria', bars: "700 100px 'IBM Plex Sans Arabic'", poster: '400 100px Lalezar', glass: '800 100px Zain', marble: "600 100px 'Reem Kufi'", silk: "700 100px 'Aref Ruqaa'" }, ELM = "700 100px 'El Messiri'";
+function wid(s, f) { f = f || FONT[id()]; var k = f + s; if (EM[k] === undefined) { if (++EMN > 600) { EM = {}; EMN = 0; } cx.font = f; EM[k] = cx.measureText(s).width / 100; } return EM[k]; }
+function one(s, w, max, min, f) { return Math.max(min, Math.min(max, Math.floor(w / Math.max(0.1, wid(s, f))))); }        // size for one line
 function lines(s, em) { var a = String(s).split(/\s+/), n = 1, x = 0, sp = wid('a a') - wid('aa'), i, q; for (i = 0; i < a.length; i++) { q = wid(a[i]); if (x && x + sp + q > em) { n++; x = q; } else x += (x ? sp : 0) + q; if (q > em) n += 9; } return n; }
 function many(s, w, max, min, n) { var p; for (p = max; p > min; p -= 4) if (lines(s, w / p) <= n) return p; return min; }                   // size for up to n lines
 
@@ -96,7 +104,7 @@ function btn(x, fav) {
 /* ======================================================================
  * the title's page: the name made to fit, the text and the episodes in one column
  * ==================================================================== */
-var DW = { night: [1060, 148, 60, 96, 56], bars: [652, 150, 56, 92, 48], poster: [1180, 290, 110, 190, 84] };                     // width, one line max / two lines min, for a series max / min
+var DW = { night: [1060, 148, 60, 96, 56], bars: [652, 150, 56, 92, 48], poster: [1180, 290, 110, 190, 84], glass: [752, 132, 58, 80, 44], marble: [700, 148, 60, 86, 46], silk: [740, 188, 72, 112, 54] };                     // width, one line max / two lines min, for a series max / min
 function title(s, it) {
   var ser = it.kind === 'series', h = s.querySelector('h1'), d = DW[id()], x = h.textContent, col = el('div', 'dcol'), px, two = false, w = id() === 'poster' && ser ? 900 : d[0], max = ser ? d[3] : d[1], min = ser ? d[4] : d[2];
   html.setAttribute('data-dk', ser ? 'series' : 'movie');
@@ -104,10 +112,19 @@ function title(s, it) {
   else { px = one(x, w, max, 40); if (px < min * 1.45) { px = many(x, w, Math.round(max * 0.62), min, 2); two = lines(x, w / px) > 1; } }
   h.style.fontSize = px + 'px'; h.classList.toggle('two', two);
   [].slice.call(s.querySelectorAll('.dinfo,.dseas,.deps')).forEach(function (n) { col.appendChild(n); }); s.insertBefore(col, s.querySelector('.hint'));
+  if (id() === 'glass') { var c = el('canvas', 'fz'); c.width = 160; c.height = 90; col.insertBefore(c, col.firstChild); c.style.left = -col.offsetLeft + 'px'; c.style.top = -col.offsetTop + 'px'; c.style.width = T.cw() + 'px'; }
+}
+/* glass over a picture: the picture itself, drawn tiny and softened step by step, lies in the panel where the panel is (the TV's browser
+ * has no backdrop filter, and a blur filter is slow there) */
+function frost(im) {
+  var c = $('#s-detail .fz'), W = T.cw(), w = im.naturalWidth, h = im.naturalHeight, k, g, i, a = [[16, 9], [40, 23], [80, 45], [160, 90]], t = frost.c = frost.c || [], src = im, r; if (!c || !w || id() !== 'glass') return;
+  g = c.getContext('2d'); if (w < h * 1.1) { g.clearRect(0, 0, 160, 90); return; } k = Math.max(W / w, 1080 / h); r = [(w - W / k) / 2, (h - 1080 / k) / 2, W / k, 1080 / k];
+  try { for (i = 0; i < a.length; i++) { if (i === 3) { g.drawImage(src, r[0], r[1], r[2], r[3], 0, 0, 160, 90); break; } t[i] = t[i] || el('canvas'); t[i].width = a[i][0]; t[i].height = a[i][1]; t[i].getContext('2d').drawImage(src, r[0], r[1], r[2], r[3], 0, 0, a[i][0], a[i][1]); src = t[i]; r = [0, 0, a[i][0], a[i][1]]; } } catch (e) {}
 }
 document.getElementById('s-detail').addEventListener('load', function (e) {          // only a poster was found for the wide picture: shown upright, not blown up
-  var im = e.target, b = im.parentNode; if (on() && b && /\bdback\b/.test(b.className)) { b.classList.toggle('port', im.naturalWidth < im.naturalHeight * 1.1); b.classList.add('got'); }
+  var im = e.target, b = im.parentNode; if (on() && b && /\bdback\b/.test(b.className)) { b.classList.toggle('port', im.naturalWidth < im.naturalHeight * 1.1); b.classList.add('got'); frost(im); }
 }, true);
+document.addEventListener('load', function (e) { if (on() && e.target.parentNode && e.target.parentNode.id === 'dscene') frost(e.target); }, true);   // the pictures of the moving background
 
 /* ======================================================================
  * the live list
@@ -115,16 +132,19 @@ document.getElementById('s-detail').addEventListener('load', function (e) {     
 var GEO = {                                                                          // row height, height of the list, extra height of the chosen channel / category, rows above it
   night: { rh: 72, vh: 778, cv: 764, foc: 130, cf: 44, pin: 3, w: 566, max: 88, min: 32 },
   bars: { rh: 84, vh: 744, cv: 700, foc: 72, cf: 28, pin: 3, w: 540, max: 60, min: 34 },
-  poster: { rh: 80, vh: 746, cv: 680, foc: 106, cf: 40, pin: 3, w: 490, max: 80, min: 34 }
+  poster: { rh: 80, vh: 746, cv: 680, foc: 106, cf: 40, pin: 3, w: 490, max: 80, min: 34 },
+  glass: { rh: 84, vh: 744, cv: 692, foc: 72, cf: 20, pin: 3, w: 470, max: 46, min: 30 },
+  marble: { rh: 90, vh: 690, cv: 650, foc: 60, cf: 20, pin: 2, w: 480, max: 44, min: 28 },
+  silk: { rh: 88, vh: 764, cv: 724, foc: 60, cf: 20, pin: 3, w: 470, max: 48, min: 30 }
 };
 function wide() { return T.cw() - 1920; }                                             // phones wider than 16:9 give the list the extra width
 function pick(r, c, ds) {
   var d = Math.min(3, ds), G = GEO[id()], b; if (r.__k === d) return; r.classList.remove('d' + r.__k); r.classList.add('d' + d);
-  if (d === 0 || r.__k === 0) { b = r.querySelector('b'); if (b) b.style.fontSize = d ? '' : one(b.textContent, G.w + wide(), r.__cat ? Math.round(G.max * 0.72) : G.max, G.min) + 'px'; }
+  if (d === 0 || r.__k === 0) { b = r.querySelector('b'); if (b) b.style.fontSize = d ? '' : one(b.textContent, G.w + wide(), r.__cat && !mat() ? Math.round(G.max * 0.72) : G.max, G.min, id() === 'silk' ? ELM : '') + 'px'; }
   r.__k = d;
 }
 function row(c) {
-  var r = el('div', 'lr'); r.innerHTML = '<span class="ln">' + esc(c.number) + '</span><span class="lt"><b dir="auto">' + esc(c.name) + '</b><em class="ev" dir="auto">' + L.ev(c) + '</em></span><span class="lf">' + (L.isFav(c) ? ic('heart', 26, 1) : '') + '</span>';
+  var r = el('div', 'lr'); r.innerHTML = '<span class="ln">' + esc(c.number) + '</span><span class="lt"><b dir="auto">' + esc(c.name) + '</b><em class="ev" dir="auto">' + L.ev(c) + '</em>' + (mat() ? '<i class="pb"><u style="width:' + L.pct(c).toFixed(0) + '%"></u></i>' : '') + '</span><span class="lf">' + (L.isFav(c) ? ic('heart', 26, 1) : '') + '</span>';
   if (!L.fresh(S.epg[c.id])) L.rowEpg(c, r); return r;
 }
 function cat(c, i) {
@@ -132,22 +152,23 @@ function cat(c, i) {
   r.innerHTML = '<span class="lt"><b dir="auto">' + esc(String(c.title).replace(/^★ /, '')) + '</b></span><span class="lq">' + (c.id === 'fav' ? L.favCount() : c.count) + '</span>'; return r;
 }
 function head(a, n) {                                                                 // the category, the next two, and "12 of 300"
-  var i = S.catIdx, c = S.cats[i], h, tot = S.list.length, at = $('#chBox') && S.zone !== 'cat' ? T.focusAt() + 1 : 0, few = id() === 'bars';
+  var i = S.catIdx, c = S.cats[i], h, tot = S.list.length, at = $('#chBox') && S.zone !== 'cat' ? T.focusAt() + 1 : 0, few = id() === 'bars', j;
   function tab(x, j, cls) { return '<span class="tb ' + cls + '" data-cat="' + j + '" dir="auto">' + esc(x) + '</span>'; }
   function nm(j) { return String(S.cats[j].title).replace(/^★ /, ''); }
   if (S.zone === 'cat') h = tab(t('catsT'), -1, 'on');
   else if (S.query) h = tab(t('results') + ': ' + S.query, -1, 'on');
   else h = c ? tab(nm(i), -1, 'on') + (S.cats[i + 1] ? tab(nm(i + 1), i + 1, '') : '') + (S.cats[i + 2] ? tab(nm(i + 2), i + 2, '') : '') : '';
+  if (mat() && c && S.zone !== 'cat' && !S.query) for (j = i + 3; j < i + 6 && S.cats[j]; j++) h += tab(nm(j), j, '');
   if (a.__h !== h) { a.__h = h; a.innerHTML = h; while (a.children.length > 1 && a.scrollWidth > a.clientWidth + 2) a.removeChild(a.lastChild); }   // only whole names of the next categories
   n.textContent = S.zone === 'cat' ? (few ? i + 1 + '/' + S.cats.length : f1('ofN', i + 1, S.cats.length)) : tot ? (few ? at + '/' + tot : f1('ofN', at, tot)) : '';
 }
 function hm(x) { return L.hm(x); }
 function now(box, c, cur, up) {
   var n = Date.now() / 1000, span = cur && cur.stop > cur.start, pct = span ? Math.max(0, Math.min(100, (n - cur.start) / (cur.stop - cur.start) * 100)) : 0, left = span ? Math.max(1, Math.ceil((cur.stop - n) / 60)) : 0, h = '', logo = c.logo ? T.imgTag(c.logo, '') : '', x = cur ? cur.name : c.name, i, l, w, tot, px;
-  var line = '<div class="np"' + (span ? '' : ' style="visibility:hidden"') + '><u style="width:' + pct.toFixed(1) + '%"></u></div>', G = { night: [660, 56, 34], bars: [660, 56, 34], poster: [640, 92, 44] }[id()];
+  var line = '<div class="np"' + (span ? '' : ' style="visibility:hidden"') + '><u style="width:' + pct.toFixed(1) + '%"></u></div>', G = { night: [660, 56, 34], bars: [660, 56, 34], poster: [640, 92, 44], glass: [760, 64, 36], marble: [740, 62, 36], silk: [740, 74, 40] }[id()];
   px = one(x, G[0], cur && cur.desc && cur.desc.length > 75 ? Math.min(G[1], 72) : G[1], G[2]);
   h = '<div class="nh">' + (logo ? '<span class="ng">' + logo + '</span>' : '') + '<b class="nt" dir="auto" style="font-size:' + px + 'px">' + esc(x) + '</b><span class="nm">' + esc(left ? f1('left', dur(left)) : cur ? '' : L.genre(c)) + '</span></div>';
-  if (id() === 'night') h = line + h; else if (id() === 'poster') h += line;
+  if (id() === 'night') h = line + h; else if (id() === 'poster' || mat()) h += line;
   if (cur && cur.desc) h += '<p class="nd" dir="auto">' + esc(cur.desc) + '</p>';
   else if (!cur) h += '<p class="nd">' + esc(S.epg[c.id] ? t('noEpg') : '…') + '</p>';
   if (id() === 'bars' && span) {                                                      // the evening as blocks, as wide as they are long; the red line is now
@@ -157,10 +178,12 @@ function now(box, c, cur, up) {
   box.innerHTML = h;
 }
 function livePage() {
+  var K = keys([['', 'OK', t('play')], ['r', '●', t('fav')], ['g', '●', t('search')], ['y', '●', t('accts')], ['b', '●', t('reload')]].concat(T.isTizenAV() ? [['', '▶❚❚', t('smHint')]] : []).concat([['', '⟲', t('back')]])), SB = '<div class="search sbx" id="searchBox"><span class="ic">' + ic('search', 34) + '</span><input id="q" type="text" autocomplete="off" placeholder="' + esc(t('searchPh')) + '"></div>', BX = '<div class="bx"><div id="chBox"></div><div id="catBox" style="height:' + GEO[id()].cv + 'px"></div></div>';
+  if (mat()) return '<div class="bk"><div class="bl"><div class="bh"><b class="blt">' + esc(t('chT')) + '</b><span class="bcn" id="chcount"></span><span class="sic search">' + ic('search', 34) + '</span><b id="clock" dir="ltr"></b></div><div class="tabs" id="cattitle"></div>' + SB + BX + '</div><div class="bp"><div class="now" id="now"></div></div></div><div class="crs"><i></i><i></i><i></i><i></i></div><span id="datev"></span>' + K;
   return '<div class="bk"><div class="bl"><div class="bh"><div class="tabs" id="cattitle"></div><span class="bcn" id="chcount"></span><span class="sic search">' + ic('search', 34) + '</span></div>' +
-    '<div class="search sbx" id="searchBox"><span class="ic">' + ic('search', 34) + '</span><input id="q" type="text" autocomplete="off" placeholder="' + esc(t('searchPh')) + '"></div><div class="bx"><div id="chBox"></div><div id="catBox" style="height:' + GEO[id()].cv + 'px"></div></div></div>' +
+    SB + BX + '</div>' +
     '<div class="bp"><div class="bt"><span id="datev"></span><b id="clock"></b></div><div class="now" id="now"></div></div></div>' +
-    keys([['', 'OK', t('play')], ['r', '●', t('fav')], ['g', '●', t('search')], ['y', '●', t('accts')], ['b', '●', t('reload')]].concat(T.isTizenAV() ? [['', '▶❚❚', t('smHint')]] : []).concat([['', '⟲', t('back')]]));
+    K;
 }
 function live() {
   var G = GEO[id()]; return { html: livePage, row: row, cat: cat, now: now, head: head, rh: G.rh, vh: G.vh, cv: G.cv, o: { foc: G.foc, pin: G.pin, pick: pick }, co: { foc: G.cf, pin: G.pin, pick: pick } };
@@ -171,8 +194,11 @@ function live() {
 var fr = el('div', '', '<i></i><i></i><i></i><i></i>'), strip = el('div', '', ['live', 'movie', 'series', 'fav', 'acc', 'set', 'vpn'].map(function (x) { return '<i class="s-' + x + '"></i>'; }).join(''));
 fr.id = 'fr'; strip.id = 'strip'; $('#app').insertBefore(fr, $('#stage')); $('#app').insertBefore(strip, $('#s-accounts'));
 function frame() {
-  var p = T.PREV, W = T.cw(), b = [[0, 0, W, p.y], [0, p.y + p.h, W, 1080 - p.y - p.h], [0, p.y - 1, p.x, p.h + 2], [p.x + p.w, p.y - 1, W - p.x - p.w, p.h + 2]];   // 1 px over the others: no thin lines when the page is scaled
-  [].slice.call(fr.children).forEach(function (n, i) { var r = b[i], s = n.style; s.left = r[0] + 'px'; s.top = r[1] + 'px'; s.width = r[2] + 'px'; s.height = r[3] + 'px'; s.backgroundPosition = -r[0] + 'px ' + -r[1] + 'px'; s.backgroundSize = W + 'px 1080px'; });
+  var p = T.PREV, W = T.cw(), m = mat(), fl = m && id() !== 'marble' && !ar(), h = m ? Math.max(1080, Math.round(W * 9 / 16)) : 1080, y0 = (h - 1080) / 2, x = fl ? W - p.x - p.w : p.x, R = 40, cr = $('#s-browse .crs'),
+    b = [[0, 0, W, p.y], [0, p.y + p.h, W, 1080 - p.y - p.h], [0, p.y - 1, x, p.h + 2], [x + p.w, p.y - 1, W - x - p.w, p.h + 2]];   // 1 px over the others: no thin lines when the page is scaled
+  function put(n, r) { var s = n.style; s.left = r[0] + 'px'; s.top = r[1] + 'px'; s.width = r[2] + 'px'; s.height = r[3] + 'px'; s.backgroundPosition = -r[0] + 'px ' + (-r[1] - y0) + 'px'; s.backgroundSize = W + 'px ' + h + 'px'; }
+  [].slice.call(fr.children).forEach(function (n, i) { put(n, b[i]); }); fr.style.width = W + 'px'; fr.style.transform = fl ? 'scaleX(-1)' : '';       // in English the ground is mirrored like the page
+  if (cr && id() === 'glass') { cr.style.transform = fr.style.transform; [].slice.call(cr.children).forEach(function (n, i) { put(n, [i % 2 ? x + p.w - R : x, i < 2 ? p.y : p.y + p.h - R, R, R]); }); }   // the picture's round corners: four small pieces of the ground over it
 }
 /* which section the screen belongs to: its colour in the bars look */
 function screen(n) {
@@ -209,6 +235,7 @@ function counts() {
   if (S.screen !== 'hub') return; var d = S.data || {}, c = lastCh(), n = M.Fav.count(), max = id() === 'night' ? 40 : 24;
   function put(k, a) { var e = $('#hs-' + k), h = a.filter(Boolean).map(function (x) { return '<span dir="auto">' + esc(x) + '</span>'; }).join(''); if (e && e.__h !== h) { e.__h = h; e.innerHTML = h; } }
   function kind(k) { var e = lastOf(k), q = d[k]; return e ? [f1('stopped', iso(cut(nameOf(e), max))), k === 'series' ? epOf(e) : leftOf(e)] : [q && q.ready && q.cats ? cnt(q.cats.length, 'cat') : '']; }
+  if (mat()) { matCounts(put); return; }
   put('live', [S.liveLoaded ? cnt(S.channels.length, 'ch') : '', c ? f1('lastChn', iso(cut(c.name, max))) : '']); put('movie', kind('movie')); put('series', kind('series')); put('fav', [n ? cnt(n, 'item') : '']);
   if (id() === 'bars') bigs(); else if (id() === 'poster' && Nav.cur && Nav.cur.classList.contains('pt')) ticket(Nav.cur);
 }
@@ -279,15 +306,118 @@ function posterHub(hist) {
   return top('<span>' + esc(f1('acOf', iso(S.acc.name))) + '</span><span class="hubsub" id="hsub"></span>') + (wall(hist, 5) || '<div class="hw0"><b>' + esc(t('hubEmpty')) + '</b><span>' + esc(t('hubEmpty2')) + '</span></div>') +
     '<div class="ptk">' + SEC.slice(0, 4).map(tk).join('') + '<div class="pss">' + [SEC[5], SEC[4], SEC[6]].map(sm).join('') + '</div></div>' + keys([['', 'OK', t('open')], ['', '⟲', t('back')]]);
 }
+/* ---- the home screens of glass, marble and silk ---- */
+function sec(x) { return x[0] === 'live' ? t('chT') : lab(x); }
+function at(a, y, w, h) { return ' style="' + (ar() ? 'right:' : 'left:') + a + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"'; }
+function small(c) { return '<div class="hlo">' + [SEC[5], SEC[4], SEC[6]].map(function (x) { return '<div class="hly f" data-act="' + x[0] + '">' + (c ? ic(x[2], c) : '') + '<span>' + esc(lab(x)) + '</span></div>'; }).join('') + '</div>'; }
+function pc(e) { return e && e.d ? Math.min(100, Math.round(e.t / e.d * 100)) : 0; }
+/* what a section says about itself: what was last there, and how much is left of it or how much the section has */
+function facts(k) {
+  var e, c, q = (S.data || {})[k], n;
+  if (k === 'live') { c = lastCh(); n = S.liveLoaded ? cnt(S.channels.length, 'ch') : ''; return c ? [c.name, n] : [n, '']; }
+  if (k === 'fav') { n = M.Fav.count(); return [n ? cnt(n, 'item') : t('empty'), '']; }
+  e = lastOf(k); return e ? [nameOf(e), k === 'series' ? epOf(e) : leftOf(e)] : [q && q.ready && q.cats ? cnt(q.cats.length, 'cat') : '', ''];
+}
+/* one title for a section's tile: a new one, or one that is not under "continue watching" already */
+function showcase(k) {
+  var h = M.Hist.all(), top = h.slice(0, 2).map(function (e) { return e.kind + ':' + e.id; }), mine = h.filter(kind), q;
+  function kind(x) { return x.kind === k; } function other(l) { return l.filter(function (x) { return kind(x) && top.indexOf(k + ':' + x.id) < 0; })[0]; }
+  if ((q = other(news()))) return { x: q, w: t('newT') }; if ((q = other(mine))) return { x: q, e: q }; if ((q = other(M.Fav.items(k)))) return { x: q, w: t('favT') };
+  return mine[0] ? { x: mine[0], e: mine[0] } : null;
+}
+function pic(x) { return '<span class="hpt" dir="auto">' + esc(name(x.name, x.kind === 'series').t) + '</span>' + T.imgTag(x.poster, 'w342', null, M.picInfo(x)); }
+function chNow(c) {                                                                    // what is on now on the last channel. Asked from the server once, when the home screen has been open for a moment
+  var e = L.now(c); if (!L.fresh(S.epg[c.id]) && H.epg !== c.id && S.portal) { H.epg = c.id; setTimeout(function () { if (S.screen === 'hub' && on()) L.epg(c, function () { if (S.screen === 'hub') counts(); }); }, 1200); }
+  return e && e.cur;
+}
+function matCounts(put) {
+  var v = {}, c, e, w; if (id() === 'silk') { silkSay(); return; }
+  if (id() === 'marble') { c = lastCh(); put('live', [S.liveLoaded ? cnt(S.channels.length, 'ch') : '']); ['movie', 'series'].forEach(function (k) { var q = (S.data || {})[k]; put(k, [q && q.ready && q.cats ? cnt(q.cats.length, 'cat') : '']); }); put('fav', [M.Fav.count() ? cnt(M.Fav.count(), 'item') : '']); return; }
+  c = S.liveLoaded ? lastCh() : null; e = c && chNow(c); w = e && e.stop > e.start;
+  v.live = c ? '<div class="gno">' + esc(c.number) + '</div><b class="gnm" dir="auto" style="font-size:' + one(c.name, 450, 52, 30) + 'px">' + esc(c.name) + '</b><p dir="auto">' + esc(e ? e.name : L.genre(c)) + '</p>' + (w ? '<div class="gbr"><u style="width:' + L.pct(c).toFixed(0) + '%"></u></div><div class="gtm"><span>' + esc(f1('left', dur(Math.max(1, Math.ceil((e.stop - Date.now() / 1000) / 60))))) + '</span><span>' + esc(f1('until', L.hm(e.stop))) + '</span></div>' : '') :
+    S.liveLoaded ? '<div class="gno">' + S.channels.length + '</div><b class="gnm">' + esc(cnt(S.channels.length, 'ch').replace(/^\d+ /, '')) + '</b>' : '';
+  ['movie', 'series'].forEach(function (k) {
+    var q = showcase(k), n = q && name(q.x.name, k === 'series').t, a = facts(k); v[k] = q ? '<div class="gpo">' + pic(q.x) + '</div><div class="gtx"><p dir="auto">' + esc(cut(n, 40)) + '</p>' + (q.e ? '<div class="gbr"><u style="width:' + pc(q.e) + '%"></u></div>' : '') + '<span>' + esc(q.e ? (k === 'series' ? epOf(q.e) : leftOf(q.e)) : q.w) + '</span></div>' : '<div class="gtx"><p>' + esc(a[0]) + '</p></div>';
+  });
+  e = []; S.channels.forEach(function (x) { if (e.length < 4 && S.favs[x.id]) e.push('<li><i>' + esc(x.number) + '</i><span dir="auto">' + esc(x.name) + '</span></li>'); });
+  M.Fav.items('movie').concat(M.Fav.items('series')).forEach(function (x) { if (e.length < 4) e.push('<li><i>' + ic(x.kind === 'movie' ? 'film' : 'series', 28) + '</i><span dir="auto">' + esc(name(x.name, x.kind === 'series').t) + '</span></li>'); });
+  v.fav = e.length ? '<ul>' + e.join('') + '</ul>' : '<p>' + esc(t('empty')) + '</p>';
+  Object.keys(v).forEach(function (k) { var n = $('#hb-' + k); if (n && n.__h !== v[k]) { n.__h = v[k]; n.innerHTML = v[k]; n.parentNode.classList.toggle('bare', !/gpo|gno|<ul/.test(v[k])); } });
+}
+function glassHub(hist) {
+  function tile(x, a, y, w, h, c) { return '<div class="gl f ' + c + '" data-act="' + x[0] + '"' + at(a, y, w, h) + '><div class="ghd"><b>' + esc(sec(x)) + '</b>' + ic(x[2], 46) + '</div><div class="gbd" id="hb-' + x[0] + '"></div></div>'; }
+  function pill(x, i, h) { return '<div class="gl gpl f" data-act="' + x[0] + '"' + at(64 + i * 373, 904, 350, 112) + '>' + ic(x[2], 40) + '<span class="gpt"><b>' + esc(lab(x)) + '</b><i>' + h + '</i></span></div>'; }
+  var l = hist.slice(0, 2), n = l.length ? [] : news().slice(0, 2), h = l.map(function (x) { return pcard(x, 1); }).join('') + n.map(function (x) { return pcard(x, 0); }).join('');
+  return '<div class="gck"><b class="hck" id="hclock" dir="ltr"></b><span id="hdate"></span></div>' + tile(SEC[0], 64, 64, 536, 536, 'glv') + tile(SEC[1], 624, 64, 536, 256, 'gpp') + tile(SEC[2], 624, 344, 536, 256, 'gpp') + tile(SEC[3], 64, 624, h ? 536 : 1096, 256, 'gfv') +
+    (h ? '<div class="gl gct"' + at(624, 624, 536, 256) + '><b class="ght">' + esc(t(l.length ? 'continueW' : 'added')) + '</b><div class="hwl">' + h + '</div></div>' : '') +
+    pill(SEC[5], 0, esc(t('skin') + ': ' + t('sk_glass'))) + pill(SEC[4], 1, '<span class="hubsub" id="hsub"></span> <span dir="auto">' + esc(S.acc.name) + '</span>') + pill(SEC[6], 2, esc(M.vpnLabel()));
+}
+function glassAlign() {                                                                 // every pane shows the softened wallpaper where the pane is (in English the wallpaper is mirrored)
+  var W = T.cw(), h = Math.max(1080, Math.round(W * 9 / 16)), y0 = (h - 1080) / 2;
+  [].slice.call(document.querySelectorAll('#s-hub .gl')).forEach(function (n) { var s = n.style; s.setProperty('--fx', -(ar() ? n.offsetLeft : W - n.offsetLeft - n.offsetWidth) + 'px'); s.setProperty('--fy', (-n.offsetTop - y0) + 'px'); s.setProperty('--fw', W + 'px ' + h + 'px'); });
+}
+function marbleHub(hist) {
+  var e = hist[0], x = e || news()[0], n = x && name(x.name, x.kind === 'series').t;
+  function dr(q, i) { return '<div class="md md' + i + ' f" data-act="' + q[0] + '"><i class="mdp"></i>' + ic(q[2], 84) + '<b>' + esc(sec(q)) + '</b><div class="hxs" id="hs-' + q[0] + '"></div></div>'; }
+  var w = e && H.wide[e.key];                                                          // a wide picture without words, when there is one (hub() looks for it); until then the poster
+  return '<div class="mpc" id="hpic"><img alt="" class="' + (!w && x && x.poster ? 'up' : '') + '" src="' + esc(w || (x && x.poster ? T.imgFix(x.poster) : 'img/nile.jpg')) + '"></div><div class="mwl"></div>' + SEC.slice(0, 4).map(dr).join('') +
+    (x ? '<div class="mnc f" data-act="' + (e ? 'resume' : 'title') + '" data-key="' + esc(e ? e.key : x.kind + ':' + x.id) + '"><div class="mnp"><b dir="auto" style="font-size:' + one(n, 520, 54, 30) + 'px">' + esc(cut(n, 44)) + '</b>' + (e ? '<div class="gbr"><u style="width:' + pc(e) + '%"></u></div>' : '') + '<span>' + esc(e ? (e.kind === 'series' ? epOf(e) : leftOf(e)) : t('newT')) + '</span></div></div>' :
+      '<div class="mnc"><div class="mnp"><b style="font-size:54px">' + esc(t('hubEmpty')) + '</b><span>' + esc(t('hubEmpty2')) + '</span></div></div>') +
+    '<div class="mft">' + small(34) + '<div class="mfc"><span dir="auto">' + esc(cut(S.acc.name, 24)) + '</span><span class="hubsub" id="hsub"></span><span id="hdate"></span><b class="hck" id="hclock" dir="ltr"></b></div></div>';
+}
+function silkHub() {
+  H.sec = ''; return '<div class="shd"><b class="hck" id="hclock" dir="ltr"></b><span id="hdate"></span><span dir="auto">' + esc(cut(S.acc.name, 24)) + '</span><span class="hubsub" id="hsub"></span></div><div class="slp" id="slp"></div><div class="slw">' +
+    SEC.slice(0, 4).map(function (x) { return '<div class="sw f" data-act="' + x[0] + '"><b>' + esc(sec(x)) + '</b><div class="swr"><i></i><span class="s1" dir="auto"></span><span class="s2"></span></div></div>'; }).join('') + '</div>' + small(0);
+}
+/* silk: the chosen section grows, three of its titles (or channels) lie beside it as prints, and the ribbon says where you stopped */
+function prints(k) {
+  var l = [], b = $('#slp'), h, keys = {}; if (!b) return;
+  function put(a, f) { a.forEach(function (x) { var q = l.length < 3 && x && f(x); if (q && !keys[q.id]) { keys[q.id] = 1; l.push(q); } }); }
+  function was(x) { return { id: x.kind + ':' + x.id, a: 'resume', k: x.key, h: pic(x), n: nameOf(x), d: x.kind === 'series' ? epOf(x) : leftOf(x) }; }
+  function tit(w) { return function (x) { H.news[x.kind + ':' + x.id] = H.news[x.kind + ':' + x.id] || x; return { id: x.kind + ':' + x.id, a: 'title', k: x.kind + ':' + x.id, h: pic(x), n: name(x.name, x.kind === 'series').t, d: w }; }; }
+  function chn(c) { return { id: 'c' + c.id, a: 'chan', k: c.id, c: 1, h: '<span class="hpt" dir="auto">' + esc(c.name) + '</span>' + (c.logo ? T.imgTag(c.logo, '') : ''), n: c.name, d: String(c.number) }; }
+  function mine(x) { return x.kind === k; } function fav(c) { return S.favs[c.id]; }
+  if (k === 'live') { if (S.liveLoaded) { put([lastCh()], chn); put(S.channels.filter(fav), chn); put(S.channels.slice(0, 6), chn); } }
+  else if (k === 'fav') { put(M.Fav.items('movie').concat(M.Fav.items('series')), tit('')); put(S.channels.filter(fav), chn); }
+  else { put(M.Hist.all().filter(mine), was); put(news().filter(mine), tit(t('newT'))); put(M.Fav.items(k), tit(t('favT'))); }
+  h = l.map(function (x, i) { return '<div class="prt pr' + i + (x.c ? ' ch' : '') + ' f" data-act="' + x.a + '" data-key="' + esc(x.k) + '" data-n="' + esc(x.n) + '" data-d="' + esc(x.d) + '"><div class="pri">' + x.h + '</div></div>'; }).join('') || '<div class="sl0"><b>' + esc(t('hubEmpty')) + '</b><span>' + esc(t('hubEmpty2')) + '</span></div>';
+  if (b.__h !== h) { b.__h = h; b.innerHTML = h; }
+}
+function silkSay(e) {
+  e = e || Nav.cur; var w = document.querySelectorAll('#s-hub .sw'), o = null, p = e && /\bprt\b/.test(e.className), a, i, k; if (!w.length) return;
+  for (i = 0; i < w.length; i++) if (w[i] === e || (w[i].getAttribute('data-act') === H.sec && !o)) o = w[i]; if (e && /\bsw\b/.test(e.className)) o = e; o = o || w[0]; k = o.getAttribute('data-act');
+  [].slice.call(w).forEach(function (n) { var b = n.querySelector('b'); n.classList.toggle('open', n === o); b.style.fontSize = n === o ? one(b.textContent, 660, 264, 110) + 'px' : ''; });
+  if (H.sec !== k || !p) { H.sec = k; prints(k); }
+  a = p ? [e.getAttribute('data-n'), e.getAttribute('data-d')] : facts(k); i = o.querySelector('.swr'); i.querySelector('.s1').textContent = a[0]; i.querySelector('.s1').style.fontSize = one(a[0] || ' ', a[1] ? 420 : 640, 50, 28) + 'px'; i.querySelector('.s2').textContent = a[1];
+}
+/* the arrows on the home screens of glass, marble and silk: to what lies straight ahead, or nowhere (never round a corner) */
+function silkStep(d, c) {                                                              // undefined: as on the other two
+  var F = ar() ? 'left' : 'right', l = [].slice.call(document.querySelectorAll('#slp .prt')), i;
+  function x(e) { var q = e.getBoundingClientRect(); return (q.left + q.right) / 2 * (F === 'left' ? -1 : 1); } l.sort(function (a, b) { return x(a) - x(b); });      // from the names outwards
+  if (/\bsw\b/.test(c.className)) { if (d === F) return l[0]; if (d === 'left' || d === 'right') return null; return d === 'down' && c.getAttribute('data-act') === 'fav' ? $('#s-hub .hly') : undefined; }
+  i = l.indexOf(c); if (i < 0) return undefined;
+  return d === F ? l[i + 1] : d === 'left' || d === 'right' ? l[i - 1] || $('#s-hub .sw.open') : d === 'down' ? $('#s-hub .hly:last-child') : null;       // back to the section they belong to
+}
+function move(d) {
+  var c = Nav.cur, r, b, bs = 1e9, v = d === 'up' || d === 'down'; if (!mat() || S.screen !== 'hub' || !c) return false;
+  if (id() === 'silk' && (b = silkStep(d, c)) !== undefined) { if (b) Nav.set(b); return true; }
+  r = c.getBoundingClientRect();
+  Nav.list().forEach(function (e) {
+    var q = e.getBoundingClientRect(), far = d === 'left' ? r.left - q.right : d === 'right' ? q.left - r.right : d === 'up' ? r.top - q.bottom : q.top - r.bottom,
+      side = v ? Math.min(r.right, q.right) - Math.max(r.left, q.left) : Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top), off = v ? q.left + q.right - r.left - r.right : q.top + q.bottom - r.top - r.bottom;
+    if (e === c || far < -8 || (side <= 0 && !v)) return; far += side > 0 ? Math.abs(off) * .15 : 2000 - side; if (far < bs - 1) { bs = far; b = e; }
+  });
+  if (b) Nav.set(b); return true;
+}
 function tick() {
   if (S.screen !== 'hub' || !on()) return; var c = $('#hclock'), d = $('#hdate'); if (c) c.textContent = M.clock(); if (d) { var x = new Date(), h = '<i>' + esc(part(x, { weekday: 'long' })) + '</i> <i>' + esc(part(x, { day: 'numeric' }) + ' ' + part(x, { month: 'long' })) + '</i>'; if (d.__h !== h) { d.__h = h; d.innerHTML = h; } }
   clearTimeout(tick.t); tick.t = setTimeout(tick, 20000);
 }
 function hub(s, pref) {
   var hist = M.Hist.all().slice(0, 5); H.tok = (H.tok || 0) + 1; s.className = s.className.replace(/ ?h-\w+/g, '') + ' h-' + id();
-  s.innerHTML = id() === 'night' ? nightHub(hist) : id() === 'bars' ? barsHub() : posterHub(hist); if (id() === 'bars') bigs();
+  s.innerHTML = { night: nightHub, bars: barsHub, poster: posterHub, glass: glassHub, marble: marbleHub, silk: silkHub }[id()](hist); if (id() === 'bars') bigs(); else if (id() === 'glass') glassAlign();
   Nav.init(s, pref || '[data-act="live"]'); tick();
-  if (id() === 'night' && hist[0]) widePic(hist[0], function (u) { var b = $('#hpic img'); if (u && b) b.src = u; });
+  if (hist[0] && (id() === 'night' || id() === 'marble')) widePic(hist[0], function (u) { var b = $('#hpic img'); if (u && b) { b.className = ''; b.src = u; } });
 }
 function ticket(e) { var i = e.querySelector('.hxs'), b = e.querySelector('b'); if (!i) return; i.classList.remove('tight'); if (i.offsetHeight + b.offsetHeight > 262 && parseFloat(b.style.fontSize) > 58) b.style.fontSize = '58px'; if (i.offsetHeight + b.offsetHeight > 262) i.classList.add('tight'); }   // long lines may take two rows while there is room
 function accounts(e) {                                                                // many accounts: the rows below come up with the arrows
@@ -296,23 +426,23 @@ function accounts(e) {                                                          
 }
 Nav.on = function (e) {                                                                // the chosen entry of the home screen grows
   if (!on() || !e) return; if (S.screen === 'accounts') accounts(e); if (S.screen !== 'hub') return; var b;
-  if (id() === 'bars') { openBar(e); return; }
+  if (id() === 'bars') { openBar(e); return; } if (id() === 'silk') { silkSay(e); return; } if (mat()) return;
   if (Nav.big && Nav.big !== e) { b = Nav.big.querySelector('b'); if (b) b.style.fontSize = ''; } Nav.big = e; b = /\b(hx|pt)\b/.test(e.className) && e.querySelector('b'); if (!b) return;
   var x = b.textContent, px = id() === 'night' ? one(x, 960, 176, 90) : one(x, 292, 104, 36); if (id() === 'poster' && px < 64 && /\s/.test(x)) px = many(x, 292, 72, 40, 2);
   b.style.fontSize = px + 'px'; if (id() === 'poster') ticket(e);
 };
 
 /* ---- the look's fonts are in the app; texts are measured again once they are there ---- */
-var FL = { night: ['200', '300', '700', 'Alexandria'], bars: ['500', '700', 'IBM Plex Sans Arabic'], poster: ['400', 'Lalezar'] };
+var FL = { night: ['200', '300', '700', 'Alexandria'], bars: ['500', '700', 'IBM Plex Sans Arabic'], poster: ['400', 'Lalezar'], glass: ['300', '400', '800', 'Zain'], marble: ['600', 'Reem Kufi'], silk: ['700', 'Aref Ruqaa'] };
 function fonts() {
   var l = FL[id()], n = id(); if (!l || !document.fonts || !document.fonts.load || fonts[n]) return; fonts[n] = 1;
-  Promise.all(l.slice(0, -1).map(function (w) { return document.fonts.load(w + " 40px '" + l[l.length - 1] + "'", 'أبجد Abc 12'); })).then(function () {
+  Promise.all(l.slice(0, -1).map(function (w) { return document.fonts.load(w + " 40px '" + l[l.length - 1] + "'", 'أبجد Abc 12'); }).concat(n === 'marble' ? [document.fonts.load("400 40px Almarai", 'أبجد Abc 12'), document.fonts.load("700 40px Almarai", 'أبجد Abc 12')] : n === 'silk' ? [document.fonts.load("500 40px 'El Messiri'", 'أبجد Abc 12'), document.fonts.load("700 40px 'El Messiri'", 'أبجد Abc 12')] : [])).then(function () {
     EM = {}; EMN = 0; if (id() !== n) return; if (S.screen === 'hub') { if (Nav.cur) Nav.on(Nav.cur); } else if (S.screen === 'browse') T.epgRows();
   }, function () {});
 }
 T.Skin = {
   on: on, flip: function (scr) { return on() && (scr === 'lib' ? ar() : !ar()); }, screen: screen, frame: frame, key: key, ic: ic, live: live, hub: hub, counts: counts, sub: sub, item: item, date: date, name: name, meta: meta, btn: btn, len: len, title: title,
-  epView: function () { var b = document.querySelector('#s-detail .deps'); return b && b.clientHeight || 372; }, fonts: fonts, dur: dur, cnt: cnt, wide: widePic
+  epView: function () { var b = document.querySelector('#s-detail .deps'); return b && b.clientHeight || 372; }, fonts: fonts, dur: dur, cnt: cnt, wide: widePic, mat: mat, move: move
 };
 fonts();
 if (on()) { if (S.screen === 'accounts') T.showAccounts(); else screen(S.screen); }     // the first screen was drawn before this file was read

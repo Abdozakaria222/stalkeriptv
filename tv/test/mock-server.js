@@ -104,7 +104,7 @@ function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub
 }
 var STATS = {}, LOG = [];
 function count(k) { STATS[k] = (STATS[k] || 0) + 1; }
-var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json' };
+var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 /* server-side work per action (ms) on top of the round trip: big lists take longer, like on real panels */
 function work(a) {
