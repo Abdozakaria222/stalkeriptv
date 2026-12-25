@@ -48,3 +48,4 @@ name and year (Cinemeta, TVmaze, Wikipedia; TMDB with your own free key). Only t
 can also show silent scenes from the film itself (they use data and one of the subscription's connections) or the still picture.
 3.10.0: looks: Settings -> "Look of the app": Original (default), Night, Bars, Poster. Applied at once; accounts and favorites stay.
 3.11.0: three more looks: Glass, Marble, Silk. Seven to choose from, with a large picture of each on that page.
+3.11.1: shared code from a TV fix (the looks' backgrounds were hidden behind the player on Samsung TVs).

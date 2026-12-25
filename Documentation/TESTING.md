@@ -1,4 +1,4 @@
-# Testing matrix — 3.11.0
+# Testing matrix — 3.11.1
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -147,6 +147,20 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Sent to the cache: public picture server / the account's own server / address with a login / with the account's user name / its password (other case) / its MAC (encoded) / home-network address / user name before the host | yes / no / no / no / no / no / no / no | simulated |
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
+
+## Backgrounds of the looks on the TV (3.11.1)
+
+On a Samsung TV the player's `<object>` is a hole over the whole screen. The test pictures now have it opaque and black outside the
+channel and film pages, which gives the owner's photo of 3.11.0 (Silk, settings) exactly.
+
+| Test | Result | Status |
+|---|---|---|
+| 3.11.0 with the hole: Silk, settings page | black with dark letters, as in the owner's photo (fault reproduced) | compared with the photo, Chromium 69 |
+| 3.11.1 with the hole: home, settings, accounts, library, favourites, title pages of each look | every look has its background | compared by eye |
+| The ground of each page lies above the player; 3.11.0 in the same check | yes, six looks in two languages / fails (Poster: 21 screens in each language) | simulated |
+| Glass, Marble and Silk when their background pictures do not come | colours of the same picture, everything readable | compared by eye, Chromium 69 too |
+| The original look | the same as before on the TV (black behind the home and settings pages) | compared by eye |
+| 3.11.1 on the UA43TU7000 | — | not tested by the developer |
 
 ## Seven looks (3.11.0)
 

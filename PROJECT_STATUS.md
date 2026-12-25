@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-25 · version 3.11.0
+Last update: 2026-12-25 · version 3.11.1
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,21 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.11.1 (2026-12-25)
+
+- The owner's photo of Silk on his TV: the settings page was black with dark letters; the satin was not there. The cause: on a Samsung TV
+  the player's `<object>` (`#avplayer`) covers the whole screen and is a hole, so whatever lies under it is not seen, and the page's
+  background layer (`#bg`) lay under it. His older photos show the same in the original look: the library, which paints its own ground
+  above the player, is navy there; the settings page, which only has `#bg`, is black.
+- So 3.10.0 and 3.11.0 showed every look without its background on the TV, except on the live list and the title page: Glass without the
+  Nile, Marble and Silk black, Poster without the rays. Now `html.sk #bg` lies above the player's object (`z-index:1`, still under
+  everything else). `body.vid` hides it while a channel or a film plays, as before.
+- The original look keeps the black the owner is used to: its navy `#bg` still lies under the player on the TV. One line would show it.
+- The tests did not know about the hole. They do now: the pictures are taken with the player's object opaque, and `ground()` in
+  `tv/test/run.js` fails when a page's ground lies under it (3.11.0 fails: Poster on 21 screens in each language).
+- The backgrounds of Glass, Marble and Silk have colours under their pictures, taken from the pictures, so a picture that does not come
+  leaves a readable page. The backgrounds are WebP now.
 
 ## Done in 3.11.0 (2026-12-25)
 

@@ -74,7 +74,9 @@ html.sk-bars[data-sec=vpn]{--sc:#3e57b8;--si:#fff;--sr:62,87,184}
  * 2. what the three share: flat colours, no glow, the chosen thing is a solid plate
  * =================================================================================================================== */
 html.sk body{font-family:var(--ff),'SamsungOne','Segoe UI',Roboto,'Noto Sans Arabic','DejaVu Sans',Tahoma,sans-serif;font-weight:var(--fn)}
-html.sk #bg{background:var(--bg)}
+/* On a Samsung TV the player's <object> (index.html) covers the whole screen and is a hole: whatever lies under it is not seen. In the classic
+ * look #bg lies there, so its navy never shows on the TV; here it comes up over the hole (still under everything else). body.vid hides it */
+html.sk #bg{background:var(--bg);z-index:1}
 html.sk #bg i{display:none}
 html.sk b,html.sk h1,html.sk h2,html.sk h3{font-weight:var(--fb)}
 .si{display:block;flex:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -833,10 +835,12 @@ html.sk-poster .bfc{color:var(--dim)}
 html.sk-glass,html.sk-glass body.e2,html.sk-glass #s-full{--bg:#1a1140;--text:#fff;--dim:#d5cdea;--a1:#fff;--a2:#fff;--a3:#fff;--ai:#1b1238;--ar:255,255,255;--warm:#ffc39c;--bad:#ffb9b0;--panel:rgba(255,255,255,.13);--panel2:rgba(255,255,255,.24);--line:rgba(255,255,255,.34);--g1:#fff;--g2:#fff;--g3:#d5cdea;--g4:#d5cdea;--g5:#d5cdea}
 html.sk-glass{--ff:'Zain';--fh:'Zain';--fm:'Zain';--fn:400;--fb:800;--fhw:800;--hi:#fff;--sun:#f2663b;--gi:#5b4e7e;--gg:linear-gradient(160deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.02) 70%,rgba(255,255,255,.12) 100%);--gt:rgba(38,18,78,.42);--ge:inset 0 0 0 1.5px rgba(255,255,255,.24),inset 0 2px 1px rgba(255,255,255,.42);--gf:linear-gradient(165deg,#fff 0%,#fbf4ff 58%,#f3e3f2 100%);--gr:0 0 0 7px rgba(255,255,255,.24);--gd:linear-gradient(160deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 45%,rgba(255,255,255,.08) 100%),rgba(31,16,70,.93)}
 html.sk-glass .si{stroke-width:1.7}
-html.sk-glass #bg{background:url(../img/nile-soft.jpg) center/cover}
-html.sk-glass body[data-s=hub] #bg{background-image:url(../img/nile.jpg)}
+/* a picture that does not come leaves these colours, never the black behind the page */
+html.sk-glass{--gnd:linear-gradient(#0a081f 0,#150e2f 12%,#2a163f 25%,#492346 38%,#6f3641 50%,#5b373d 57%,#392734 64%,#53333d 70%,#311834 80%,#251635 90%,#211532 100%);--gnh:linear-gradient(#100e31 0,#23194c 12%,#462966 25%,#794073 38%,#b15b6d 50%,#945e67 57%,#4a3249 64%,#805466 70%,#4e2951 80%,#3d2656 90%,#30204b 100%);--gnf:linear-gradient(#110d41 0,#211458 12%,#442073 25%,#80367c 38%,#c25771 50%,#a35969 57%,#834f65 64%,#92526b 70%,#6a3366 80%,#462362 90%,#3f2460 100%)}
+html.sk-glass #bg{background:url(../img/nile-soft.webp) center/cover,var(--gnd)}
+html.sk-glass body[data-s=hub] #bg{background-image:url(../img/nile.webp),var(--gnh)}
 html[dir=ltr].sk-glass #bg{transform:scaleX(-1)}
-html.sk-glass #fr i,html.sk-glass .crs i{background-image:url(../img/nile-soft.jpg)}
+html.sk-glass #fr i,html.sk-glass .crs i{background-image:url(../img/nile-soft.webp),var(--gnd)}
 /* the chosen thing, and round corners */
 html.sk.sk-glass .btn.focus,html.sk.sk-glass .lang.focus,html.sk.sk-glass .adv.focus,html.sk.sk-glass .tchip.focus,html.sk.sk-glass .srow.focus,html.sk.sk-glass .pmi.focus,html.sk.sk-glass .ep.focus,html.sk.sk-glass .dbtn.focus,html.sk.sk-glass .schip.focus,html.sk.sk-glass .chip2.focus,html.sk.sk-glass #s-lib .ltab.focus,html.sk.sk-glass #s-lib .sr.focus,html.sk.sk-glass .lr.d0.focus,html.sk.sk-glass .hly.focus,html.sk.sk-glass body.dv .ep.focus,html.sk.sk-glass body.dv .schip.focus,html.sk.sk-glass body.dv .dbtn.focus{background:var(--gf);color:var(--ai);box-shadow:var(--gr)!important}
 html.sk.sk-glass .btn{border-radius:38px!important}html.sk.sk-glass .lang,html.sk.sk-glass .tchip,html.sk.sk-glass .schip,html.sk.sk-glass .adv{border-radius:30px!important}html.sk.sk-glass .srow,html.sk.sk-glass .pmi{border-radius:26px!important}html.sk.sk-glass .ep{border-radius:30px!important}html.sk.sk-glass .dbtn{border-radius:44px!important}html.sk.sk-glass .fld .inp,html.sk.sk-glass .search{border-radius:26px!important}
@@ -851,7 +855,7 @@ html.sk-glass .gck b{font-size:190px;line-height:1.16;font-weight:300;color:#fff
 html.sk-glass .gck span{font-size:40px;line-height:1.5;margin-top:-12px;white-space:nowrap}
 html[dir=rtl].sk-glass .gck{align-items:flex-start;direction:ltr}html[dir=rtl].sk-glass .gck span{direction:rtl;margin-left:-2px}
 html.sk-glass .gl{position:absolute;border-radius:48px;z-index:0;color:#fff}
-html.sk-glass .gl:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;border-radius:inherit;background:var(--gg),linear-gradient(var(--gt),var(--gt)),url(../img/nile-frost.jpg) no-repeat;background-position:0 0,0 0,var(--fx,0) var(--fy,0);background-size:auto,auto,var(--fw,1920px 1080px)}
+html.sk-glass .gl:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;border-radius:inherit;background:var(--gg),linear-gradient(var(--gt),var(--gt)),url(../img/nile-frost.webp) no-repeat,var(--gnf) no-repeat;background-position:0 0,0 0,var(--fx,0) var(--fy,0),var(--fx,0) var(--fy,0);background-size:auto,auto,var(--fw,1920px 1080px),var(--fw,1920px 1080px)}
 html[dir=ltr].sk-glass .gl:before{transform:scaleX(-1)}
 html.sk-glass .gl:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:inherit;box-shadow:var(--ge);pointer-events:none}
 html.sk.sk-glass .gl.focus{color:var(--ai);box-shadow:0 0 0 8px rgba(255,255,255,.24),0 26px 60px rgba(14,4,40,.42)!important}
@@ -1039,8 +1043,10 @@ html.sk-glass .sbox.sc{-webkit-mask-image:linear-gradient(to bottom,transparent 
 html.sk-marble,html.sk-marble body.e2,html.sk-marble #s-full{--bg:#05170f;--text:#f3ebd6;--dim:#cbc7ae;--a1:#ddc087;--a2:#ddc087;--a3:#ddc087;--ai:#0a2a20;--ar:221,192,135;--warm:#ddc087;--bad:#ffb39c;--panel:rgba(1,12,8,.55);--panel2:rgba(221,192,135,.24);--line:rgba(221,192,135,.5);--g1:#f3ebd6;--g2:#f3ebd6;--g3:#cbc7ae;--g4:#cbc7ae;--g5:#cbc7ae}
 html.sk-marble{--ff:'Almarai';--fh:'Reem Kufi';--fm:'Reem Kufi';--fn:400;--fb:700;--fhw:600;--hi:#f3ebd6;--hair:rgba(221,192,135,.42)}
 html.sk-marble .si{stroke-width:1.5}
-html.sk-marble #bg{background:url(../img/marble.jpg) center/cover}
-html.sk-marble #fr i{background-image:url(../img/marble.jpg)}
+/* a picture that does not come leaves these colours, never the black behind the page */
+html.sk-marble{--gnd:linear-gradient(162deg,#0c2b21 0,#0f3829 20%,#0a261d 44%,#071d16 60%,#0b271e 78%,#0a2019 100%)}
+html.sk-marble #bg{background:url(../img/marble.webp) center/cover,var(--gnd)}
+html.sk-marble #fr i{background-image:url(../img/marble.webp),var(--gnd)}
 /* the chosen thing */
 html.sk.sk-marble .btn.focus,html.sk.sk-marble .lang.focus,html.sk.sk-marble .adv.focus,html.sk.sk-marble .tchip.focus,html.sk.sk-marble .srow.focus,html.sk.sk-marble .pmi.focus,html.sk.sk-marble .ep.focus,html.sk.sk-marble .dbtn.focus,html.sk.sk-marble .schip.focus,html.sk.sk-marble .chip2.focus,html.sk.sk-marble #s-lib .ltab.focus,html.sk.sk-marble #s-lib .sr.focus,html.sk.sk-marble .lr.d0.focus,html.sk.sk-marble .hly.focus,html.sk.sk-marble body.dv .ep.focus,html.sk.sk-marble body.dv .schip.focus,html.sk.sk-marble body.dv .dbtn.focus{background:none!important;color:var(--ai);border:0 solid transparent;border-image:url(../img/brass.webp) 52 fill/52px/20px stretch}
 html.sk.sk-marble .tchip.focus,html.sk.sk-marble .schip.focus,html.sk.sk-marble .pmi.focus,html.sk.sk-marble #s-lib .sr.focus,html.sk.sk-marble .lang.focus{border-image-width:40px;border-image-outset:15px}
@@ -1127,7 +1133,7 @@ html.sk-marble .n1{font-size:27px;line-height:42px;flex:0 1 auto;-webkit-margin-
 html.sk-marble #s-browse .keys{bottom:62px;width:1024px;justify-content:space-between;font-size:26px}html[dir=rtl].sk-marble #s-browse .keys{left:96px;right:auto}html[dir=ltr].sk-marble #s-browse .keys{right:96px;left:auto}
 html.sk-marble #s-browse .kk{-webkit-margin-end:0;margin-inline-end:0}
 /* the title's page: the picture stands in an arch, the wall is over it */
-html.sk.sk-marble .dshade,html.sk.sk-marble body.dv .dshade{display:block;opacity:1;left:0;top:0;width:100%;height:1080px;background:url(../img/marble-film.webp) 0 0/100% 1080px no-repeat!important}
+html.sk.sk-marble .dshade,html.sk.sk-marble body.dv .dshade{display:block;opacity:1;left:0;top:0;width:100%;height:1080px;background:url(../img/marble-film.webp) 0 0/100% 1080px no-repeat,linear-gradient(to left,#0a261d 46%,rgba(10,38,29,0) 46%)!important}
 html[dir=ltr].sk-marble .dshade{transform:scaleX(-1)}
 html.sk-marble #dscene i{display:none}
 html.sk-marble .dback,html.sk-marble #dscene{top:86px;width:47%;height:994px;background:#061c15}
@@ -1183,11 +1189,11 @@ html.sk-marble .srow{background:none;box-shadow:inset 0 -2px 0 var(--hair);margi
 html.sk-marble .srow .sv{color:var(--dim)}
 html.sk-marble .sh{color:var(--a1);font-size:34px}
 /* over the picture: a marble ledge */
-html.sk-marble #s-full .ibar,html.sk-marble .vp{background:url(../img/marble.jpg) center bottom/cover;box-shadow:inset 0 6px 0 #c9a25a,inset 0 8px 0 rgba(0,0,0,.5),inset 0 14px 0 rgba(4,18,13,.9),inset 0 16px 0 #a98544}
+html.sk-marble #s-full .ibar,html.sk-marble .vp{background:#0a241b url(../img/marble.webp) center bottom/cover;box-shadow:inset 0 6px 0 #c9a25a,inset 0 8px 0 rgba(0,0,0,.5),inset 0 14px 0 rgba(4,18,13,.9),inset 0 16px 0 #a98544}
 html.sk-marble #s-full .ibar{height:300px;padding-top:12px}html.sk-marble .vp{height:356px;padding-top:12px}
 html.sk-marble #s-full .ib-ring .tr{stroke:rgba(221,192,135,.25)}
 html.sk-marble .vbar{background:rgba(221,192,135,.28)}
-html.sk-marble #pmenu{background:url(../img/marble.jpg) center/auto 1080px;box-shadow:inset 6px 0 0 #c9a25a,inset 8px 0 0 rgba(0,0,0,.5),inset 14px 0 0 rgba(4,18,13,.9),inset 16px 0 0 #a98544}
+html.sk-marble #pmenu{background:#0a241b url(../img/marble.webp) center/auto 1080px;box-shadow:inset 6px 0 0 #c9a25a,inset 8px 0 0 rgba(0,0,0,.5),inset 14px 0 0 rgba(4,18,13,.9),inset 16px 0 0 #a98544}
 html.sk-marble #toast,html.sk-marble #numbox{background:none;border:0 solid transparent;border-image:url(../img/brass.webp) 52 fill/52px/20px stretch}
 html.sk-marble #sinfo,html.sk-marble #ptype{border:4px solid #c9a25a;background:#051912}
 html.sk-marble .skp{overflow:visible}html.sk-marble .skp:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border:1px solid transparent;border-image:url(../img/frame2.webp) 40/40px/26px stretch}
@@ -1206,10 +1212,12 @@ html.sk-silk{--ff:'El Messiri';--fh:'Aref Ruqaa';--fm:'El Messiri';--fn:500;--fb
 html.sk-silk .si{stroke-width:1.8}
 /* the ruqaa font narrows the space between words, and older engines only see that when they are asked to look at the whole line */
 html.sk-silk h1,html.sk-silk h2,html.sk-silk .nt,html.sk-silk .blt,html.sk-silk .swr .s1,html.sk-silk .hpt,html.sk-silk .rtitle,html.sk-silk .sh,html.sk-silk .rt2,html.sk-silk .ltitle,html.sk-silk .vp-t,html.sk-silk .ib-title,html.sk-silk .pmt,html.sk-silk .skt b,html.sk-silk .sl0 b,html.sk-silk .sw b{text-rendering:optimizeLegibility}
-html.sk-silk #bg{background:url(../img/silk.jpg) center/cover}
-html.sk-silk body[data-s=hub] #bg{background-image:url(../img/silk-home.jpg)}
+/* a picture that does not come leaves these colours, never the black behind the page */
+html.sk-silk{--gnd:linear-gradient(114deg,#ece0df 0,#d5c3c1 12%,#f2e8e6 28%,#ede2e0 34%,#fefbf9 42%,#decdcd 57%,#f6eeec 68%,#dac8c7 76%,#efe4e2 85%,#eadedc 90%,#f1e7e5 95%,#f0e6e4 100%)}
+html.sk-silk #bg{background:url(../img/silk.webp) center/cover,var(--gnd)}
+html.sk-silk body[data-s=hub] #bg{background-image:url(../img/silk-home.webp),var(--gnd)}
 html[dir=ltr].sk-silk #bg{transform:scaleX(-1)}
-html.sk-silk #fr i{background-image:url(../img/silk.jpg)}
+html.sk-silk #fr i{background-image:url(../img/silk.webp),var(--gnd)}
 /* the chosen thing: --rb is its height */
 html.sk.sk-silk .btn.focus,html.sk.sk-silk .lang.focus,html.sk.sk-silk .adv.focus,html.sk.sk-silk .tchip.focus,html.sk.sk-silk .srow.focus,html.sk.sk-silk .pmi.focus,html.sk.sk-silk .ep.focus,html.sk.sk-silk .dbtn.focus,html.sk.sk-silk .schip.focus,html.sk.sk-silk .chip2.focus,html.sk.sk-silk #s-lib .ltab.focus,html.sk.sk-silk #s-lib .sr.focus,html.sk.sk-silk .lr.d0.focus,html.sk.sk-silk .hly.focus,html.sk.sk-silk body.dv .ep.focus,html.sk.sk-silk body.dv .schip.focus,html.sk.sk-silk body.dv .dbtn.focus,html.sk-silk .swr i,html.sk-silk #toast,html.sk-silk #numbox{background:none!important;color:var(--ai);border:0 solid transparent;border-image:url(../img/ribbon.webp) 0 104 fill/0 calc(var(--rb)*.9)/calc(var(--rb)*.38) stretch}
 html.sk-silk .btn{--rb:76px}html.sk-silk .lang,html.sk-silk .tchip,html.sk-silk .schip,html.sk-silk .pmi,html.sk-silk #s-lib .sr{--rb:62px}html.sk-silk .dbtn{--rb:88px}html.sk-silk .ep{--rb:100px}html.sk-silk #s-lib .ltab{--rb:66px}
@@ -1301,7 +1309,7 @@ html.sk-silk .n1{font-size:28px;line-height:42px;flex:0 1 auto;-webkit-margin-en
 html.sk-silk #s-browse .keys{bottom:52px;width:1024px;justify-content:space-between;font-size:27px}html[dir=rtl].sk-silk #s-browse .keys{left:100px;right:auto}html[dir=ltr].sk-silk #s-browse .keys{right:100px;left:auto}
 html.sk-silk #s-browse .kk{-webkit-margin-end:0;margin-inline-end:0}
 /* the title's page: the cloth is over the picture */
-html.sk.sk-silk .dshade,html.sk.sk-silk body.dv .dshade{display:block;opacity:1;top:0;width:1920px;height:1080px;background:url(../img/silk-film.webp) 0 0/1920px 1080px no-repeat!important}
+html.sk.sk-silk .dshade,html.sk.sk-silk body.dv .dshade{display:block;opacity:1;top:0;width:1920px;height:1080px;background:url(../img/silk-film.webp) 0 0/1920px 1080px no-repeat,linear-gradient(to left,#eadfdd 820px,rgba(234,223,221,0) 820px)!important}
 html[dir=rtl].sk-silk .dshade{left:auto;right:0}html[dir=ltr].sk-silk .dshade{left:0;right:auto;transform:scaleX(-1)}
 html.sk-silk #dscene i{display:none}
 html.sk-silk .dback,html.sk-silk #dscene{top:0;width:1100px;width:calc(var(--cw,1920px) - 820px);height:1080px;background:#2a0a1e}
@@ -1374,13 +1382,13 @@ html.sk-silk .sh{color:var(--a1);font-size:42px;line-height:56px}
 html.sk-silk .amtype{background:var(--a1);color:var(--ai)}
 html.sk-silk .qrimg{box-shadow:var(--ps)}
 /* over the picture: a strip of the same cloth */
-html.sk-silk #s-full .ibar,html.sk-silk .vp{background:url(../img/silk.jpg) center 78%/cover;box-shadow:0 -8px 26px rgba(20,4,14,.5),inset 0 5px 0 rgba(255,255,255,.7)}
+html.sk-silk #s-full .ibar,html.sk-silk .vp{background:#eadfdd url(../img/silk.webp) center 78%/cover;box-shadow:0 -8px 26px rgba(20,4,14,.5),inset 0 5px 0 rgba(255,255,255,.7)}
 html.sk-silk #s-full .ibar{height:320px;padding:8px 96px 26px}html.sk-silk #s-full .ib-badges{bottom:340px}
 html.sk-silk #s-full .ib-title{color:var(--ink);font-size:66px}html.sk-silk .vp-t{color:var(--ink);font-size:60px}
 html.sk-silk #s-full .ib-q,html.sk-silk .vp .ib-q{color:var(--text)}
 html.sk-silk .vp-ps{box-shadow:0 0 0 6px #fffaf8,0 8px 18px rgba(72,28,50,.35)}
 html.sk-silk #s-full .ib-ring .tr{stroke:rgba(58,12,42,.17)}html.sk-silk .vbar{background:rgba(58,12,42,.17)}html.sk-silk .bar,html.sk-silk .pg,html.sk-silk #s-lib .gp .pg{background:rgba(58,12,42,.2)}
-html.sk-silk #pmenu{background:url(../img/silk.jpg) 0 50%/auto 1080px;box-shadow:0 0 40px rgba(20,4,14,.6)}
+html.sk-silk #pmenu{background:#eadfdd url(../img/silk.webp) 0 50%/auto 1080px;box-shadow:0 0 40px rgba(20,4,14,.6)}
 html.sk-silk .pmt{color:var(--ink);font-size:66px;line-height:92px}
 html.sk-silk #toast{--rb:72px;padding:18px 46px}html.sk-silk #numbox{--rb:120px;padding-left:60px;padding-right:60px}
 html.sk-silk #sinfo,html.sk-silk #ptype{border:10px solid #fffaf8;background:#eadfdd;box-shadow:var(--ps)}

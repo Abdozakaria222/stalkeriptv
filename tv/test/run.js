@@ -699,7 +699,21 @@ async function skins(browser) {
     for (; n !== 0; n = (n || 1) - 1) { var a = await foc(), b; await press(p, key); await sleep(130); b = await foc(); o.arrows++; if (process.env.TRACE) console.log(key, JSON.stringify(b));
       if (a && b && Math.abs(a.x - b.x) > 2 && Math.abs(a.y - b.y) < 20 && (key === 'ArrowLeft') !== (b.x < a.x) && /Left|Right/.test(key)) o.wrongWay.push(key + ': ' + a.id + ' > ' + b.id); }
   }
-  async function check(name) { await ev(function () { return document.fonts.ready; }); await sleep(150); v = await p.evaluate(AUD); if (v.length) o.texts[name] = v.slice(0, 4); }
+  async function check(name) { await ev(function () { return document.fonts.ready; }); await sleep(150); v = await p.evaluate(AUD); if (v.length) o.texts[name] = v.slice(0, 4); v = await ground(); if (v.length) o.bare[name] = v; }
+  function ground() {                                                                  // what is behind the page. On the TV the player's <object> is a hole over the whole screen: a ground that lies under it is black there (3.11.0)
+    return ev(function () {
+      function paints(e) { var c = getComputedStyle(e), a = /^rgba\(.*, ([\d.]+)\)$/.exec(c.backgroundColor); return !a || Number(a[1]) === 1 || c.backgroundImage !== 'none'; }
+      var out = [], sc = window.__stalker.S.screen;
+      if (sc !== 'browse' && sc !== 'full' && sc !== 'vod') [[4, 4], [1915, 4], [4, 1075], [1915, 1075]].forEach(function (q) {
+        var l = document.elementsFromPoint(q[0], q[1]), i = l.indexOf(document.getElementById('avplayer')); if (i >= 0 && !l.slice(0, i).some(paints)) out.push('under the player at ' + q);
+      });
+      ['#bg', '#s-full .ibar', '#s-vod .vp', '#pmenu', '#fr i', '.dshade'].forEach(function (q) {                 // and a picture that does not come leaves a colour
+        var e = [].filter.call(document.querySelectorAll(q), function (x) { return x.getBoundingClientRect().width > 0; })[0], c = e && getComputedStyle(e), a; if (!c || c.backgroundImage.indexOf('url(') < 0) return;
+        a = /^rgba\(.*, ([\d.]+)\)$/.exec(c.backgroundColor); if (!/gradient\(/.test(c.backgroundImage) && a && Number(a[1]) < 1) out.push('nothing under the picture of ' + q);
+      });
+      return out;
+    });
+  }
   async function home() { for (var i = 0; i < 12; i++) { if (await scr(p) === 'hub') { await sleep(300); return; } await press(p, 'Escape'); await sleep(350); } }
   function spot() {                                                                     // the picture against the open place of the page
     return ev(function () {
@@ -746,7 +760,7 @@ async function skins(browser) {
   }
   function cost() { return ev(function () { var t = performance.now(), i; for (i = 0; i < 60; i++) { document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 40, which: 40, bubbles: true })); document.body.offsetHeight; } return +((performance.now() - t) / 60).toFixed(2); }); }
   async function tour(lang) {                                                          // every screen of the look that is on
-    var F = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft', B = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', r, a; o = { arrows: 0, wrongWay: [], texts: {} };   // F: towards the list's side of the screen, B: towards the picture / the posters
+    var F = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft', B = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', r, a; o = { arrows: 0, wrongWay: [], texts: {}, bare: {} };   // F: towards the list's side of the screen, B: towards the picture / the posters
     await home(); o.home = await reach(); await check('home'); for (a of ['movie', 'series', 'fav', 'accounts', 'settings', 'vpn', 'resume']) { if (a === 'resume' && (await look()).id === 'silk') await navTo(p, '#s-hub [data-act="movie"]'); await navTo(p, '#s-hub [data-act="' + a + '"]'); await sleep(200); await check('home ' + a); }
     // live: the small picture, the categories, the search, full screen and back
     await navTo(p, '#s-hub [data-act="live"]'); t = await press(p, 'Enter'); await waitScr(p, 'browse', 8000); await waitFrame(p, t, 15000); await sleep(1500); o.live = await spot(); await check('live');

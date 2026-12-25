@@ -14,8 +14,8 @@ android {
         applicationId 'com.abdo.stalkertv'
         minSdk 21
         targetSdk 34
-        versionCode 410
-        versionName '3.11.0'
+        versionCode 411
+        versionName '3.11.1'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
     }
     signingConfigs {
