@@ -365,7 +365,7 @@ function probeOne() {
 function validKey(k) { return /^[0-9a-f]{32}$/i.test(k) || /^eyJ[\w\-]+\.[\w\-]+\.[\w\-]+$/.test(k); }
 function forget() { Object.keys(MEM).forEach(function (k) { if (!MEM[k].r) delete MEM[k]; }); NO = {}; SRC.tmdb = null; save(); }   // titles not found so far are asked again
 T.Posters = {
-  on: function () { return Prefs.posters !== false; }, find: find, stills: stills, probe: probe, clean: clean, norm: norm, pick: pick, forget: forget, src: SRC, hasKey: function () { return !!tkey(); },
+  on: function () { return Prefs.posters !== false; }, find: find, stills: stills, probe: probe, clean: clean, isTag: isTag, norm: norm, pick: pick, forget: forget, src: SRC, hasKey: function () { return !!tkey(); },
   keyForm: function (back) {
     T.showFields({
       title: 'TMDB', note: t('tmdbHelp'), fields: [['tmdbKey', t('tmdbKey'), 'API Key', Store.get('tmdbKey', '')]],

@@ -683,13 +683,90 @@ async function scenes(browser) {
   await cfg({ film: 0, names: 0, maxc: 1, act: 0, lag: 0, strict: 0, backs: 0 }); return out;
 }
 
+/* ---------- 3.10: the looks of the app ----------
+ * chosen on their page with the arrows; then, in each look and both languages, every screen with real keys: the arrows go the way they
+ * point, everything on the home screen can be reached, the live picture stands exactly in the place the page leaves open for it (and
+ * nothing covers it), no text is cut or runs over another; the choice is kept after a restart, and the original look comes back whole */
+async function skins(browser) {
+  await cfg({ n: 300, down: 0, dead: '', vod: 40, pics: 1, backs: 2, names: 1, film: 1 });
+  var AUD = '(' + require('./audit.js').toString() + ')()', out = { looks: {} }, now = Date.now(), ctx, p, i, k, v, o, t;
+  var hist = [{ key: 'm:5040', kind: 'movie', id: '5040', name: 'EN - Movie 40 (2024) FHD', poster: '', cmd: '', ext: 'mp4', t: 600000, d: 6000000, at: now }, { key: 'm:5039', kind: 'movie', id: '5039', name: 'Movie 39', poster: '', cmd: '', ext: 'mp4', t: 900000, d: 6000000, at: now }];
+  ctx = await newCtx(browser, { accounts: [ACCS()[1]], lastAcc: 'a2', lang: 'ar', hist_a2: hist, fav_a2: { '1003': 1 }, prefs: { scenes: 'pics', posters: false } }); p = await open(ctx);
+  function ev(f, a) { return p.evaluate(f, a); }
+  function look() { return ev(function () { var T = window.__tv; return { id: T.skinId() || 'classic', cls: document.documentElement.className.split(' ').filter(function (x) { return /^sk/.test(x); }).join(' ') }; }); }
+  function foc() { return ev(function () { var s = document.querySelector('.screen.on'), e = s && s.querySelector('.focus'), r = e && e.getBoundingClientRect(); return e ? { x: r.left + r.width / 2, y: r.top + r.height / 2, id: (e.getAttribute('data-act') || '') + ' ' + e.textContent.slice(0, 18) } : null; }); }
+  async function arrow(key, n) {                                                       // the chosen thing moves to the side of the arrow (or stays, at an end)
+    for (; n !== 0; n = (n || 1) - 1) { var a = await foc(), b; await press(p, key); await sleep(130); b = await foc(); o.arrows++; if (process.env.TRACE) console.log(key, JSON.stringify(b));
+      if (a && b && Math.abs(a.x - b.x) > 2 && (key === 'ArrowLeft') !== (b.x < a.x) && /Left|Right/.test(key)) o.wrongWay.push(key + ': ' + a.id + ' > ' + b.id); }
+  }
+  async function check(name) { await ev(function () { return document.fonts.ready; }); await sleep(150); v = await p.evaluate(AUD); if (v.length) o.texts[name] = v.slice(0, 4); }
+  async function home() { for (var i = 0; i < 12; i++) { if (await scr(p) === 'hub') { await sleep(300); return; } await press(p, 'Escape'); await sleep(350); } }
+  function spot() {                                                                     // the picture against the open place of the page
+    return ev(function () {
+      var P = window.__tv.PREV, r = window.__sim.rect.split(',').map(Number), a = [].slice.call(document.querySelectorAll('#fr i')).map(function (e) { return e.getBoundingClientRect(); }).filter(function (q) { return q.width; }), area = 0, hit = 0, over = {};
+      a.forEach(function (q) { area += q.width * q.height; if (Math.min(q.right, r[0] + r[2]) - Math.max(q.left, r[0]) > .5 && Math.min(q.bottom, r[1] + r[3]) - Math.max(q.top, r[1]) > .5) hit++; });
+      [.02, .5, .98].forEach(function (fx) { [.02, .5, .98].forEach(function (fy) { document.elementsFromPoint(r[0] + r[2] * fx, r[1] + r[3] * fy).forEach(function (e) { var c = getComputedStyle(e); if (e.id !== 'avplayer' && (!/, 0\)$/.test(c.backgroundColor) || c.backgroundImage !== 'none')) over[e.id || e.className || e.tagName] = 1; }); }); });
+      return { rect: window.__sim.rect, isPrev: window.__sim.rect === [P.x, P.y, P.w, P.h].join(','), shows: window.__sim.shows() === window.__sim.rect, groundOk: a.length === 4 && !hit && Math.abs(area - (1920 * 1080 - r[2] * r[3])) <= 2 * 1920, coveredBy: Object.keys(over) };
+    });
+  }
+  async function pickLook(id) {                                                        // home > settings > look > the card, all by arrows
+    await home(); await navTo(p, '#s-hub [data-act="settings"]'); await press(p, 'Enter'); await waitScr(p, 'settings', 8000); await navTo(p, '#s-settings [data-act="skin"]'); await press(p, 'Enter'); await sleep(350);
+    var to = { classic: ['ArrowRight', 'ArrowUp'], night: ['ArrowLeft', 'ArrowUp'], bars: ['ArrowRight', 'ArrowDown'], poster: ['ArrowLeft', 'ArrowDown'] }[id]; if (await ev(function () { return window.__tv.getLang(); }) !== 'ar') to = [to[0] === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft', to[1]];
+    var cards = await ev(function () { return [].map.call(document.querySelectorAll('.skc img'), function (m) { return m.complete && m.naturalWidth > 100; }).join(); }); for (var i = 0; i < 2; i++) { await press(p, to[i]); await sleep(100); }
+    var at = await ev(function () { return window.__stalker.Nav.cur.getAttribute('data-act'); }); await press(p, 'Enter'); await sleep(500); var l = await look(), sv = await ev(function () { return JSON.parse(localStorage.getItem('prefs') || '{}').skin; });
+    await press(p, 'Escape'); await sleep(300); var row = await txt(p, '#s-settings [data-act="skin"] .sv'); await home(); return { pictures: cards, card: at === id, look: l.id === id, saved: sv, row: row };
+  }
+  function reach() {                                                                    // from "Live TV", with arrows only
+    return ev(function () {
+      var N = window.__stalker.Nav, root = document.querySelector('#s-hub'), seen = {}, q = [];
+      function id(e) { return e.getAttribute('data-act') + (e.getAttribute('data-key') ? ':' + e.getAttribute('data-key') : ''); }
+      function go(e) { if (e.classList.contains('bc')) { var b = e; while (!b.classList.contains('bb')) b = b.parentNode; N.set(b); } N.set(e); }
+      function add(e) { var k = id(e); if (!seen[k]) { seen[k] = 1; q.push(e); } } N.init(root, '[data-act="live"]'); add(N.cur);
+      while (q.length) { var e = q.shift(); ['left', 'right', 'up', 'down'].forEach(function (d) { go(e); N.move(d); add(N.cur); }); } N.init(root, '[data-act="live"]');
+      var want = ['live', 'movie', 'series', 'fav', 'accounts', 'settings', 'vpn', 'resume:m:5040']; return { missing: want.filter(function (k) { return !seen[k]; }), n: Object.keys(seen).length };
+    });
+  }
+  function cost() { return ev(function () { var t = performance.now(), i; for (i = 0; i < 60; i++) { document.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 40, which: 40, bubbles: true })); document.body.offsetHeight; } return +((performance.now() - t) / 60).toFixed(2); }); }
+  async function tour(lang) {                                                          // every screen of the look that is on
+    var F = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft', B = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', r, a; o = { arrows: 0, wrongWay: [], texts: {} };   // F: towards the list's side of the screen, B: towards the picture / the posters
+    await home(); o.home = await reach(); await check('home'); for (a of ['movie', 'series', 'fav', 'accounts', 'settings', 'vpn', 'resume']) { await navTo(p, '#s-hub [data-act="' + a + '"]'); await sleep(200); await check('home ' + a); }
+    // live: the small picture, the categories, the search, full screen and back
+    await navTo(p, '#s-hub [data-act="live"]'); t = await press(p, 'Enter'); await waitScr(p, 'browse', 8000); await waitFrame(p, t, 15000); await sleep(1500); o.live = await spot(); await check('live');
+    for (i = 0; i < 9; i++) { await press(p, 'ArrowDown'); await sleep(40); } await sleep(700); await check('live, further down'); await press(p, F); await sleep(200); r = [await ev(function () { return window.__stalker.S.zone; })]; await press(p, 'ArrowDown'); await sleep(200); await check('categories'); await press(p, B); await sleep(200); r.push(await ev(function () { return window.__stalker.S.zone; }));
+    await press(p, 'KeyG'); await sleep(250); r.push(await ev(function () { return window.__stalker.S.zone; })); await check('search'); await press(p, 'ArrowDown'); await sleep(150); r.push(await ev(function () { return window.__stalker.S.zone; })); o.zones = r.join(' ');
+    t = await press(p, 'Enter'); await waitFrame(p, t, 15000); await sleep(400); await press(p, B); await waitScr(p, 'full', 5000); await press(p, 'KeyI'); await sleep(400); o.full = await ev(function () { return window.__sim.rect; }); await check('full screen'); await press(p, 'KeyY'); await sleep(300); await check('playback options'); await press(p, 'Escape'); await sleep(250); await press(p, 'Escape'); await waitScr(p, 'browse', 5000); await sleep(700); o.back = await spot();
+    // the library: categories > posters > a title > playing > back
+    await home(); await navTo(p, '#s-hub [data-act="movie"]'); await press(p, 'Enter'); await waitScr(p, 'lib', 8000); await sleep(1500); await check('library'); await arrow('ArrowDown', 2); await arrow('ArrowUp', 2); await arrow(B, 3); await arrow('ArrowDown'); await arrow('ArrowUp'); await sleep(300); await check('library, a poster'); await arrow(F, 4); await arrow('ArrowUp', 2); await arrow(B); await sleep(1300); await arrow(F); await sleep(1300); await arrow('ArrowDown', 2); await sleep(400); await arrow(B);
+    await press(p, 'Enter'); await waitScr(p, 'detail', 8000); await sleep(1500); await check('film'); await arrow(B, 2); await arrow(F, 2); t = await press(p, 'Enter'); await waitScr(p, 'vod', 8000); o.film = !!(await waitFrame(p, t, 15000)); await sleep(500); await press(p, 'KeyI'); await sleep(300); await check('film playing'); await press(p, 'Escape'); await sleep(200); if (await scr(p) === 'vod') await press(p, 'Escape'); await waitScr(p, 'detail', 8000);
+    await home(); await navTo(p, '#s-hub [data-act="series"]'); await press(p, 'Enter'); await waitScr(p, 'lib', 8000); await p.waitForFunction(function () { return document.querySelectorAll('#s-lib .gc').length > 1; }, null, { timeout: 10000 }); await sleep(300); await arrow(B); await press(p, 'Enter'); await waitScr(p, 'detail', 8000); await sleep(1300); await check('series'); await arrow('ArrowDown'); await arrow(B); await arrow(F); await arrow('ArrowDown', 3); await sleep(200); await check('episodes');
+    await home(); await navTo(p, '#s-hub [data-act="fav"]'); await press(p, 'Enter'); await waitScr(p, 'rows', 8000); await sleep(600); await check('favourites');
+    await home(); await navTo(p, '#s-hub [data-act="settings"]'); await press(p, 'Enter'); await waitScr(p, 'settings', 8000); await sleep(250); await check('settings'); await navTo(p, '#s-settings [data-act="skin"]'); await press(p, 'Enter'); await sleep(350); await check('looks'); await press(p, 'Escape'); await sleep(200);
+    await home(); await press(p, 'Escape'); await waitScr(p, 'accounts', 8000); await sleep(200); await check('accounts'); await press(p, 'KeyY'); await sleep(300); await check('account options'); await press(p, 'Escape'); await sleep(250); await navTo(p, '#s-accounts [data-act="add"]'); await press(p, 'Enter'); await sleep(300); await check('account form'); await press(p, 'Escape'); await sleep(300);
+    await navTo(p, '#s-accounts .card'); await press(p, 'Enter'); await waitScr(p, 'hub', 10000); await sleep(600); await viol(p, 'skins ' + lang); return o;
+  }
+  // an update from a version without looks: the original one stays until another is chosen
+  await waitScr(p, 'accounts', 8000); await press(p, 'Enter'); await waitScr(p, 'hub', 10000); await sleep(600); out.afterUpdate = await look();
+  await navTo(p, '#s-hub [data-act="live"]'); t = await press(p, 'Enter'); await waitScr(p, 'browse', 8000); await waitFrame(p, t, 15000); await sleep(700); out.classicRect = await ev(function () { return window.__sim.rect; }); out.keyMs = { classic: await cost() }; await sleep(600);
+  for (k of ['night', 'bars', 'poster']) {
+    v = await pickLook(k); out.looks[k] = { pick: v };
+    out.looks[k].ar = await tour('ar'); await ev(function () { window.__tv.setLang('en'); }); await home(); await press(p, 'Escape'); await waitScr(p, 'accounts', 8000); await sleep(200); await navTo(p, '#s-accounts .card'); await press(p, 'Enter'); await waitScr(p, 'hub', 10000); await sleep(600);
+    out.looks[k].en = await tour('en'); await ev(function () { window.__tv.setLang('ar'); }); await home(); await press(p, 'Escape'); await waitScr(p, 'accounts', 8000); await sleep(200); await navTo(p, '#s-accounts .card'); await press(p, 'Enter'); await waitScr(p, 'hub', 10000); await sleep(600);
+    await navTo(p, '#s-hub [data-act="live"]'); t = await press(p, 'Enter'); await waitScr(p, 'browse', 8000); await waitFrame(p, t, 15000); await sleep(700); out.keyMs[k] = await cost(); await sleep(600);
+  }
+  // a restart keeps the look; an unknown name is the original look
+  await p.reload(); await waitScr(p, 'accounts', 8000); await sleep(300); out.restart = await look(); await press(p, 'Enter'); await waitScr(p, 'hub', 10000); await sleep(600); out.classicAgain = await pickLook('classic');
+  await navTo(p, '#s-hub [data-act="live"]'); t = await press(p, 'Enter'); await waitScr(p, 'browse', 8000); await waitFrame(p, t, 15000); await sleep(900); out.classicAgain.rect = await ev(function () { return window.__sim.rect; }); out.classicAgain.left = await ev(function () { return document.querySelectorAll('.lr,.htop,.dcol,.bk').length + ' ' + getComputedStyle(document.getElementById('fr')).display; });
+  await home(); var m0 = await heap(p); for (i = 0; i < 12; i++) await ev(function (x) { var T = window.__tv; T.Prefs.skin = x; T.applySkin(); T.Skin.fonts(); T.openHub(); }, ['night', 'bars', 'poster', 'classic'][i % 4]); await sleep(1500); var m1 = await heap(p); out.after12switches = { nodes: m1.nodes - m0.nodes, listeners: m1.listeners - m0.listeners, heapMB: +(m1.heapMB - m0.heapMB).toFixed(1) };
+  await setPref(p, 'skin', 'other'); await p.reload(); await waitScr(p, 'accounts', 8000); out.unknown = await look(); await viol(p, 'skins'); await ctx.close(); await cfg({ pics: 0, backs: 0, names: 0, film: 0 }); return out;
+}
+
 (async function () {
   var srv = cp.spawn(process.execPath, [path.join(__dirname, 'mock-server.js'), BUILD, String(PORT)], { stdio: ['ignore', 'pipe', 'inherit'], env: Object.assign({}, process.env, { STK_FILM: FILM }) });
   await new Promise(function (r) { srv.stdout.once('data', r); });
   var browser = await pw.chromium.launch({ args: ['--js-flags=--expose-gc', '--host-resolver-rules=MAP *.example 127.0.0.1'] });
   var list = [['startupStalker', function (b) { return startup(b, 0, 3000); }], ['startupXtream', function (b) { return startup(b, 1, 3000); }], ['autoStart', autoStart],
     ['chanOpen', chanOpen], ['zapping', function (b) { return zapping(b, false); }], ['zappingXtream', function (b) { return zapping(b, true); }], ['faults', faults], ['background', background],
-    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['byName', byName], ['scenes', scenes], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
+    ['epg', epgTest], ['bigList20k', bigList], ['vod', vod], ['vodSeek', vodSeek], ['pictures', pictures], ['display', display], ['picProxy', picProxy], ['byName', byName], ['scenes', scenes], ['skins', skins], ['longRun', longRun], ['nav', navTour], ['m3u', m3uFlow], ['backup', backupTest]];
   for (var i = 0; i < list.length; i++) {
     if (!want(list[i][0])) continue;
     var t0 = Date.now();

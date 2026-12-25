@@ -22,6 +22,11 @@ The shared UI and all the IPTV logic live in `tv/js` and `tv/css` (plain ES5 so 
 Accounts screen: Yellow (or Red / Info) on an account → Open, Test connection, Refresh the list, Edit, Set as default, Delete.
 Each card shows the type, ★ for the default account and the last connection / list refresh.
 
+## Looks
+
+Settings → Look of the app: Original (default), Night, Bars, Poster. The choice is applied at once and kept with the settings.
+Fonts: `tv/fonts` (SIL Open Font License, see `tv/fonts/OFL.txt`).
+
 ## Data and backup
 
 - Accounts, favourites, history and settings: `localStorage` of the app (never sent anywhere).
@@ -47,7 +52,7 @@ title's page. They can be turned off in Settings.
 ## Repository
 
 ```
-tv/            TV app = the shared code: js/, css/, config.xml, build-wgt.sh, test/ (AVPlay simulator, mock servers, scenarios)
+tv/            TV app = the shared code: js/, css/, fonts/, img/, config.xml, build-wgt.sh, test/ (AVPlay simulator, mock servers, scenarios)
 app/           Android project (MainActivity.java: players, network bridge, file picker)
 pc/            Windows version (StalkerTV.py + app/)        pc-ci/  CI helpers (installer.iss, test media)
 docs/          GitHub Pages: the phone page used by "Add from phone"

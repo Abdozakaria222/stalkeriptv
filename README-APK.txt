@@ -46,3 +46,4 @@ picture's address, never your account server or login); Settings can turn it off
 name and year (Cinemeta, TVmaze, Wikipedia; TMDB with your own free key). Only the name and year are sent; Settings can turn it off.
 3.9.1: a moving background on a movie's or series' page: its wide pictures one after another. Settings -> "Title page background"
 can also show silent scenes from the film itself (they use data and one of the subscription's connections) or the still picture.
+3.10.0: looks: Settings -> "Look of the app": Original (default), Night, Bars, Poster. Applied at once; accounts and favorites stay.

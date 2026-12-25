@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-23 · version 3.9.2
+Last update: 2026-12-25 · version 3.10.0
 
 ## Decision (2026-12-07)
 
@@ -25,6 +25,24 @@ XMLTV) is isolated enough to port.
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
 | 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
 | 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+
+## Done in 3.10.0 (2026-12-25)
+
+- Looks of the app, asked for by the owner after he saw three designs ("an option to change the skins"): Settings → Look of the
+  app, four cards with a picture of each: **Original** (`classic`, the default, unchanged), **Night** (`night`), **Bars** (`bars`)
+  and **Poster** (`poster`). OK applies it at once, on every screen, on the three platforms. It is `prefs.skin`, so it is kept on an
+  update and in a backup. After an update nothing changes until another look is chosen.
+- `tv/css/skins.css` holds the styles (everything under `html.sk`), `tv/js/skins.js` the markup that differs: the home screen, the
+  live list, the title's page (names made to fit, without the "EN - ... FHD" around them) and the ground around the small picture.
+  Ids, `data-act` values and keys are the same as in the original look, so the players, lists and timers did not change.
+- The small live picture has its own place in each look (`SPOT` in `app.js`). The rect sent to the player and the open place in the
+  page come from the same numbers. The 5 ways to place it (PLAY/PAUSE on the list) work as before.
+- In Arabic the lists are on the right in the new looks, in English everything is mirrored, the arrows too.
+- Fonts are in the package (`tv/fonts`, SIL Open Font License, `OFL.txt`): Alexandria, IBM Plex Sans Arabic, IBM Plex Mono, Lalezar,
+  Vazirmatn. Pictures are our own drawings (`tv/img`). The `.wgt` grew from 0.13 MB to 1.1 MB.
+- The home screen of the new looks uses the history, else the titles the library last showed as "recently added"
+  (`new_movie_<account>`, `new_series_<account>`). It asks the server only for the wide picture of a title in the history.
+- Also fixed: the English interface said "باقي" before the days left of the subscription.
 
 ## Done in 3.9.2 (2026-12-23)
 

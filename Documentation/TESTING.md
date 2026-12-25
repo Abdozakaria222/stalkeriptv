@@ -1,4 +1,4 @@
-# Testing matrix — 3.9.2
+# Testing matrix — 3.10.0
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
@@ -147,6 +147,26 @@ the mock server so it is not a home-network address); the mock server stands in 
 | Sent to the cache: public picture server / the account's own server / address with a login / with the account's user name / its password (other case) / its MAC (encoded) / home-network address / user name before the host | yes / no / no / no / no / no / no / no | simulated |
 | Setting "Pictures through wsrv.nl when the server is slow": default / OK / OK again | on / off (saved) / on | simulated |
 | wsrv.nl and the owner's picture server from the UA43TU7000 | — | not tested by the developer |
+
+## Looks of the app (3.10.0)
+
+`skins` in `tv/test/run.js`: each look, in Arabic and in English, with real key presses. `tv/test/audit.js` looks at the letters
+themselves on every screen: cut above or below, over another text, outside the screen.
+
+| Test | Result | Status |
+|---|---|---|
+| Update from a version without looks | the original look, small picture at 970,0,950,534 as in 3.9.2 | simulated |
+| The original look, 37 screens in two languages, with and without history, against 3.9.2 | same pixels, except the new row in Settings and the corrected English subscription text | compared |
+| Choosing a look with the arrows on its page; restart; an unknown name in the settings | applied at once and kept; unknown = original | simulated |
+| Home screen: everything can be reached with the arrows | yes, in each look | simulated |
+| Arrows left / right in the library and on a title's page move to that side | 31 presses per look and language, 0 wrong | simulated |
+| Small picture: rect sent to the player = the open place in the page, nothing over it, also after full screen | yes, in each look and language | simulated |
+| Cut or overlapping texts, 26 screens per look and language | 0 | simulated |
+| JavaScript errors, AVPlay calls in a wrong state | 0 / 0 | simulated |
+| 12 changes of the look: DOM nodes, listeners, memory | +0 / +0 / +0 MB | simulated |
+| One step down in the channel list (script + layout, desktop) | original 0.3 - 0.5 ms, new looks 0.5 - 1.3 ms | simulated |
+| Android page with a finger: account, channels, categories, search, small picture, library, playing, look | all pass in each look | Android page in Chromium with a stand-in for the native player |
+| The looks on the UA43TU7000, on a phone and on Windows | — | not tested by the developer |
 
 ## Small picture of the channel list (3.9.2)
 

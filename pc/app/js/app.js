@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.9.2';
+var VER = '3.10.0';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -118,8 +118,8 @@ var I18N = {
   }
 };
 var lang = Store.get('lang', 'ar');
-function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k; }
-function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
+function t(k) { var x = I18N[lang] && I18N[lang][k]; return x || x === '' ? x : I18N.ar[k] || k; }                // '' is a word a language does not need, not a missing one
+function applyLang() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; if (PREV) placePrev(); }
 
 /* ======================================================================
  * scaling (TV runs at 1920x1080; scale only matters in a desktop browser)
@@ -136,7 +136,7 @@ function fit() {
   if (cw !== CW || !fit.done) {
     CW = cw; fit.done = true; var de = document.documentElement;
     de.style.setProperty('--cw', CW + 'px'); de.style.setProperty('--cx', (CW - 1920) + 'px'); de.classList.toggle('wide', CW > 1920);
-    if (FULL) { FULL.w = CW; PREV.x = 970 + CW - 1920; if (Player && Player.rect) Player.applyAspect(); }
+    if (FULL) { FULL.w = CW; placePrev(); if (T && T.Skin) T.Skin.frame(); if (Player && Player.rect) Player.applyAspect(); }
   }
   var s = Math.min(window.innerWidth / CW, window.innerHeight / 1080);
   if (Math.abs(s - 1) < 0.001) { s = 1; app.style.left = '0'; app.style.top = '0'; }
@@ -371,9 +371,24 @@ var PREV = { x: 970 + CW - 1920, y: 0, w: 950, h: 534 }, FULL = { x: 0, y: 0, w:
 
 /* ---- user preferences (Netflix-style settings) ---- */
 var Prefs = Store.get('prefs', null) || {};
-(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false, imgProxy: true, posters: true });
+(function (d) { for (var k in d) if (Prefs[k] === undefined) Prefs[k] = d[k]; })({ quality: 'auto', autonext: true, resume: true, fast: true, subs: true, subLang: 'ar', subBoth: false, subSize: 'm', aspect: 'fit', perf: true, startLast: false, uhdFix: false, imgProxy: true, posters: true, skin: 'classic' });
 function savePrefs() { Store.set('prefs', Prefs); document.documentElement.classList.toggle('perf', !!Prefs.perf); }
 document.documentElement.classList.toggle('perf', !!Prefs.perf);
+/* ---- the look (Settings): 'classic' is the original one, the others are css/skins.css + js/skins.js. Here is only what must be known
+ * before the first screen: the classes on <html> and where the small picture of the channel list is (x, y, w, h in Arabic, mirrored in
+ * English; the classic look keeps its list on the left in both) ---- */
+var SKINS = ['classic', 'night', 'bars', 'poster'], SPOT = { night: [96, 150, 960, 540], bars: [64, 72, 992, 558], poster: [108, 84, 960, 540] };
+function skinId() { return SKINS.indexOf(Prefs.skin) > 0 ? Prefs.skin : ''; }
+function placePrev() {
+  var p = SPOT[skinId()] || [970 + CW - 1920, 0, 950, 534];
+  PREV.x = SPOT[skinId()] && lang !== 'ar' ? CW - p[0] - p[2] : p[0]; PREV.y = p[1]; PREV.w = p[2]; PREV.h = p[3];
+}
+function applySkin() {
+  var c = document.documentElement.classList, id = skinId();
+  SKINS.forEach(function (x) { c.toggle('sk-' + x, !!id && x === id); }); c.toggle('sk', !!id); placePrev();
+}
+applySkin();
+function em(x) { return skinId() ? '' : x; }                                               // emoji in labels: only in the classic look
 var ASPR = { fit: 0, fill: 0, zoom: 0, '169': 16 / 9, '43': 4 / 3, '219': 21 / 9 };
 /* The small picture of the channel list on Samsung's player. Never LETTER_BOX there: a 2020 TV (TU7000, Tizen 5.5) then shows no
  * picture while the sound plays (3.8.5 - 3.9.1 did that). FULL_SCREEN fills the window. TVs still differ, mostly with 4K, and an app
@@ -931,7 +946,8 @@ function go(name) {
   S.screen = name; saveRun(name);
   SCREENS.forEach(function (n) { var e = $('#s-' + n); if (e) e.classList.toggle('on', n === name); });
   var vis = !!VIDSCR[name];
-  document.body.classList.toggle('vid', vis); document.body.classList.toggle('e2', name === 'browse');
+  document.body.classList.toggle('vid', vis); document.body.classList.toggle('e2', name === 'browse'); document.body.setAttribute('data-s', name);
+  if (T && T.Skin) T.Skin.screen(name);
   stage.style.display = vis ? 'block' : 'none';
   var r = FULLSCR[name] ? FULL : PREV;
   stage.className = FULLSCR[name] ? 'full' : '';
@@ -949,7 +965,7 @@ function toast(msg, ms) {
 var Nav = {
   cur: null, root: null,
   list: function () { return [].slice.call(this.root.querySelectorAll('.f')); },
-  set: function (e) { if (this.cur) this.cur.classList.remove('focus'); this.cur = e || null; if (e) e.classList.add('focus'); },
+  set: function (e) { if (this.cur) this.cur.classList.remove('focus'); this.cur = e || null; if (e) e.classList.add('focus'); if (this.on) this.on(e); },   // on: js/skins.js
   init: function (root, pref) { this.root = root; var l = this.list(); this.set((pref && root.querySelector(pref)) || l[0]); },
   move: function (dir) {
     var c = this.cur; if (!c) { this.init(this.root); return; }
@@ -974,13 +990,13 @@ function hue(str) { var h = 0; for (var i = 0; i < str.length; i++) h = (h * 31 
 function maskMac(m) { return m.length >= 17 ? m.substr(0, 8) + ':••:••:' + m.substr(15, 2) : m; }
 function shortHost(p) { return String(p).replace(/^https?:\/\//i, '').replace(/\/+$/, ''); }
 function hintBar(items) {
-  return '<div class="hint">' + items.map(function (i) { return '<span><b class="k ' + (i[0] || '') + '">' + i[1] + '</b>' + esc(i[2]) + '</span>'; }).join('') + '</div>';
+  return '<div class="hint">' + items.map(function (i) { return '<span><b class="k ' + (i[0] || '') + '">' + (T && T.Skin && T.Skin.on() ? T.Skin.key(i[1]) : i[1]) + '</b>' + esc(i[2]) + '</span>'; }).join('') + '</div>';
 }
 function renderAccounts(prefId) {
   applyLang();
   var s = $('#s-accounts'), h = '';
   h += '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div>';
-  h += '<div class="lang f" data-act="lang">🌐 ' + esc(t('lang')) + '</div><div class="lang set f" data-act="settings">⚙ ' + esc(t('relaySet')) + '</div><div class="lang qr f" data-act="qr">📱 ' + esc(t('qrAdd')) + '</div>';
+  h += '<div class="lang f" data-act="lang">' + em('🌐 ') + esc(t('lang')) + '</div><div class="lang set f" data-act="settings">' + em('⚙ ') + esc(t('relaySet')) + '</div><div class="lang qr f" data-act="qr">' + em('📱 ') + esc(t('qrAdd')) + '</div>';
   h += '<h1>' + esc(t('accounts')) + '</h1><div class="sub">' + esc(t('pick')) + '</div><div class="cards">';
   var def = Store.get('defAcc', '');
   S.accounts.forEach(function (a) {
@@ -1282,7 +1298,7 @@ var LiveCache = {
   key: function (acc) { return 'live:' + acc.id + ':' + hashStr([acc.type || '', acc.portal || '', acc.mac || '', acc.user || ''].join('|') + (acc.src === 'file' ? '|' + (acc.fileName || '') : '')); },
   peek: function (acc) { var k = this.key(acc); if (this.pk !== k || !this.pp) { this.pk = k; this.pp = IDB.get(k); } return this.pp; },
   put: function (acc, d) { var k = this.key(acc); this.pk = k; this.pp = Promise.resolve(d); return IDB.set(k, d); },
-  drop: function (acc) { if (!acc) return; var k = this.key(acc); if (this.pk === k) { this.pk = ''; this.pp = null; } IDB.del(k); IDB.del(k.replace(/^live:/, 'epg:')); try { localStorage.removeItem('liveChk_' + acc.id); } catch (e) {} }
+  drop: function (acc) { if (!acc) return; var k = this.key(acc); if (this.pk === k) { this.pk = ''; this.pp = null; } IDB.del(k); IDB.del(k.replace(/^live:/, 'epg:')); try { localStorage.removeItem('new_movie_' + acc.id); localStorage.removeItem('new_series_' + acc.id); localStorage.removeItem('liveChk_' + acc.id); } catch (e) {} }
 };
 function fetchLive(p) {
   return Promise.all([p.genres().catch(function () { return []; }), p.channels()]).then(function (r) {
@@ -1356,14 +1372,18 @@ function enterLive() {
 /* ======================================================================
  * virtualised list
  * ==================================================================== */
-function VList(box, rowH, vh, build) {
+/* o (the other looks): foc = how much higher the selected row is, pin = rows kept above it, pick(row, item, distance to the selected row) */
+function VList(box, rowH, vh, build, o) {
   this.box = box; this.rowH = rowH; this.vh = vh; this.build = build; this.items = []; this.focus = 0; this.scroll = 0; this.has = false; this.activeFn = null; this.rows = {};
+  this.foc = o ? o.foc : 0; this.pin = o ? o.pin : -1; this.pick = o ? o.pick : null;
   box.innerHTML = '';
 }
 VList.prototype.clear = function () { for (var k in this.rows) this.box.removeChild(this.rows[k]); this.rows = {}; };
 VList.prototype.setItems = function (items, focus) { this.clear(); this.items = items; this.focus = Math.max(0, Math.min(focus || 0, items.length - 1)); this.scroll = 0; this.fix(); this.render(); };
+VList.prototype.max = function () { return Math.max(0, this.items.length * this.rowH + (this.items.length ? this.foc : 0) - this.vh); };
 VList.prototype.fix = function () {
-  var top = this.focus * this.rowH, bot = top + this.rowH, max = Math.max(0, this.items.length * this.rowH - this.vh);
+  if (this.pin >= 0) { this.scroll = Math.max(0, Math.min((this.focus - this.pin) * this.rowH, this.max())); return; }
+  var top = this.focus * this.rowH, bot = top + this.rowH, max = this.max();
   if (top < this.scroll) this.scroll = top - this.rowH; else if (bot > this.scroll + this.vh) this.scroll = bot - this.vh + this.rowH;
   this.scroll = Math.max(0, Math.min(this.scroll, max));
 };
@@ -1376,8 +1396,13 @@ VList.prototype.render = function () {
   for (k in this.rows) { if (Number(k) < first || Number(k) > last) { this.box.removeChild(this.rows[k]); delete this.rows[k]; } }
   for (i = first; i <= last; i++) {
     var r = this.rows[i];
-    if (!r) { r = this.build(this.items[i], i); r.style.height = (rh - 6) + 'px'; this.box.appendChild(r); this.rows[i] = r; }
-    var tf = 'translate3d(0,' + (i * rh - this.scroll) + 'px,0)';
+    if (!r) { r = this.build(this.items[i], i); if (!this.pick) r.style.height = (rh - 6) + 'px'; this.box.appendChild(r); this.rows[i] = r; }
+    if (this.pick) {
+      var hh = i === this.focus ? rh + this.foc : rh, ds = Math.abs(i - this.focus);
+      if (r.__h !== hh) { r.__h = hh; r.style.height = hh + 'px'; }
+      if (r.__d !== ds) { r.__d = ds; this.pick(r, this.items[i], ds); }
+    }
+    var tf = 'translate3d(0,' + (i * rh - this.scroll + (i > this.focus ? this.foc : 0)) + 'px,0)';
     if (r.__t !== tf) { r.__t = tf; r.style.transform = tf; }
     var fc = this.has && i === this.focus; if (r.__f !== fc) { r.__f = fc; r.classList.toggle('focus', fc); }
     if (this.activeFn) { var ac = !!this.activeFn(this.items[i]); if (r.__a !== ac) { r.__a = ac; r.classList.toggle('active', ac); } }
@@ -1486,10 +1511,12 @@ function catRow(c, i) {
   var r = el('div', 'row ct' + (i === S.catIdx ? ' on' : ''));
   r.innerHTML = '<span class="cname">' + esc(c.title) + '</span><span class="cnt">' + (c.id === 'fav' ? favCount() : c.count) + '</span>'; return r;
 }
+/* the other looks draw the live screen with their own pieces (same ids, same keys) */
+function look() { return T.Skin && T.Skin.on() ? T.Skin.live() : null; }
 function startBrowse() {
   S.query = '';
-  var s = $('#s-browse');
-  s.innerHTML =
+  var s = $('#s-browse'), K = look();
+  s.innerHTML = K ? K.html() :
     '<div class="topbar"><div id="clock"></div><div id="datev"></div><div class="chip" id="accChip"></div><div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div></div>' +
     '<div class="lhdr"><span class="cattitle" id="cattitle"></span><span class="chcount" id="chcount"></span></div>' +
     '<div class="colL"><div class="now" id="now"></div></div>' +
@@ -1503,12 +1530,12 @@ function startBrowse() {
     '<span><b class="k b">●</b>' + esc(t('reload')) + '</span> ' +
     (isTizenAV() ? '<span><b class="k">▶❚❚</b>' + esc(t('smHint')) + '</span> ' : '') +
     '<span class="kr">▸ ' + esc(t('toCats')) + '</span></div>';
-  $('#accChip').textContent = S.acc.name;
+  if (!K) $('#accChip').textContent = S.acc.name;
   go('browse');
   buildCats();
-  catList = new VList($('#catBox'), 78, 810, catRow);
+  catList = K ? new VList($('#catBox'), K.rh, K.cv, K.cat, K.co) : new VList($('#catBox'), 78, 810, catRow);
   catList.setItems(S.cats, 0);
-  chList = new VList($('#chBox'), 86, 840, chRow);
+  chList = K ? new VList($('#chBox'), K.rh, K.vh, K.row, K.o) : new VList($('#chBox'), 86, 840, chRow);
   chList.activeFn = function (c) { return S.playing && S.playing.id === c.id; };
   S.catIdx = 0; filterList(); chList.setItems(S.list, 0);
   $('#q').addEventListener('input', function () { S.query = this.value; filterList(); chList.setItems(S.list, 0); renderNone(); });
@@ -1521,17 +1548,18 @@ function renderNone() {
   if (!S.list.length) { var d = el('div', 'none', esc(t('noCh'))); d.id = 'noneMsg'; $('#chBox').appendChild(d); }
 }
 function setZone(z) {
-  S.zone = z; document.body.classList.toggle('zcat', z === 'cat');
+  S.zone = z; document.body.classList.toggle('zcat', z === 'cat'); document.body.classList.toggle('zsr', z === 'search');
   if (chList) { chList.has = z === 'chan'; chList.render(); }
   if (catList) { catList.has = z === 'cat'; catList.render(); }
   var sb = $('#searchBox'); if (sb) { sb.classList.toggle('focus', z === 'search'); sb.classList.add('f'); }
+  hdr();
 }
 function applyCat(i) {
   S.catIdx = i; S.query = ''; var q = $('#q'); if (q) q.value = '';
   filterList(); chList.setItems(S.list, 0); catList.setItems(S.cats, i); catList.setFocus(i); renderNone();
 }
 function curCh() { return S.list[chList.focus]; }
-function hdr() { var a = $('#cattitle'); if (!a) return; var ct = S.cats[S.catIdx]; a.textContent = S.query ? t('results') : ct ? ct.title : ''; $('#chcount').textContent = S.list.length ? (chList ? chList.focus + 1 : 1) + ' / ' + S.list.length : ''; }
+function hdr() { var a = $('#cattitle'), K = look(); if (!a) return; if (K) { K.head(a, $('#chcount')); return; } var ct = S.cats[S.catIdx]; a.textContent = S.query ? t('results') : ct ? ct.title : ''; $('#chcount').textContent = S.list.length ? (chList ? chList.focus + 1 : 1) + ' / ' + S.list.length : ''; }
 function refreshCats() { buildCats(); catList.items = S.cats; catList.clear(); catList.render(); }
 function toggleFav(c) {
   if (!c) return;
@@ -1571,7 +1599,8 @@ function renderNow() {
   var box = $('#now'); if (!box) return; hdr();
   var c = (S.screen === 'browse' && curCh()) || S.playing || curCh();
   if (!c) { box.innerHTML = '<div class="empty-epg">' + esc(t('pickCh')) + '</div>'; return; }
-  var e = epgNow(c) || {}, cur = e.cur, now = Date.now() / 1000, h;
+  var e = epgNow(c) || {}, cur = e.cur, now = Date.now() / 1000, h, K = look();
+  if (K) K.now(box, c, cur, epgUpcoming(c, 3)); else {
   h = '<div class="nc nc1"><span class="lg">' + logoHtml(c) + '</span><div class="ni"><b>' + esc(c.name) + '</b><i>' + esc(genreName(c)) + ' · #' + esc(c.number) + '</i></div></div>';
   if (cur) {
     var span = cur.stop > cur.start, pct = span ? Math.max(0, Math.min(100, (now - cur.start) / (cur.stop - cur.start) * 100)) : 0, left = span ? Math.max(0, Math.ceil((cur.stop - now) / 60)) : 0;
@@ -1587,6 +1616,7 @@ function renderNow() {
     h += '</div>';
   }
   box.innerHTML = h;
+  }
   clearTimeout(renderNow.e);
   if (!epgFresh(S.epg[c.id])) renderNow.e = setTimeout(function () {                  // the focus has to rest a moment: no guide request for every row passed while scrolling
     if (c !== curCh() && c !== S.playing) return;
@@ -1695,7 +1725,7 @@ function qHtml(noArr) {
   return '<div class="ib-q' + cls + '">' + arr('‹', !n || q.idx >= n) + '<span class="bars">' + b + '</span><span class="ql">' + esc(lb) + '</span>' + arr('›', !n || q.idx === 0) + '</div>';
 }
 function clockTxt2() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
-function dateTxt() { try { return new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+function dateTxt() { if (T && T.Skin && T.Skin.on()) return T.Skin.date(new Date()); try { return new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
 function osdBadges(c) {
   var v = $('#vid'), w = (v && v.videoWidth) || 0, hh = (v && v.videoHeight) || 0;
   var hd = /(^|[^a-z])(hd|fhd|uhd|4k)([^a-z]|$)/i.test(c.name) || hh >= 720, sub = !!(T.Subs && T.Subs.tracks && T.Subs.tracks.length);
@@ -1769,7 +1799,7 @@ function numKey(d) {
 function toHub() { Player.stop(); stageMsg(null); S.playing = null; if (T.openHub) T.openHub(); else showAccounts(S.acc.id); }
 function soonNow() { clearTimeout(soonNow.t); soonNow.t = setTimeout(function () { if (S.screen === 'browse') { renderNow(); schedulePrefetch(); } }, 70); }
 function browseKey(k) {
-  var z = S.zone;
+  var z = S.zone; if (T.Skin && T.Skin.flip('browse')) k = k === 'left' ? 'right' : k === 'right' ? 'left' : k;   // the other looks are mirrored in English
   if (k === 'back') { toHub(); return; }
   if (k === 'red') { toggleFav(z === 'chan' ? curCh() : null); return; }
   if (k === 'green') { setZone('search'); return; }
@@ -1868,22 +1898,22 @@ function scrollLive(el, dx, dy, axis) {
   if (S.screen !== 'browse') return false;
   var list = tUp(el, '#catBox') ? catList : tUp(el, '#chBox') ? chList : null; if (!list) return false;
   if (axis !== 'y') return true;
-  var max = Math.max(0, list.items.length * list.rowH - list.vh);
-  list.scroll = Math.max(0, Math.min(max, list.scroll - dy)); list.render();
+  list.scroll = Math.max(0, Math.min(list.max(), list.scroll - dy)); list.render();
   return true;
 }
 function tapLive(el, x, y) {
   var sc = S.screen, n, i;
   if (sc === 'full') { var w0 = window.innerWidth || 1; if (x < w0 * 0.22 || x > w0 * 0.78) { leaveFull(); return true; } showOsd(6000); return true; }
   if (sc !== 'browse') return false;
-  if ((n = tUp(el, '#catBox .row')) && (i = tIdx(catList.rows, n)) >= 0) { setZone('chan'); if (i !== S.catIdx) applyCat(i); return true; }
-  if ((n = tUp(el, '#chBox .row')) && (i = tIdx(chList.rows, n)) >= 0) {
+  if ((n = tUp(el, '[data-cat]'))) { setZone('chan'); i = Number(n.getAttribute('data-cat')); if (i < 0) setZone('cat'); else if (i !== S.catIdx) applyCat(i); return true; }
+  if ((n = tUp(el, '#catBox .row,#catBox .lr')) && (i = tIdx(catList.rows, n)) >= 0) { setZone('chan'); if (i !== S.catIdx) applyCat(i); return true; }
+  if ((n = tUp(el, '#chBox .row,#chBox .lr')) && (i = tIdx(chList.rows, n)) >= 0) {
     setZone('chan'); chList.setFocus(i); soonNow(); var c = curCh(); if (!c) return true;
     if (S.playing && S.playing.id === c.id) goFull(); else tune(c, true); return true;
   }
   if (tUp(el, '.search') || tUp(el, '#q')) { setZone('search'); var q = $('#q'); if (q) q.focus(); return true; }
   var ar = app.getBoundingClientRect(), rx = (x - ar.left) / SCALE, ry = (y - ar.top) / SCALE;
-  if (S.playing && rx > 970 && ry < 540) { goFull(); return true; }
+  if (S.playing && rx > PREV.x && rx < PREV.x + PREV.w && ry > PREV.y && ry < PREV.y + PREV.h) { goFull(); return true; }
   return false;
 }
 function swipeLive(dir, steps, el) {
@@ -1940,6 +1970,8 @@ var T = window.__tv = {
   showForm: showForm, Portal: Portal, Xtream: Xtream, cleanCmd: cleanCmd, stageMsg: stageMsg, SCREENS: SCREENS, errText: errText,
   scale: function () { return SCALE; }, cw: function () { return CW; }, scrollLive: scrollLive, tapLive: tapLive, swipeLive: swipeLive, handleKey: handle, hasAV: hasAV, engineMode: engineMode, engineIsAV: engineIsAV, applyEngine: applyEngine, getLang: function () { return lang; }, setLang: function (l) { lang = l; Store.set('lang', l); applyLang(); },
   loadEpg: function (c) { loadEpg(c); }, keys: {}, menu: { open: false, key: function () {} }, openHub: null, openMenu: null, typing: null,
+  SKINS: SKINS, skinId: skinId, applySkin: applySkin, PREV: PREV, em: em, focusAt: function () { return chList ? chList.focus : 0; },
+  live: { ev: evHtml, isFav: isFav, favCount: favCount, rowEpg: rowEpg, fresh: epgFresh, hm: fmtTime, genre: genreName },
   epgRows: function () { if (S.screen === 'browse' && chList) { chList.clear(); chList.render(); renderNow(); } },
   VER: VER, Diag: Diag, IDB: IDB, LiveCache: LiveCache, liveChanged: null, AccMeta: AccMeta, hashStr: hashStr, mask: mask, makeClient: makeClient, fetchLive: fetchLive,
   setForm: function (f) { F = f; }

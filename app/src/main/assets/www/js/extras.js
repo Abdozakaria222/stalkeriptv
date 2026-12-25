@@ -337,7 +337,7 @@ function render() {
     '<div class="qrl"><h1>' + esc(t('qrTitle')) + '</h1>' +
     '<ol><li><b>1</b>' + esc(t('qrS1' + sx)) + '</li><li><b>2</b>' + esc(t('qrS2' + sx)) + '</li><li><b>3</b>' + esc(t('qrS3' + sx)) + '</li></ol>' +
     '<div class="qrfmt"><div><span>' + esc(t('qrFmtX')) + '</span><code>http://host:8080 username password</code></div><div><span>' + esc(t('qrFmtS')) + '</span><code>http://portal.com/c/ 00:1A:79:AB:CD:EF</code></div></div>' +
-    '<div class="qrwait" id="qrwait"><i></i><span>' + esc(t('qrWait')) + '</span></div><div class="qrnote' + (gh && !enc ? ' warn' : '') + '">' + esc(t(enc ? 'qrNoteE' : gh ? 'qrNoPages' : 'qrNote')) + '</div></div>' +
+    '<div class="qrwait" id="qrwait"><i></i><span>' + esc(t('qrWait')) + '</span></div><div class="qrnote' + (gh && !enc ? ' warn' : '') + '">' + esc(t(enc ? 'qrNoteE' : gh ? 'qrNoPages' : 'qrNote').replace(T.skinId && T.skinId() ? /^[^a-z\u0600-\u06ff]+/i : '', '')) + '</div></div>' +
     '<div class="qrr"><div class="qrimg">' + svg + '</div><div class="qrurl">' + esc(enc ? url.replace(/#.*$/, '') : url) + '</div></div></div>' +
     T.hintBar([['y', '●', t('qrNew')], ['', '⟲', t('back')]]);
   T.Nav.cur = null;
@@ -433,7 +433,7 @@ function ptShow() {
   var el = PT.el; if (!el) { el = PT.el = document.createElement('div'); el.id = 'ptype'; $('#app').appendChild(el); }
   var gh = boxMode() === 'github', url = gh ? phoneUrl('t') : ntfyBase() + '/' + ptTopic();
   if (!PT.svg || PT.url !== url) { PT.url = url; try { PT.svg = window.QRCode.svg(url, 200); } catch (e) { PT.svg = ''; } }
-  el.innerHTML = '<div class="ptq">' + PT.svg + '</div><div class="ptt"><b>📱 ' + esc(t('ptT')) + '</b><span>' + esc(t(gh ? (url !== ghEditUrl() ? 'ptSE' : 'ptSG') : 'ptS')) + '</span><i id="ptst">' + esc(t('ptWait')) + '</i></div>';
+  el.innerHTML = '<div class="ptq">' + PT.svg + '</div><div class="ptt"><b>' + (T.em ? T.em('📱 ') : '📱 ') + esc(t('ptT')) + '</b><span>' + esc(t(gh ? (url !== ghEditUrl() ? 'ptSE' : 'ptSG') : 'ptS')) + '</span><i id="ptst">' + esc(t('ptWait')) + '</i></div>';
   if (gh) checkPage(function () { if (PT.act && PT.url !== phoneUrl('t')) ptShow(); });      // cached; re-shows only if the link changes
   el.style.display = 'flex'; PT.act = true; PT.at = Date.now(); PT.fails = 0; var tok = ++PT.tok;
   // only once the box stays selected for a moment (walking past a search box must not use up the GitHub / ntfy limits)
@@ -461,7 +461,7 @@ function ptApply(text) {
   text = String(text).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 300); if (!text) return;
   inp.value = text; fire(inp, 'input'); fire(inp, 'change');
   try { if (document.activeElement === inp) inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
-  toast('📱 ' + text, 1800);
+  toast((T.em ? T.em('📱 ') : '📱 ') + text, 1800);
 }
 function ptPoll(tok, wait) {
   clearTimeout(PT.timer);

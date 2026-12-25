@@ -14,9 +14,9 @@
 السكريبت بيعمل الآتي:
 1. يتأكد إن كل ملف JS مكتوب بـ **ES5 بس**، وده عن طريق `tools/es5check.js` (acorn, ecmaVersion 5).
 2. يجمّع الملفات بنفس الترتيب والإعدادات بتاعة كل إصدار فات:
-   - `app qr subs media extras osubs epg data posters` ← `js/all.js` بـ esbuild `--minify --target=es5`.
-   - `style luxe` ← `css/all.css` بـ `--target=chrome56`.
-3. يعمل الـ wgt بنفس شكل 3.x بالظبط: `config.xml index.html icon.png css/all.css js/all.js`.
+   - `app qr subs media extras osubs epg data posters scenes skins` ← `js/all.js` بـ esbuild `--minify --target=es5`.
+   - `style luxe skins` ← `css/all.css` بـ `--target=chrome56`.
+3. يعمل الـ wgt: `config.xml index.html icon.png css/all.css js/all.js fonts/ img/`.
 
 GitHub بيبني الـ wgt لوحده مع أي تعديل في `tv/` (Actions ← *Build TV*)، وبيحطه في فرع `tv-build`.
 
@@ -117,6 +117,16 @@ node tv/test/run.js <مجلد نسخة مفكوكة> after out.json
 
 - زرار ▶❚❚ وانت في القائمة بيجرّب طريقة تانية لمكان الصورة الصغيرة (5 طرق)، وبيحفظها: للـ 4K لوحدها ولباقي القنوات لوحدها.
 - «تصحيح صورة 4K» بقى لملء الشاشة بس.
+
+## 3.10.0
+
+أشكال للبرنامج: الإعدادات ← الواجهة ← «شكل البرنامج». أربع أشكال: الأصلي (الافتراضي، زي ما هو)، ليل، أشرطة، أفيش. الاختيار بيتطبّق
+على طول على كل الشاشات، وبيتحفظ مع الإعدادات. بعد التحديث مفيش حاجة بتتغيّر لحد ما تختار شكل تاني.
+
+- `css/skins.css`: الألوان والمقاسات (كله تحت `html.sk`)، و`js/skins.js`: الشاشة الرئيسية وقائمة القنوات وصفحة الفيلم للأشكال الجديدة.
+- الصورة الصغيرة للقناة ليها مكان مختلف في كل شكل (`SPOT` في `js/app.js`)، وزرار ▶❚❚ بيظبطها زي الأول.
+- الخطوط جوه الملف (`fonts/`، رخصة SIL OFL)، فحجم الـ wgt بقى 1.1 ميجا.
+- الاختبار في `test/run.js` اسمه `skins`، و`test/audit.js` بيدوّر على أي كلام مقصوص أو راكب على كلام تاني.
 
 Credits: TV data and images by [TVmaze](https://www.tvmaze.com) (CC BY-SA). Title data and posters from Cinemeta / metahub
 (Stremio), Wikipedia and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB (only with the

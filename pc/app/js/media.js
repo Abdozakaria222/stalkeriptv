@@ -2,7 +2,8 @@
 (function () {
 'use strict';
 var T = window.__tv;
-var $ = T.$, el = T.el, esc = T.esc, t = T.t, Store = T.Store, S = T.S, Nav = T.Nav, Player = T.Player, Prefs = T.Prefs, go = T.go, toast = T.toast, Quality = T.Quality;
+var $ = T.$, el = T.el, esc = T.esc, t = T.t, Store = T.Store, S = T.S, Nav = T.Nav, Player = T.Player, Prefs = T.Prefs, go = T.go, toast = T.toast, Quality = T.Quality, em = T.em;
+function look() { return T.Skin && T.Skin.on() ? T.Skin : null; }                             // one of the other looks (js/skins.js), or null for the classic one
 
 /* ======================================================================
  * strings
@@ -314,7 +315,7 @@ function openHub() {
   go('hub'); renderHub(); prefetch();
 }
 function renderHub(pref) {
-  T.applyLang();
+  T.applyLang(); if (look()) { look().hub($('#s-hub'), pref); updateCounts(); loadSub(); return; }
   var s = $('#s-hub'), h = '', hist = Hist.all().slice(0, 5);
   h += '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="hubacc">' + esc(S.acc.name) + '</div><div class="hubclock" id="hclock">' + clockTxt() + '</div><div class="hubsub" id="hsub"></div>';
   h += '<div class="hubhello">' + esc(t('hello')) + '</div><div class="tiles">';
@@ -364,18 +365,18 @@ function daysTxt(n, bare) {               // Arabic counts: يوم واحد / ي
 }
 function showSub() {
   var el = $('#hsub'), i = Sub.info; if (!el || S.screen !== 'hub' || !i) return;
-  var parts = [], warn = false, days = null;
+  var parts = [], warn = false, days = null, ds = '';
   if (i.end === 'u') parts.push(t('subT') + ': ' + t('subUnlimited'));
   else if (i.end) {
     var d0 = new Date(), d1 = new Date(i.end.getTime()); d0.setHours(12, 0, 0, 0); d1.setHours(12, 0, 0, 0);   // calendar days (ends on the 25th, today the 22nd -> 3)
     days = i.end.getTime() < Date.now() ? -1 : Math.round((d1 - d0) / 86400000);
-    var ds; try { ds = i.end.toLocaleDateString(T.getLang() === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { ds = i.end.toDateString(); }
+    try { ds = i.end.toLocaleDateString(T.getLang() === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { ds = i.end.toDateString(); }
     if (days < 0) { parts.push(t('subT') + ': ' + t('subEnded') + ' (' + ds + ')'); warn = true; }
     else { parts.push(t('subT') + ' ' + t('subUntil') + ' ' + ds); parts.push(days === 0 ? t('subToday') : (t('subLeft') ? t('subLeft') + ' ' : '') + daysTxt(days)); warn = days <= 7; }
   }
   if (i.max) parts.push((i.active != null ? i.active + '/' : '') + i.max + ' ' + t('subDev'));
   if (i.trial) parts.push(t('subTrial'));
-  el.textContent = parts.join('  ·  '); el.className = 'hubsub' + (warn ? ' warn' : '');
+  el.textContent = look() ? look().sub(i.end, days, ds, daysTxt) : parts.join('  ·  '); el.className = 'hubsub' + (warn ? ' warn' : '');
   if (warn && days != null && days >= 0) {                     // once a day
     var k = 'subWarn_' + S.acc.id, today = new Date().toDateString();
     if (Store.get(k, '') !== today) { Store.set(k, today); T.toast('⚠ ' + (days === 0 ? t('subToday') : t('subWarn') + ' ' + daysTxt(days, true)) + ' — ' + S.acc.name, 6000); }
@@ -384,6 +385,7 @@ function showSub() {
 function updateCounts() {
   if (S.screen !== 'hub') return;
   var c;
+  if (look()) { look().counts(); return; }
   c = $('#cnt-live'); if (c) c.textContent = S.liveLoaded ? S.channels.length + ' ' + t('chWord') : '';
   ['movie', 'series'].forEach(function (k) {
     var d = S.data && S.data[k], e = $('#cnt-' + k); if (!e) return;
@@ -409,6 +411,7 @@ function hubKey(k) {
   else if (a === 'vpn') openVpn('hub');
   else if (a === 'accounts') T.showAccounts(S.acc.id);
   else if (a === 'resume') { var e = Hist.find(Nav.cur.getAttribute('data-key')); if (e) resumeEntry(e); }
+  else if (a === 'title' && look()) { var ti = look().item(Nav.cur.getAttribute('data-key')); if (ti) openDetail(ti, { from: 'hub' }); }
 }
 
 /* ======================================================================
@@ -422,7 +425,7 @@ function openRows(kind) {
   go('rows');
   var s = $('#s-rows');
   s.innerHTML = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t(kind === 'movie' ? 'hubMovies' : kind === 'series' ? 'hubSeries' : 'hubFavs')) + '</div>' +
-    (kind === 'fav' ? '' : '<div class="rsearch"><div class="search f" id="rsb"><span class="ic">🔍</span><input id="rq" type="text" autocomplete="off" placeholder="' + esc(t('searchPh')) + '"></div></div>') +
+    (kind === 'fav' ? '' : '<div class="rsearch"><div class="search f" id="rsb"><span class="ic">' + (look() ? look().ic('search', 30) : '🔍') + '</span><input id="rq" type="text" autocomplete="off" placeholder="' + esc(t('searchPh')) + '"></div></div>') +
     '<div id="rowsBox"></div><div id="rowsMsg"></div>' +
     T.hintBar([['', 'OK', t('hintRows')], ['r', '●', t('fav')], ['g', '●', t('search')], ['', '⟲', t('back')]]);
   var rq = $('#rq'); if (rq) rq.addEventListener('input', function () { clearTimeout(rq.t); rq.t = setTimeout(function () { runSearch(rq.value); }, 300); });
@@ -553,6 +556,7 @@ function rowsKey(k) {
  * ==================================================================== */
 var L = { kind: '', ents: [], sel: 0, sTop: 0, zone: 'list', items: [], total: 0, page: 0, loading: false, tok: 0, gi: 0, gsy: 0, nodes: {}, q: '', cnt: {}, cur: null, title: '', hTok: 0 };
 var LCOLS = 5, LCW = 288, LRH = 420, LVIS = 692, SROWS = 13, SRH = 60;
+function mir() { return !!look() && look().flip('lib'); }
 function libEnts(d) {
   var k = L.kind, e = [{ id: 'new', title: t('added'), cat: '', sort: 'added' }, { id: 'all', title: t(k === 'movie' ? 'allMovies' : 'allSeries'), cat: '', sort: 'name' },
     { id: 'cont', title: t('continueW'), st: 1 }, { id: 'seen', title: t('seenW'), st: 1 }, { id: 'fav', title: t('hubFavs'), st: 1 }];
@@ -567,12 +571,12 @@ function libStatic(e) {
 }
 function libCount(e) { if (e.st) { var n = libStatic(e).length; return n ? String(n) : '0'; } return L.cnt[e.id] ? String(L.cnt[e.id]) : ''; }
 function openLib(kind) {
-  LCOLS = Math.max(5, Math.floor((1440 + (T.cw ? T.cw() - 1920 : 0)) / LCW));      // wider phone screens get more posters per row
+  LCW = look() ? 280 : 288; LCOLS = Math.max(5, Math.floor((LCW * 5 + (T.cw ? T.cw() - 1920 : 0)) / LCW));      // wider phone screens get more posters per row
   L.kind = kind; L.tok++; L.zone = 'list'; L.q = ''; L.items = []; L.total = 0; L.nodes = {}; L.sel = 0; L.sTop = 0; L.cnt = {}; var tok = L.tok;
   go('lib');
   var s = $('#s-lib');
   s.innerHTML = '<div class="lgbg"></div><div class="ltabs"><div class="ltab" data-k="movie">' + esc(t('hubMovies')) + '</div><div class="ltab" data-k="series">' + esc(t('hubSeries')) + '</div></div>' +
-    '<div class="lsearch" id="lsb"><span class="ic">🔍</span><input id="lq" type="text" autocomplete="off" placeholder="' + esc(t('libPh')) + '"></div>' +
+    '<div class="lsearch" id="lsb"><span class="ic">' + (look() ? look().ic('search', 30) : '🔍') + '</span><input id="lq" type="text" autocomplete="off" placeholder="' + esc(t('libPh')) + '"></div>' +
     '<div class="lside" id="lside"></div>' +
     '<div class="lhead"><div class="lcat" id="lcat"></div><div class="ltitle" id="ltitle" dir="auto"></div><div class="lmeta" id="lmeta" dir="auto"></div><div class="lplot" id="lplot" dir="auto"></div></div>' +
     '<div class="lcount" id="lcount"></div><div class="lgrid" id="lgrid"><div class="lgtk" id="lgtk"></div></div><div id="lmsg"></div>' +
@@ -620,8 +624,13 @@ function libMore() {
     if (tok !== L.tok) return; L.loading = false;
     L.items = L.items.concat(r.items); L.total = r.total || L.items.length; if (!r.items.length) L.total = L.items.length;
     if (!e.search) L.cnt[e.id] = L.total;
+    if (e.id === 'new' && L.page === 1 && L.items.length) keepNew(L.kind, L.items);
     libMsg(L.items.length ? null : 'idle', t('empty')); libGrid(); libHead(); libSide();
   }).catch(function (err) { if (tok !== L.tok) return; L.loading = false; L.total = L.items.length; libMsg(L.items.length ? null : 'err', T.errText(err)); });
+}
+/* the newest titles as the library last showed them: the other looks put them on the home screen when there is nothing to continue */
+function keepNew(kind, l) {
+  Store.set('new_' + kind + '_' + S.acc.id, l.slice(0, 8).map(function (x) { return { kind: x.kind, id: x.id, name: x.name, poster: x.poster || '', cmd: x.cmd || '', ext: x.ext || '', eps: x.eps || [], year: x.year || '', rating: x.rating || '', plot: String(x.plot || '').slice(0, 300) }; }));
 }
 function libSearch(q) {
   q = String(q || '').replace(/^\s+|\s+$/g, '');
@@ -687,7 +696,7 @@ function libGrid() {
   Object.keys(L.nodes).forEach(function (k) { var kk = Number(k); if (kk < a || kk > b) { tk.removeChild(L.nodes[k]); delete L.nodes[k]; } });
   for (i = a; i <= b; i++) {
     var nd = L.nodes[i];
-    if (!nd) { nd = libCard(L.items[i]); nd.__it = L.items[i]; nd.style.transform = 'translate3d(' + (i % LCOLS) * LCW + 'px,' + Math.floor(i / LCOLS) * LRH + 'px,0)'; tk.appendChild(nd); L.nodes[i] = nd; }
+    if (!nd) { nd = libCard(L.items[i]); nd.__it = L.items[i]; nd.style.transform = 'translate3d(' + (mir() ? -1 : 1) * (i % LCOLS) * LCW + 'px,' + Math.floor(i / LCOLS) * LRH + 'px,0)'; tk.appendChild(nd); L.nodes[i] = nd; }
     var fc = L.zone === 'grid' && i === L.gi; if (nd.__f !== fc) { nd.__f = fc; nd.classList.toggle('focus', fc); }
   }
   var tf = 'translate3d(0,' + (-L.gsy) + 'px,0)'; if (tk.__t !== tf) { tk.__t = tf; tk.style.transform = tf; }
@@ -695,7 +704,7 @@ function libGrid() {
   libPics();
 }
 function libKey(k) {
-  L.free = false; var z = L.zone, n = L.items.length;
+  L.free = false; var z = L.zone, n = L.items.length; if (mir()) k = k === 'left' ? 'right' : k === 'right' ? 'left' : k;
   if (k === 'back') {
     if (L.q) { $('#lq').value = ''; libSearch(''); return; }
     if (z === 'grid') { L.zone = 'list'; libAll(); return; }
@@ -777,26 +786,27 @@ function renderDetail() {
   var back = inf.backdrop || it.backdrop || it.poster || inf.poster, poster = it.poster || inf.poster || '';
   var meta = [], rt = Number(inf.rating || it.rating); if (inf.year || it.year) meta.push(inf.year || it.year); if (rt > 0) meta.push('★ ' + rt.toFixed(1)); if (it.kind === 'movie' && inf.dur) meta.push(String(inf.dur).replace(/^0+:?/, ''));
   if (inf.genre || it.genre) meta.push(inf.genre || it.genre);
-  var btns = detailButtons(), pi = picInfo(it, inf, 1);
+  var btns = detailButtons(), pi = picInfo(it, inf, 1), K = look(), nm = K ? K.name(it.name, it.kind === 'series') : null; if (nm) meta = meta.concat(nm.tags.filter(function (x) { return meta.indexOf(x) < 0; }));
   var h = '<div class="dback">' + T.imgTag(back, '', [inf.backdrop, it.poster, inf.poster], picInfo(it, inf, 2)) + '</div><div class="dshade"></div>';
   h += '<div class="dposter"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(poster, 'w500', [inf.poster], pi) + '</div>';
-  h += '<div class="dinfo"><h1>' + esc(it.name) + '</h1><div class="dmeta">' + meta.map(esc).join('  ·  ') + '</div><div class="dplot">' + esc(inf.plot || it.plot || '') + '</div>';
+  h += '<div class="dinfo"><h1' + (nm ? ' dir="auto"' : '') + '>' + esc(nm ? nm.t : it.name) + '</h1><div class="dmeta">' + (K ? K.meta(meta) : meta.map(esc).join('  ·  ')) + '</div><div class="dplot">' + esc(inf.plot || it.plot || '') + '</div>';
   if (inf.cast || it.cast) h += '<div class="dcast"><b>' + esc(t('cast')) + ':</b> ' + esc(String(inf.cast || it.cast).slice(0, 160)) + '</div>';
   if (inf.director || it.director) h += '<div class="dcast"><b>' + esc(t('director')) + ':</b> ' + esc(inf.director || it.director) + '</div>';
-  h += '<div class="dbtns">' + btns.map(function (x, i) { return '<div class="dbtn' + (i === 0 ? ' pri' : '') + '" data-i="' + i + '">' + esc(x.l) + '</div>'; }).join('') + '</div></div>';
+  h += '<div class="dbtns">' + btns.map(function (x, i) { return '<div class="dbtn' + (i === 0 ? ' pri' : '') + '" data-i="' + i + '">' + (K ? K.btn(x, Fav.has(it)) : esc(x.l)) + '</div>'; }).join('') + '</div></div>';
   if (it.kind === 'series' && Dt.seasons.length) {
     h += '<div class="dseas">' + Dt.seasons.map(function (se, i) { return '<div class="schip" data-i="' + i + '">' + esc(t('season') + ' ' + se.n) + '</div>'; }).join('') + '</div>';
     h += '<div class="deps"><div class="dsc">' + (Dt.seasons[Dt.si] ? Dt.seasons[Dt.si].eps.map(function (e, i) { return epRow(e, i); }).join('') : '') + '</div></div>';
   }
   h += T.hintBar([['', 'OK', t('play')], ['r', '●', t('fav')], ['', '⟲', t('back')]]);
-  s.innerHTML = h; s.__btns = btns; paintDetail();
+  s.innerHTML = h; s.__btns = btns; if (K) K.title(s, it); paintDetail();
   if (T.Scenes) T.Scenes.page(it, inf, Dt.seasons, Dt.ready, Dt.tok);                 // the moving background
 }
 function epRow(e, i) {
   var p = Pos.get('e:' + e.id), pct = p && p.d ? Math.min(100, Math.round(p.t / p.d * 100)) : 0, done = pct >= 95;
   return '<div class="ep" data-i="' + i + '"><div class="epimg">' + T.imgTag(e.img, '') + '<span>' + (e.num || i + 1) + '</span></div>' +
-    '<div class="eptx"><b>' + esc(t('episode') + ' ' + (e.num || i + 1) + (e.title ? ' · ' + e.title : '')) + '</b><i>' + esc(e.dur ? String(e.dur) : '') + (done ? '  ✓ ' + t('watched') : '') + '</i></div>' + (pct && !done ? '<div class="pg"><u style="width:' + pct + '%"></u></div>' : '') + '</div>';
+    '<div class="eptx"><b>' + esc(t('episode') + ' ' + (e.num || i + 1) + (e.title ? ' · ' + e.title : '')) + '</b><i>' + esc(e.dur ? look() ? look().len(e.dur) : String(e.dur) : '') + (done ? '  ✓ ' + t('watched') : '') + '</i></div>' + (pct && !done ? '<div class="pg"><u style="width:' + pct + '%"></u></div>' : '') + '</div>';
 }
+function epView() { return look() ? look().epView() : 372; }                                  // height of the episode list
 function paintDetail() {
   var s = $('#s-detail'), i;
   [].slice.call(s.querySelectorAll('.dbtn')).forEach(function (n, k) { n.classList.toggle('focus', Dt.zone === 'btns' && k === Dt.bi); });
@@ -804,7 +814,7 @@ function paintDetail() {
   var eps = [].slice.call(s.querySelectorAll('.ep'));
   eps.forEach(function (n, k) { n.classList.toggle('focus', Dt.zone === 'eps' && k === Dt.ei); n.classList.toggle('cur', k === Dt.ei); });
   var sc = s.querySelector('.dsc');
-  if (sc) { var top = Dt.ei * 108, vh = 372; if (top < Dt.sy) Dt.sy = top; else if (top + 100 > Dt.sy + vh) Dt.sy = top + 100 - vh; if (Dt.sy < 0) Dt.sy = 0; sc.style.transform = 'translateY(' + (-Dt.sy) + 'px)'; }
+  if (sc) { var top = Dt.ei * 108, vh = epView(); if (top < Dt.sy) Dt.sy = top; else if (top + 100 > Dt.sy + vh) Dt.sy = look() ? top + 108 - Math.floor((vh + 8) / 108) * 108 : top + 100 - vh; if (Dt.sy < 0) Dt.sy = 0; sc.style.transform = 'translateY(' + (-Dt.sy) + 'px)'; }
 }
 function detailKey(k) {
   var it = Dt.it, btns = $('#s-detail').__btns || [];
@@ -936,7 +946,7 @@ function onVodTime(ms) {
 function saveProgress(ms) {
   var c = V.ctx; if (!c || !V.dur) return;
   Pos.set(c.key, ms, V.dur);
-  var it = c.item, e = { key: itemKey(it), kind: it.kind, id: it.id, name: it.name, poster: it.poster || (Dt.info && Dt.info.poster) || '', cmd: it.cmd || '', ext: it.ext || '', eps: it.eps || [], t: ms, d: V.dur, ts: Date.now() };
+  var it = c.item, e = { key: itemKey(it), kind: it.kind, id: it.id, name: it.name, poster: it.poster || (Dt.info && Dt.info.poster) || '', cmd: it.cmd || '', ext: it.ext || '', eps: it.eps || [], t: ms, d: V.dur, ts: Date.now(), bg: (V.info && V.info.backdrop) || (Dt.it === it && Dt.info && Dt.info.backdrop) || it.backdrop || '' };   // bg: a wide picture, for the home screen of the other looks
   if (c.kind === 'episode') e.ep = { id: c.ep.id, num: c.ep.num || c.ei + 1, season: c.season };
   Hist.save(e);
 }
@@ -1103,23 +1113,23 @@ function aspKeys() { return T.isTizenAV() ? ASPK_TV : ASPK; }   // Samsung's pla
 function aspLabel(k) { return t(ASPT[k] || 'aspFit'); }
 function pcEngine() { var e = Store.get('pcplayer', 'vlc'); return e === 'builtin' ? 'ffmpeg' : (e === 'ffmpeg' || e === 'vlcwin' ? e : 'vlc'); }
 function openSettings(pref) {
-  var y0 = pref && S.screen === 'settings' && !St.pick && !St.vpn && !St.os && !St.dg ? St.sy : 0;     // changing a value keeps the list where it was
-  St.pick = false; St.vpn = false; St.os = false; St.dg = false; go('settings'); T.applyLang(); var s = $('#s-settings');
+  var y0 = pref && S.screen === 'settings' && !St.pick && !St.vpn && !St.os && !St.dg && !St.sk ? St.sy : 0;     // changing a value keeps the list where it was
+  St.pick = false; St.vpn = false; St.os = false; St.dg = false; St.sk = false; go('settings'); T.applyLang(); var s = $('#s-settings');
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
   function onOff(v) { return v ? t('on') : t('off'); }
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('settingsT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   h += '<div class="sh">' + esc(t('playback')) + '</div>' + row('quality', t('defQuality'), qLabel(Prefs.quality), t('qualNote')) + row('autonext', t('autoNext'), onOff(Prefs.autonext), '') +
     row('resume', t('resumePlay'), onOff(Prefs.resume), '') + row('fast', t('fastStart'), onOff(Prefs.fast), t('fastNote')) + row('startLast', t('startLast'), onOff(Prefs.startLast), t('startLastNote')) + (window.ANDROID_APP ? row('engine', t('engine'), Store.get('aengine', 'vlc') === 'exo' ? 'ExoPlayer' : 'VLC', t('aEngineNote')) : T.hasAV ? row('engine', t('engine'), ({ auto: t('engAuto'), html5: 'HTML5', avplay: 'AVPlay' })[T.engineMode()], t('engineNote')) : (window.PC && window.PC.vlc ? row('engine', t('engine'), ({ vlc: 'VLC', vlcwin: t('engVlcWin'), ffmpeg: 'ffmpeg' })[pcEngine()], t('pcPlayerNote')) : '')) + row('aspect', t('aspect'), aspLabel(T.isTizenAV() && Prefs.aspect === 'zoom' ? 'fill' : Prefs.aspect), T.isTizenAV() ? t('aspTvNote') : t('aspNote')) + (T.isTizenAV() ? row('uhdFix', t('uhdFix'), onOff(Prefs.uhdFix), t('uhdFixNote')) : '') + row('hist', t('clearHist'), '', '');
   h += '<div class="sh">' + esc(t('subsT')) + '</div>' + row('subs', t('subAuto'), onOff(Prefs.subs), t('subNote')) + row('subLang', t('subTo'), T.Subs.langName(Prefs.subLang), '') + row('subBoth', t('subBoth'), onOff(Prefs.subBoth), '') + row('subSize', t('subSize'), t(Prefs.subSize === 'xl' ? 'sizeXL' : Prefs.subSize === 'l' ? 'sizeL' : 'sizeM'), '') +
-    row('osub', '🌐 ' + t('osRow'), Store.get('osKey', '') ? t('osOnV') : t('osOffV'), t('osRowNote'));
-  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('scenes', t('scenes'), t(SCNT[Prefs.scenes]), t('scenesNote')) + row('posters', t('posters'), onOff(Prefs.posters), t('postersNote')) +
+    row('osub', em('🌐 ') + t('osRow'), Store.get('osKey', '') ? t('osOnV') : t('osOffV'), t('osRowNote'));
+  h += '<div class="sh">' + esc(t('ui')) + '</div>' + row('skin', t('skin'), t('sk_' + (T.skinId() || 'classic')), t('skinNote')) + row('lang', t('lang2'), t('lang'), '') + row('perf', t('perf'), onOff(Prefs.perf), t('perfNote')) + row('scenes', t('scenes'), t(SCNT[Prefs.scenes]), t('scenesNote')) + row('posters', t('posters'), onOff(Prefs.posters), t('postersNote')) +
     row('tmdb', t('tmdbRow'), T.Posters.hasKey() ? '••••' + String(Store.get('tmdbKey', '')).slice(-4) : t('tmdbNone'), t('tmdbNote')) + row('imgProxy', t('imgProxy'), onOff(Prefs.imgProxy), t('imgProxyNote')) +
     (T.ptCan && T.ptCan() ? row('ptype', t('ptRow'), onOff(Store.get('ptype', true) !== false), t('ptNote')) : '') +
-    (T.phoneBox ? row('pmode', '📱 ' + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
-      (T.phoneBox.mode() === 'github' ? row('ghBox', t('ghRow'), T.phoneBox.label(), t('ghRowNote')) + row('ghKey', '🔐 ' + t('keyRow'), t('keyNew'), t('keyNote')) : '') : '');
-  h += '<div class="sh">' + esc(t('conn')) + '</div>' + row('vpn', t('vpnT'), vpnLabel(), t('vpnAbout')) + row('relay', t('relayRow'), '', '') + row('diag', t('diagT'), diagVal(), diagDesc()) + row('perfdiag', '📊 ' + t('dgT'), '', t('dgNote'));
-  h += '<div class="sh">' + esc(t('bkSec')) + '</div>' + row('bkExport', '💾 ' + (T.Files && T.Files.canSave() ? t('bkExport') : t('bkTv')), '', T.Files && T.Files.canSave() ? t('bkExportNote') : t('bkTvNote')) +
-    row('bkImport', '♻ ' + t('bkImport'), '', T.Files && T.Files.canPick() ? t('bkImportNote') : t('bkTvNote'));
+    (T.phoneBox ? row('pmode', em('📱 ') + t('pmRow'), T.phoneBox.mode() === 'github' ? 'GitHub' : 'ntfy', t('pmNote')) +
+      (T.phoneBox.mode() === 'github' ? row('ghBox', t('ghRow'), T.phoneBox.label(), t('ghRowNote')) + row('ghKey', em('🔐 ') + t('keyRow'), t('keyNew'), t('keyNote')) : '') : '');
+  h += '<div class="sh">' + esc(t('conn')) + '</div>' + row('vpn', t('vpnT'), vpnLabel(), t('vpnAbout')) + row('relay', t('relayRow'), '', '') + row('diag', t('diagT'), diagVal(), diagDesc()) + row('perfdiag', em('📊 ') + t('dgT'), '', t('dgNote'));
+  h += '<div class="sh">' + esc(t('bkSec')) + '</div>' + row('bkExport', em('💾 ') + (T.Files && T.Files.canSave() ? t('bkExport') : t('bkTv')), '', T.Files && T.Files.canSave() ? t('bkExportNote') : t('bkTvNote')) +
+    row('bkImport', em('♻ ') + t('bkImport'), '', T.Files && T.Files.canPick() ? t('bkImportNote') : t('bkTvNote'));
   h += '<div class="sh">' + esc(t('accountT')) + '</div>' + row('edit', t('editAcc'), S.acc ? S.acc.name : '', '') + row('accounts', t('switchAcc'), '', '');
   h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('open')], ['', '⟲', t('back')]]);
   s.innerHTML = h; St.sy = y0;
@@ -1128,10 +1138,10 @@ function openSettings(pref) {
 var VPNM = ['auto', 'always', 'off'], VPNT = { auto: 'vpnAuto', always: 'vpnAlways', off: 'vpnOff' };
 function vpnLabel() { var m = Store.get('vpnMode', 'auto'), r = T.normRelay(Store.get('relay', '')); return r ? t(VPNT[m] || 'vpnAuto') : t('vpnNone'); }
 function openVpn(from, pref) {
-  St.vpn = true; St.os = false; St.dg = false; St.vpnFrom = from || St.vpnFrom || 'settings'; St.pick = false; go('settings'); T.applyLang();
+  St.vpn = true; St.sk = false; St.os = false; St.dg = false; St.vpnFrom = from || St.vpnFrom || 'settings'; St.pick = false; go('settings'); T.applyLang();
   var s = $('#s-settings'), m = Store.get('vpnMode', 'auto'), rel = T.normRelay(Store.get('relay', ''));
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
-  var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">🛡 ' + esc(t('vpnT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
+  var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + em('🛡 ') + esc(t('vpnT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   h += '<div class="vnote">' + esc(t('vpnAbout')) + '</div>';
   h += row('vpnAddr', t('vpnAddr'), rel || t('vpnNone'), t('vpnAddrNote')) + row('vpnMode', t('vpnMode'), t(VPNT[m] || 'vpnAuto'), t('vpnModeNote')) +
     row('vpnVideo', t('vpnVideo'), Store.get('vpnVideo', false) ? t('on') : t('off'), t('vpnVideoNote')) + row('vpnTest', t('vpnTest'), St.vpnRes || '', '');
@@ -1155,10 +1165,10 @@ function vpnKey(k) {
 }
 /* internet subtitles (OpenSubtitles): key, optional free account, automatic search */
 function openOsub(pref) {
-  St.os = true; St.vpn = false; St.dg = false; St.pick = false; go('settings'); T.applyLang();
+  St.os = true; St.vpn = false; St.dg = false; St.sk = false; St.pick = false; go('settings'); T.applyLang();
   var s = $('#s-settings'), k = String(Store.get('osKey', '') || ''), u = String(Store.get('osUser', '') || '');
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv">' + esc(val) + '</span></div>'; }
-  var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">🌐 ' + esc(t('osT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
+  var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + em('🌐 ') + esc(t('osT')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   h += '<div class="vnote">' + esc(t('osAbout')) + '</div>';
   h += row('osKey', t('osKey'), k ? '••••' + k.slice(-4) : t('osKeyNone'), t('osHelpNote')) + row('osAcc', t('osAcc'), u || t('osAccNone'), t('osAccNote')) +
     row('osAuto', t('osAuto'), Store.get('osAuto', true) !== false ? t('on') : t('off'), t('osAutoNote')) + row('osTest', t('osTest'), St.osRes || '', '') +
@@ -1191,7 +1201,7 @@ function osKeyH(k) {
   }
 }
 function openLangPick() {
-  go('settings'); St.pick = true; St.dg = false; var s = $('#s-settings');
+  go('settings'); St.pick = true; St.dg = false; St.sk = false; var s = $('#s-settings');
   var h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('subTo')) + '</div><div class="sbox" id="sbox"><div class="sin">';
   T.Subs.LANGS.forEach(function (x) { h += '<div class="srow f" data-lang="' + esc(x[0]) + '" data-desc=""><span class="sl">' + esc(x[1]) + '</span><span class="sv">' + (Prefs.subLang === x[0] ? '✓' : '') + '</span></div>'; });
   h += '</div></div><div class="sdesc" id="sdesc"></div>' + T.hintBar([['', 'OK', t('open')], ['', '⟲', t('back')]]);
@@ -1202,7 +1212,21 @@ function settingsScroll() {
   var top = c.offsetTop, vh = 790; if (top < St.sy + 60) St.sy = Math.max(0, top - 80); else if (top + c.offsetHeight > St.sy + vh) St.sy = top + c.offsetHeight - vh + 30;
   sin.style.transform = 'translateY(' + (-St.sy) + 'px)'; var d = $('#sdesc'); if (d) d.textContent = c.getAttribute('data-desc') || '';
 }
+/* choosing the look: four cards with a picture each; OK changes the whole app at once */
+function openSkins(pref) {
+  St.sk = true; St.dg = false; St.vpn = false; St.os = false; St.pick = false; go('settings'); T.applyLang(); var s = $('#s-settings'), cur = T.skinId() || 'classic';
+  s.innerHTML = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + esc(t('skin')) + '</div><div class="skgrid">' + T.SKINS.map(function (x) {
+    return '<div class="skc f' + (x === cur ? ' cur' : '') + '" data-act="' + x + '"><img alt="" src="img/skin-' + x + '.jpg"><span class="skn">' + esc(t('sk_' + x)) + '</span><span class="skd">' + esc(t('skd_' + x)) + '</span>' + (x === cur ? '<b class="skon">✓</b>' : '') + '</div>';
+  }).join('') + '</div>' + T.hintBar([['', 'OK', t('skinPick')], ['', '⟲', t('back')]]);
+  Nav.init(s, '[data-act="' + (pref || cur) + '"]');
+}
+function skinKey(k) {
+  if (k === 'back') { St.sk = false; openSettings('skin'); return; }
+  if (k === 'up' || k === 'down' || k === 'left' || k === 'right') { Nav.move(k); return; }
+  if (k === 'ok' && Nav.cur) { var id = Nav.cur.getAttribute('data-act'); Prefs.skin = id; T.savePrefs(); T.applySkin(); T.Skin.fonts(); openSkins(id); toast(t('skin') + ': ' + t('sk_' + id), 1800); }
+}
 function settingsKey(k) {
+  if (St.sk) { skinKey(k); return; }
   if (St.dg) { dgKey(k); return; }
   if (St.vpn) { vpnKey(k); return; }
   if (St.os) { osKeyH(k); return; }
@@ -1244,6 +1268,7 @@ function settingsKey(k) {
   else if (a === 'engine') { Store.set('engine', ({ avplay: 'auto', auto: 'html5', html5: 'avplay' })[T.engineMode()]); Store.set('h5fail_vod', 0); Store.set('h5fail_live', 0); openSettings(a); }
   else if (a === 'autonext' || a === 'resume' || a === 'fast' || a === 'startLast') { Prefs[a] = !Prefs[a]; T.savePrefs(); openSettings(a); }
   else if (a === 'perfdiag') openDiag();
+  else if (a === 'skin') openSkins();
   else if (a === 'bkExport' && T.Backup) T.Backup.exportFile();
   else if (a === 'bkImport' && T.Backup) T.Backup.importFile();
   else if (a === 'diag') { Store.set('crash', null); Store.set('lastErr', null); openSettings(a); }
@@ -1275,11 +1300,11 @@ function dgPics(row) {
 }
 function fmt1(s, v) { return String(s).replace('%1', v); }
 function openDiag(pref) {
-  St.dg = true; St.vpn = false; St.os = false; St.pick = false; go('settings'); T.applyLang();
+  St.dg = true; St.vpn = false; St.os = false; St.sk = false; St.pick = false; go('settings'); T.applyLang();
   var D = T.Diag, s = $('#s-settings'), c = D.cur || {}, hit = D.hit, h, i;
   function row(act, label, val, desc) { return '<div class="srow f" data-act="' + act + '" data-desc="' + esc(desc || '') + '"><span class="sl">' + esc(label) + '</span><span class="sv" dir="ltr">' + esc(val) + '</span></div>'; }
   function rel(x) { return x && c.t0 ? x - c.t0 : null; }
-  h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">📊 ' + esc(t('dgT')) + ' <small dir="ltr">' + T.VER + '</small></div><div class="sbox" id="sbox"><div class="sin">';
+  h = '<div class="brand"><span class="mark"></span><b>Stalker<span>TV</span></b></div><div class="rtitle">' + em('📊 ') + esc(t('dgT')) + ' <small dir="ltr">' + T.VER + '</small></div><div class="sbox" id="sbox"><div class="sin">';
   if (D.img.bad || D.img.slow) h += dgPics(row);                                       // pictures that failed: their numbers first
   h += '<div class="sh">' + esc(t('playback')) + '</div>';
   h += row('i1', t('dgBoot'), D.first ? fmtD(D.first - D.boot) : '–', '');
@@ -1426,9 +1451,9 @@ T.scrollMedia = function (el, dx, dy, axis) {
   if (sc === 'detail') {
     if (!up(el, '.deps,.dsc,.ep', null) || !Dt.seasons || !Dt.seasons[Dt.si]) return false;
     if (axis !== 'y') return true;
-    var cnt = Dt.seasons[Dt.si].eps.length, max = Math.max(0, cnt * 108 - 372 + 8);
+    var cnt = Dt.seasons[Dt.si].eps.length, max = Math.max(0, cnt * 108 - epView() + 8);
     Dt.sy = clampN(Dt.sy - dy, 0, max);
-    var lo = Math.ceil(Dt.sy / 108), hi = Math.max(0, Math.floor((Dt.sy + 372 - 100) / 108));
+    var lo = Math.ceil(Dt.sy / 108), hi = Math.max(0, Math.floor((Dt.sy + epView() - 100) / 108));
     if (Dt.ei < lo) Dt.ei = Math.min(lo, cnt - 1); else if (Dt.ei > hi) Dt.ei = hi;
     paintDetail(); return true;
   }
@@ -1468,5 +1493,6 @@ T.scrollMedia = function (el, dx, dy, axis) {
 function scrollMedia() {}
 T.keys.hub = hubKey; T.keys.rows = rowsKey; T.keys.lib = libKey; T.keys.detail = detailKey; T.keys.vod = vodKey; T.keys.settings = settingsKey;
 T.openHub = openHub; T.openMenu = openMenu; T.openSettings = openSettings;
+T.M = { Hist: Hist, Fav: Fav, Pos: Pos, L: L, Dt: Dt, V: V, St: St, R: R, picInfo: picInfo, fmtMs: fmtMs, vpnLabel: vpnLabel, updateCounts: updateCounts, clock: clockTxt, info: infoCached };   // for js/skins.js
 window.__media = { R: R, Dt: Dt, V: V, Hist: Hist, Fav: Fav, Pos: Pos, Menu: Menu, L: L, playMovie: playMovie, openDetail: openDetail, openLib: openLib };
 })();

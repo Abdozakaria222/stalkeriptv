@@ -104,7 +104,7 @@ function films(p, u, q, res) {   // the public film databases (Cinemeta, metahub
 }
 var STATS = {}, LOG = [];
 function count(k) { STATS[k] = (STATS[k] || 0) + 1; }
-var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.json': 'application/json' };
+var MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 /* server-side work per action (ms) on top of the round trip: big lists take longer, like on real panels */
 function work(a) {
@@ -218,7 +218,7 @@ http.createServer(function (req, res) {
   if (p === '/__film') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ now: FC.now, max: FC.max, bytes: FC.bytes, log: FC.log })); }
   if (p === '/__film0') { FC.max = FC.now; FC.bytes = 0; FC.log = []; FC.shut = []; res.writeHead(200); return res.end('ok'); }
   if (/^\/wide\//.test(p)) { count('wide'); return wide(p.slice(6), res); }
-  if (/^\/img\//.test(p)) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
+  if (/^\/img\//.test(p) && !fs.existsSync(path.join(APP, p))) { count('img'); res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' }); return res.end(PNG); }
   if (/^\/img404\//.test(p)) { count('img404'); res.writeHead(404); return res.end('nf'); }
   if (/^\/(cm|hub|tvm|wiki|wd|tmdb3|tmdbimg|dns|eps)(\/|$)/.test(p)) return films(p, u, q, res);
   if (/^\/imgslow\//.test(p)) { count('imgslow'); var sl = setTimeout(function () { try { res.writeHead(200, { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*' }); res.end(PNG); count('imgslow:done'); } catch (e) {} }, 8000); req.on('close', function () { clearTimeout(sl); }); return; }

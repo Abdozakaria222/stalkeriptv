@@ -7,9 +7,10 @@
 | Accounts (Stalker / Xtream / M3U) | `localStorage.accounts` | yes | yes |
 | Live favourites, last channel per account | `fav_<account>`, `lastCh_<account>` | yes | yes (favourites merged on restore) |
 | Movie/series favourites, history, resume positions | `favm_`, `hist_`, `pos_` + account | yes | yes |
-| Settings, language, relay, XMLTV URL, player engine, subtitle service logins, TMDB key | `prefs`, `lang`, `relay`, `xmltv`, `engine`/`aengine`/`pcplayer`, `os*`, `tmdbKey` … | yes | yes |
+| Settings (with the chosen look), language, relay, XMLTV URL, player engine, subtitle service logins, TMDB key | `prefs`, `lang`, `relay`, `xmltv`, `engine`/`aengine`/`pcplayer`, `os*`, `tmdbKey` … | yes | yes |
 | Account status, default account | `accMeta`, `defAcc` | yes | default yes, status no |
 | Channel lists, guide, playlist movies/series | IndexedDB `stalkertv` (`live:`, `epg:`, `m3uv:`) | yes (rebuilt if missing) | no (caches) |
+| Newest titles for the home screen of the new looks | `new_movie_`, `new_series_` + account | yes | no (cache) |
 | Posters found by title | IndexedDB `stalkertv` (`posters`) | yes (looked up again if missing) | no (cache) |
 | Picture servers that do not answer / need more time | `imgSlow`, `imgVia` | yes (7 days) | no (belong to this device) |
 | How the moving background behaves on this device | `scRun`, `scBad`, `scNo`, `scTry`, `scW` | yes | no (belong to this device) |
