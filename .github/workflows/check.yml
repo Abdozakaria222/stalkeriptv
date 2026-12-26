@@ -1,0 +1,230 @@
+name: Check on real systems
+on:
+  push:
+    branches: [check]
+permissions:
+  contents: write
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        uses: actions/cache@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true }
+      - if: steps.c.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && check/media.sh media && rm -f media/*.srt
+  apk:
+    if: contains(github.event.head_commit.message, '[a]') || contains(github.event.head_commit.message, '[b]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: |
+          gradle assembleDebug --no-daemon -q -PtestAbi=x86_64,x86 && mkdir -p out && cp app/build/outputs/apk/debug/*.apk out/test.apk
+          gradle assembleRelease --no-daemon -q && ls -la app/build/outputs/apk/release && cp app/build/outputs/apk/release/*.apk out/release-unsigned.apk
+          bt=$(ls -d $ANDROID_HOME/build-tools/3[45]* | sort -V | tail -1); echo $bt; cp $bt/lib/apksigner.jar $bt/zipalign $bt/aapt2 out/; cp $bt/lib64/*.so out/ 2>/dev/null || true; ls -la out
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: out/test.apk }
+      - env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: rm out/test.apk && check/publish.sh out check-apk
+  android:
+    if: contains(github.event.head_commit.message, '[a]')
+    needs: [media, apk]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: phone, gpu: swangle_indirect, api: 34, target: google_apis, arch: x86_64, profile: pixel_6, input: tap, plan: "poster:ar:full:vlc,bars:ar:short,classic:en:short:vlc,marble:ar:short:exo,classic:ar:short" }
+          - { name: box, gpu: swiftshader_indirect, api: 28, target: google_apis, arch: x86_64, profile: tv_1080p, input: key, plan: "bars:ar:short,classic:ar:short,silk:en:short:exo,marble:ar:short,poster:en:short" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 55
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}", BRANCH: "check-${{ matrix.name }}" }
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          script: bash check/run-android.sh apk/test.apk media out ${{ matrix.input }} "${{ matrix.plan }}"
+      - if: always()
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: pip install -q pillow; python3 check/jpg.py out; ls out | wc -l; check/publish.sh out check-${{ matrix.name }}
+  move:
+    if: contains(github.event.head_commit.message, '[m]')
+    needs: media
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - run: |
+          mkdir -p apks && cp check/new.apk apks/new.apk && git fetch -q --depth 1 origin 05ee9ad83762f8e0627423f168b903a9efc2f784 && git show FETCH_HEAD:StalkerTV.apk > apks/old.apk && ls -la apks
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 35
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash check/run-move.sh apks media out
+      - if: always()
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: pip install -q pillow; python3 check/jpg.py out; ls out | wc -l; check/publish.sh out check-move
+  bisect:
+    if: contains(github.event.head_commit.message, '[b]')
+    needs: [media, apk]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { v: plain, gpu: swiftshader_indirect, n: 0 }
+          - { v: norot, gpu: swiftshader_indirect, n: 1 }
+          - { v: nograd, gpu: swiftshader_indirect, n: 2 }
+          - { v: nobg, gpu: swiftshader_indirect, n: 3 }
+          - { v: noshadow, gpu: swiftshader_indirect, n: 4 }
+          - { v: nopics, gpu: swiftshader_indirect, n: 5 }
+          - { v: nodash, gpu: swiftshader_indirect, n: 6 }
+          - { v: plain, gpu: swangle_indirect, n: 7 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 20
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          disable-animations: true
+          emulator-options: -no-snapshot -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          script: bash check/run-bisect.sh apk/test.apk media out ${{ matrix.v }}
+      - if: always()
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: pip install -q pillow; python3 check/jpg.py out; ls out | wc -l; check/publish.sh out check-b${{ matrix.n }}
+  windows:
+    if: contains(github.event.head_commit.message, '[w]')
+    needs: media
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - shell: pwsh
+        run: python -m pip install -q --upgrade pip pyinstaller pywebview python-vlc pillow
+      - name: VLC
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://download.videolan.org/pub/videolan/vlc/last/win64/'
+          $html = (Invoke-WebRequest -UseBasicParsing -Uri $base).Content
+          $name = [regex]::Match($html, 'vlc-[0-9.]+-win64\.zip(?!\.)').Value
+          Invoke-WebRequest -UseBasicParsing -Uri ($base + $name) -OutFile vlc.zip
+          Expand-Archive vlc.zip -DestinationPath vlcx
+          New-Item -ItemType Directory -Force app-out/StalkerTV-PC/ffmpeg | Out-Null
+          Move-Item (Get-ChildItem vlcx -Directory | Select-Object -First 1).FullName app-out/StalkerTV-PC/vlc
+          $v = 'app-out/StalkerTV-PC/vlc'
+          foreach ($d in 'sdk', 'skins', 'plugins/gui', 'plugins/visualization', 'plugins/video_splitter') { if (Test-Path "$v/$d") { Remove-Item -Recurse -Force "$v/$d" } }
+          if (Test-Path "$v/plugins/plugins.dat") { Remove-Item -Force "$v/plugins/plugins.dat" }
+          & "$v/vlc-cache-gen.exe" "$v/plugins"
+      - name: Build StalkerTV.exe
+        working-directory: pc
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --onefile --noconsole --name StalkerTV --collect-all webview --hidden-import vlc --add-data "app;app" StalkerTV.py 2>&1 | Select-Object -Last 3
+          Copy-Item dist/StalkerTV.exe ../app-out/StalkerTV-PC/
+      - name: Run it
+        shell: pwsh
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}", BRANCH: check-pc }
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "resolution: $_" }
+          Start-Sleep 3
+          New-Item -ItemType Directory -Force out | Out-Null
+          $s = Start-Process node -ArgumentList 'check/server.js', '8799', 'media' -PassThru -RedirectStandardOutput out/server.txt
+          $env:PC_DEBUG_PORT = '9222'
+          $p = Start-Process app-out/StalkerTV-PC/StalkerTV.exe -PassThru
+          Start-Sleep 14
+          python check/grab.py out/00-start.png
+          node check/drive.js pc out "glass:ar:full:vlc,classic:ar:full:ffmpeg,silk:en:short:vlc,marble:ar:short:vlc,poster:ar:short:vlc,night:en:short:vlc,bars:ar:short:vlc"
+          Copy-Item app-out/StalkerTV-PC/StalkerTV.log out/app-log.txt -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Stop-Process -Id $s.Id -Force -ErrorAction SilentlyContinue
+        timeout-minutes: 40
+      - if: always()
+        shell: bash
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          python -m pip install -q pillow; python check/jpg.py out; ls out | wc -l; bash check/publish.sh out check-pc
+  winup:
+    if: contains(github.event.head_commit.message, '[u]')
+    needs: media
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache/restore@v4
+        with: { path: media, key: "test-media-1", enableCrossOsArchive: true, fail-on-cache-miss: true }
+      - name: Update the real 3.8.0
+        shell: pwsh
+        run: |
+          python -m pip install -q pillow
+          git fetch -q --depth 1 origin pc-build; git archive --format=zip -o new.zip FETCH_HEAD; Expand-Archive new.zip -DestinationPath new; Get-ChildItem new | Select-Object Name, Length
+          Expand-Archive check/old380/StalkerTV-3.8.0-PC-Windows.zip -DestinationPath z38; Expand-Archive new/StalkerTV-PC-Windows.zip -DestinationPath znew; Get-ChildItem z38, znew
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Host "resolution: $_" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          $s = Start-Process node -ArgumentList 'check/server.js', '8799', 'media' -PassThru -RedirectStandardOutput out/server.txt
+          node check/winup.js "$PWD/check/old380/StalkerTV-3.8.0-PC-Setup.exe" "$PWD/new/StalkerTV-PC-Setup.exe" "$PWD/z38/StalkerTV-PC" "$PWD/znew/StalkerTV-PC" out
+          Stop-Process -Id $s.Id -Force -ErrorAction SilentlyContinue
+        timeout-minutes: 25
+      - if: always()
+        shell: bash
+        env: { TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          python -m pip install -q pillow; python check/jpg.py out; ls out | wc -l; bash check/publish.sh out check-winup
