@@ -19,44 +19,57 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Signing key
+        id: key
         env:
           STK_KEY_PASS: ${{ secrets.STK_KEY_PASS }}
         run: |
+          echo "task=assembleRelease" >> "$GITHUB_OUTPUT"; echo "name=StalkerTV" >> "$GITHUB_OUTPUT"
           if [ -z "$STK_KEY_PASS" ]; then
-            if [ "$GITHUB_REPOSITORY" = "Abdozakaria222/stalkeriptv" ]; then
-              echo "::error::The STK_KEY_PASS secret is missing (Settings > Secrets and variables > Actions). Without it the APK gets a new random key and Android will not install it over the app you already have."
-              exit 1
+            if [ "$GITHUB_REPOSITORY" != "Abdozakaria222/stalkeriptv" ]; then
+              echo "::warning::No STK_KEY_PASS secret: this APK is signed with a throw-away debug key."
+              echo "task=assembleDebug" >> "$GITHUB_OUTPUT"; echo "name=StalkerTV-debug" >> "$GITHUB_OUTPUT"; echo "signed=debug" >> "$GITHUB_OUTPUT"
+              exit 0
             fi
-            echo "::warning::No STK_KEY_PASS secret: this APK is signed with a throw-away debug key."
+            # Never a throw-away key here: Android would refuse the next version over it. The APK stays unsigned (no phone installs it as it
+            # is) and is signed with the same key outside GitHub.
+            echo "::notice::No STK_KEY_PASS secret (Settings > Secrets and variables > Actions): the APK is built but not signed. The signed one is on the apk-build branch."
+            echo "name=StalkerTV-unsigned" >> "$GITHUB_OUTPUT"; echo "signed=no" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 200000 -in app/signing/stalkertv.p12.enc -out "$RUNNER_TEMP/stk.p12" -pass env:STK_KEY_PASS
           echo "STK_KEYSTORE=$RUNNER_TEMP/stk.p12" >> "$GITHUB_ENV"
+          echo "signed=yes" >> "$GITHUB_OUTPUT"
       - name: Build
         env:
           STK_KEY_PASS: ${{ secrets.STK_KEY_PASS }}
         run: |
           set -o pipefail
-          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
+          gradle ${{ steps.key.outputs.task }} --no-daemon --stacktrace 2>&1 | tee build.log
+          mkdir -p out && cp app/build/outputs/apk/*/*.apk "out/${{ steps.key.outputs.name }}.apk"
       - name: Check the signing key
+        if: steps.key.outputs.signed == 'yes'
         run: |
-          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          keytool -printcert -jarfile "$apk" > signer.txt 2>&1 || true
-          cat signer.txt
-          if [ "$GITHUB_REPOSITORY" = "Abdozakaria222/stalkeriptv" ] && ! grep -q "64:F0:18:DC:BC:5D:D3:A5:03:17:32:2F:D7:2D:BA:73:EE:EE:52:A8:9F:C3:46:C6:2D:02:CE:66:4E:31:A3:3B" signer.txt; then
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner
+          "$apksigner" verify --print-certs out/StalkerTV.apk > out/signer.txt
+          cat out/signer.txt
+          if [ "$GITHUB_REPOSITORY" = "Abdozakaria222/stalkeriptv" ] && ! grep -qi "64f018dcbc5dd3a50317322fd72dba73eeee52a89fc346c62d02ce664e31a33b" out/signer.txt; then
             echo "::error::The APK is not signed with the Stalker TV key."
             exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: StalkerTV-apk
-          path: app/build/outputs/apk/debug/*.apk
-      - name: Publish APK to the apk-build branch
+          path: out/*
+      - name: Publish the APK (signed -> apk-build, unsigned -> apk-unsigned)
+        env:
+          BRANCH: ${{ steps.key.outputs.signed == 'no' && 'apk-unsigned' || 'apk-build' }}
         run: |
-          mkdir /tmp/pub && cp app/build/outputs/apk/debug/*.apk /tmp/pub/StalkerTV.apk && cp signer.txt /tmp/pub/
-          cd /tmp/pub && git init -q -b apk-build && git config user.name actions && git config user.email actions@users.noreply.github.com
+          mkdir /tmp/pub && cp out/* /tmp/pub/
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          if [ "$BRANCH" = apk-unsigned ]; then cp "$bt/lib/apksigner.jar" "$bt/zipalign" "$bt/lib64/libc++.so" /tmp/pub/; fi      # what is needed to sign it
+          cd /tmp/pub && git init -q -b "$BRANCH" && git config user.name actions && git config user.email actions@users.noreply.github.com
           git add -A && git commit -q -m "APK for ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-build
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"
       - name: Publish the build log when the build fails
         if: failure()
         run: |

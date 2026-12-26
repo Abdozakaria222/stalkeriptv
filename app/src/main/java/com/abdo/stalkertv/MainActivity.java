@@ -15,6 +15,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 import androidx.media3.common.C;
@@ -115,6 +116,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
         web = (WebView) findViewById(R.id.web);
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);   // test builds only
         pv = (PlayerView) findViewById(R.id.player);
         pv.setVisibility(View.INVISIBLE);
         vlcView = (VLCVideoLayout) findViewById(R.id.vlc);
@@ -136,10 +138,23 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setHorizontalScrollBarEnabled(false);
         web.setVerticalScrollBarEnabled(false);
+        /* Without a client of its own a WebView hands every page the app opens by itself to other apps, and refuses it when nobody has just touched
+         * the screen: the reload after "restore a backup" did nothing. The app only ever opens its own page. */
+        web.setWebViewClient(new WebViewClient() {
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return url == null || !url.startsWith("file:///android_asset/www/"); }
+            /* the page's own process was ended (a weak box out of memory): start the screen again instead of closing the app */
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                releasePlayer(); web = null;
+                try { ((android.view.ViewGroup) v.getParent()).removeView(v); v.destroy(); } catch (Throwable ignored) { }
+                recreate(); return true;
+            }
+        });
         web.addJavascriptInterface(new PlayerApi(), "AndroidPlayer");
         web.addJavascriptInterface(new NetApi(), "AndroidNet");
         web.addJavascriptInterface(new FileApi(), "AndroidFiles");
         web.loadUrl("file:///android_asset/www/index.html");
+        web.requestFocus();      // else Android spends the first press of an arrow or OK on giving the page the focus
         hideSystemUi();
         ui.postDelayed(ticker, 500);
     }
@@ -157,12 +172,12 @@ public class MainActivity extends Activity {
         super.onPause();
         if (usingVlc && vlc != null) { wasPlaying = vlc.isPlaying(); if (wasPlaying) vlc.pause(); }
         else if (player != null) { wasPlaying = player.getPlayWhenReady(); player.setPlayWhenReady(false); }
-        web.onPause();
+        if (web != null) web.onPause();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
         if (usingVlc && vlc != null) { if (wasPlaying) vlc.play(); }
         else if (player != null && wasPlaying) player.setPlayWhenReady(true);
     }
@@ -185,7 +200,7 @@ public class MainActivity extends Activity {
             case 167: code = 428; break;              // channel down
             case 183: code = 403; break;              // red
             case 184: code = 404; break;              // green
-            case 185: code = 405; break;              // yellow
+            case 185: case KeyEvent.KEYCODE_MENU: code = 405; break;   // yellow; most box remotes have no colours, but a Menu key
             case 186: code = 406; break;              // blue
             case 165: code = 457; break;              // info
             case 85: code = 10252; break;             // play/pause

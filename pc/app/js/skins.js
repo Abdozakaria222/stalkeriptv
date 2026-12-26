@@ -38,7 +38,9 @@ function mat() { return id() === 'glass' || id() === 'marble' || id() === 'silk'
 function ar() { return T.getLang() === 'ar'; }
 function f1(k, a, b) { return String(t(k)).replace('%1', function () { return a; }).replace('%2', function () { return b; }); }
 function cut(s, n) { s = String(s); if (s.length <= n) return s; var i = s.lastIndexOf(' ', n); return s.slice(0, i > n * .6 ? i : n) + '\u2026'; }     // by hand: in a line of two directions the browser drops the beginning of the name
-function iso(x) { return '\u2068' + x + '\u2069'; }                                   // a name inside a sentence keeps its own direction
+/* a name inside a sentence keeps its own direction. By embedding, not with the newer isolates (U+2068): the browser of the TV (Chromium 69) does not know those and
+ * wrote "beIN SPORTS 1 HD" backwards after an Arabic word */
+function iso(x) { var m = /[A-Za-z\u00c0-\u024f]|[\u0590-\u08ff\ufb1d-\ufdfc\ufe70-\ufefc]/.exec(x); return (m && m[0] > '\u058f' ? '\u202b' : '\u202a') + x + '\u202c'; }
 function and(l) { return l.filter(Boolean).join(ar() ? '، ' : ', '); }
 
 /* ---- icons (24 x 24 strokes; the look's own line style is in the css) ---- */

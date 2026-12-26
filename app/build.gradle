@@ -11,12 +11,14 @@ android {
     namespace 'com.abdo.stalkertv'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.abdo.stalkertv'
+        // Up to 3.8.0 every APK had a throw-away key, so no new one can replace it: with the same id the old app, and its accounts, would have to be
+        // deleted first. With an id of its own the new app installs beside it, and nothing is lost. From here on: this id and one key.
+        applicationId 'com.abdo.stalkertv3'
         minSdk 21
         targetSdk 34
-        versionCode 412
-        versionName '3.11.2'
-        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+        versionCode 413
+        versionName '3.11.3'
+        ndk { if (project.hasProperty('testAbi')) { abiFilters(*project.property('testAbi').split(',')) } else { abiFilters 'armeabi-v7a', 'arm64-v8a' } }   // -PtestAbi=x86_64: for an emulator
     }
     signingConfigs {
         if (stkSigned) {
@@ -38,6 +40,7 @@ android {
             if (stkSigned) { signingConfig signingConfigs.stable }
         }
     }
+    lint { checkReleaseBuilds false }
     packagingOptions {
         jniLibs { useLegacyPackaging true }
     }

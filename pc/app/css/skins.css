@@ -433,7 +433,7 @@ html.sk .ep .pg{height:6px}
 /* home */
 html.sk-night .hpic,html.sk-night .hsh{position:absolute;left:0;top:0;right:0;height:1080px;overflow:hidden}
 html.sk-night .hpic img{position:absolute;left:-90px;top:0;width:1920px;height:1080px;object-fit:cover}
-html[dir=ltr].sk-night .hpic img{left:90px}
+html[dir=ltr].sk-night .hpic img{left:auto;right:-90px}
 html[dir=rtl].sk-night .hsh{background:linear-gradient(270deg,#000 0%,#000 24%,rgba(0,0,0,0) 60%),linear-gradient(0deg,#000 0%,#000 14%,rgba(0,0,0,0) 44%)}
 html[dir=ltr].sk-night .hsh{background:linear-gradient(90deg,#000 0%,#000 24%,rgba(0,0,0,0) 60%),linear-gradient(0deg,#000 0%,#000 14%,rgba(0,0,0,0) 44%)}
 html.sk .htop{position:absolute;left:96px;right:96px;top:46px;height:80px;display:flex;justify-content:space-between;align-items:center}
@@ -1008,7 +1008,7 @@ html.sk.sk-glass .card.focus{background:var(--gf);color:var(--ai);box-shadow:0 0
 html.sk-glass .card.focus .nm,html.sk-glass .card.focus .ini{color:var(--ai)}html.sk-glass .card.focus .hs,html.sk.sk-glass .card.focus .st{color:var(--gi)}
 html.sk-glass .card .tag,html.sk-glass .card .last{border-radius:18px!important;top:16px;background:rgba(27,18,56,.6)}
 html.sk-glass .card.add{background:none;border:0;box-shadow:inset 0 0 0 3px rgba(255,255,255,.4)}
-html.sk-glass .card.add .plus{color:inherit}
+html.sk-glass .card.add .plus,html.sk-glass .card.add.focus .tx{color:inherit}
 html.sk-glass .amtype{border-radius:18px!important;padding:4px 18px}
 html.sk-glass .qrimg{border-radius:36px!important}html.sk-glass .qrl li b{border-radius:50%}
 html.sk-glass .skrow{border-radius:20px}
@@ -1180,7 +1180,7 @@ html.sk-marble .card{background:var(--panel);box-shadow:inset 0 0 0 2px var(--ha
 html.sk-marble .card .art{background:none!important}
 html.sk-marble .card .ini{color:var(--a1);font-size:112px}
 html.sk.sk-marble .card.focus,html.sk.sk-marble .card.add.focus{color:var(--ai);border:0 solid transparent;border-image:url(../img/brass.webp) 52 fill/52px/20px stretch;box-shadow:none!important;background:none}
-html.sk-marble .card.focus .nm,html.sk-marble .card.focus .ini,html.sk-marble .card.focus .hs,html.sk.sk-marble .card.focus .st,html.sk-marble .card.focus .plus{color:var(--ai)}
+html.sk-marble .card.focus .nm,html.sk-marble .card.focus .ini,html.sk-marble .card.focus .hs,html.sk.sk-marble .card.focus .st,html.sk-marble .card.focus .plus,html.sk-marble .card.add.focus .tx{color:var(--ai)}
 html.sk-marble .card .tag,html.sk-marble .card .last{top:18px;background:rgba(3,16,11,.8);color:var(--text)}
 html[dir=rtl].sk-marble .card .tag{left:18px}html[dir=rtl].sk-marble .card .last{right:18px}
 html.sk-marble .card.add{border:0;box-shadow:inset 0 0 0 3px var(--hair)}
@@ -1251,9 +1251,9 @@ html[dir=rtl].sk-silk .hlo{right:96px}html[dir=ltr].sk-silk .hlo{left:96px}
 html.sk-silk .hly{--rb:64px;height:64px;line-height:64px;padding:0 34px;-webkit-margin-end:6px;margin-inline-end:6px}
 html.sk-silk .slp{position:absolute;left:0;top:0;width:0;height:0}html[dir=ltr].sk-silk .slp{left:100%}
 html.sk-silk .prt{position:absolute;width:320px;height:480px;padding:10px;background:#fffaf8;box-shadow:var(--ps)}
-html.sk-silk .pri{position:relative;width:100%;height:100%;overflow:hidden;background:#efe3e0}
-html.sk-silk .pri img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
-html.sk-silk .pri .hpt{font-family:var(--fh);font-size:44px;line-height:1.5;color:var(--ink);padding:0 10px}
+html.sk-silk .prt .pri{position:relative;width:100%;height:100%;overflow:hidden;background:#efe3e0}
+html.sk-silk .prt .pri img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+html.sk-silk .prt .pri .hpt{font-family:var(--fh);font-size:44px;line-height:1.5;color:var(--ink);padding:0 10px}
 html.sk-silk .pr0{z-index:3;width:372px;height:558px;top:236px;transform:rotate(-1.5deg)}html.sk-silk .pr1{z-index:1;top:330px;transform:rotate(-10deg)}html.sk-silk .pr2{z-index:2;top:356px;transform:rotate(9deg)}
 html[dir=rtl].sk-silk .pr0{left:372px}html[dir=rtl].sk-silk .pr1{left:84px}html[dir=rtl].sk-silk .pr2{left:700px}html[dir=ltr].sk-silk .pr0{right:372px}html[dir=ltr].sk-silk .pr1{right:84px}html[dir=ltr].sk-silk .pr2{right:700px}
 html.sk-silk .prt.ch .pri{background:linear-gradient(150deg,#fff 0%,#f0e4e2 100%)}html.sk-silk .prt.ch img{object-fit:contain;left:12%;top:12%;width:76%;height:56%}
@@ -1373,7 +1373,7 @@ html.sk-silk .card .ini{color:var(--ink);font-size:110px}
 html.sk-silk .card .tag,html.sk-silk .card .last{background:var(--a1);color:var(--ai)}
 html.sk.sk-silk .card.focus{background:var(--a1);color:var(--ai);box-shadow:0 0 0 7px var(--a1),var(--ps)!important}
 html.sk-silk .card.focus .nm,html.sk-silk .card.focus .hs,html.sk.sk-silk .card.focus .st{color:var(--ai)}
-html.sk-silk .card.add{border:4px dashed rgba(124,35,84,.5);box-shadow:none}html.sk.sk-silk .card.add.focus{background:var(--a1);border-color:var(--a1)!important}html.sk-silk .card.add.focus .plus{color:inherit}
+html.sk-silk .card.add{border:4px dashed rgba(124,35,84,.5);box-shadow:none}html.sk.sk-silk .card.add.focus{background:var(--a1);border-color:var(--a1)!important}html.sk-silk .card.add.focus .plus,html.sk-silk .card.add.focus .tx{color:inherit}
 html.sk-silk #s-form h2,html.sk-silk .qrl h1,html.sk-silk .qrmsg h2{color:var(--ink);font-size:84px}
 html.sk-silk .fld .inp,html.sk-silk .rsearch .search{background:var(--panel2);box-shadow:0 2px 10px rgba(72,28,50,.2)}
 html.sk-silk .skl .srow{--rb:104px}html.sk-silk .srow{background:none;box-shadow:inset 0 -2px 0 rgba(58,12,42,.16);margin-bottom:0;color:var(--ink)}
@@ -1407,6 +1407,7 @@ html.sk.wide #rowsBox{width:calc(1752px + var(--cx,0px))}
 html.sk.wide #s-lib .lhead{width:calc(1240px + var(--cx,0px))}
 html.sk.wide #s-lib .lgrid{width:calc(1384px + var(--cx,0px))}
 html.sk.phone .hint,html.sk.phone .keys{font-size:30px}
+html.sk.phone #s-lib .gn{margin-top:7px;padding-top:0;font-size:28px;line-height:36px;height:73px}                    /* two whole lines between two rows of posters */
 html.sk #tbk,html.sk #tmenu{border-color:var(--a1);background:var(--bg);color:var(--text)}   /* the round buttons of the phone (js/touch.js) */
 html.sk-bars #tbk,html.sk-bars #tmenu{border-color:var(--text);border-radius:0}
-html.sk.touch body.e2 .keys,html.sk.touch .bft .keys{display:none}
+html.sk.touch .keys{display:none}

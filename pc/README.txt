@@ -82,3 +82,6 @@ favorites stay.
 3.11.0: three more looks: Glass, Marble, Silk. Seven to choose from, with a large picture of each on that page.
 3.11.1: shared code from a TV fix (the looks' backgrounds were hidden behind the player on Samsung TVs).
 3.11.2: shared code from a TV fix (4K channels in full screen on Samsung TVs).
+3.11.3: everything of the TV version, checked on a running Windows. The small picture follows the look (round corners in Glass). Silent scenes
+from the film play behind a title's page by default (Settings -> "Title page background" can change it). "Restore a backup" stands on the first
+screen of a new install.

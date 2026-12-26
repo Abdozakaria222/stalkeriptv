@@ -16,6 +16,7 @@ var RISKY = [
   [/\.includes\(/, 'Array/String.prototype.includes (ES2016)'], [/\bObject\.(assign|entries|values)\(/, 'Object.assign/entries/values (ES2015+)'],
   [/\.padStart\(|\.padEnd\(/, 'padStart/padEnd (ES2017)'], [/\.flat\(|\.flatMap\(/, 'flat/flatMap (ES2019)'], [/\bArray\.from\(/, 'Array.from (ES2015)'],
   [/\bIntersectionObserver\b/, 'IntersectionObserver (Chrome 58+)'], [/\bResizeObserver\b/, 'ResizeObserver (Chrome 64+)'], [/\bstructuredClone\b/, 'structuredClone'],
+  [/['"]\\u206[6-9]/, 'U+2066-2069 bidi isolates (Chromium 69 does not know them and writes the letters backwards: use U+202A/202B ... U+202C)'],
   [/\.finally\(/, 'Promise.prototype.finally (Chrome 63+)'], [/\bnew\s+(Map|Set|WeakMap|Symbol)\b/, 'Map/Set/WeakMap/Symbol (fine on 56, but keep the code ES5-style)']
 ];
 process.argv.slice(2).forEach(function (f) {

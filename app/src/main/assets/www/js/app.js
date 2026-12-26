@@ -49,7 +49,7 @@ function mask(x) {
   return String(x == null ? '' : x).replace(/(\/(?:live|movie|series|timeshift)\/)[^\/\s]+\/[^\/\s]+\//gi, '$1***/***/')
     .replace(/((?:username|password|user|pass|pwd|token|play_token|mac|sn|auth)=)[^&\s"']+/gi, '$1***').replace(/\b([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g, '**:**:**:**:**:**');
 }
-var VER = '3.11.2';
+var VER = '3.11.3';
 /* diagnostics: timings and counters only. No URL, token, password or MAC is ever recorded here. */
 var Diag = {
   boot: Date.now(), first: 0, tunes: 0, opens: 0, reconnects: 0, bufEv: 0, bufMs: 0, list: '-', listMs: 0, revalid: '-',
@@ -1021,7 +1021,9 @@ function renderAccounts(prefId) {
       '<div class="info"><div class="nm">' + esc(a.name) + '</div><div class="hs">' + esc(a.type === 'm3u' && a.src === 'file' ? '📂 ' + (a.fileName || 'M3U') : shortHost(a.portal)) + '</div><div class="mc">' +
       esc(a.type === 'xtream' ? a.user : a.type === 'm3u' ? (a.epgUrl ? 'EPG ✓' : '') : maskMac(a.mac)) + '</div></div></div>';
   });
-  h += '<div class="card add f" data-act="add"><div class="plus">+</div><div class="tx">' + esc(t('addAccount')) + '</div></div></div>';
+  h += '<div class="card add f" data-act="add"><div class="plus">+</div><div class="tx">' + esc(t('addAccount')) + '</div></div>';
+  if (!S.accounts.length && T && T.Files && T.Files.canSave()) h += '<div class="card add f" data-act="restore"><div class="plus">↺</div><div class="tx">' + esc(t('bkImport')) + '</div></div>';   // a new install (Android, PC): bring everything from the old one
+  h += '</div>';
   h += hintBar([['', 'OK', t('open')], ['y', '●', t('menuK')], ['', '⟲', t('exit')]]);
   s.innerHTML = h;
   var first = prefId || def || S.last;
@@ -1750,11 +1752,12 @@ function renderOsd() {
   var span = cur && cur.stop > cur.start, pct = span ? Math.max(0, Math.min(100, (now - cur.start) / (cur.stop - cur.start) * 100)) : 0;
   var left = span ? Math.max(0, Math.ceil((cur.stop - now) / 60)) : 0, d = new Date(), C = 2 * Math.PI * 42;
   var nl = nxt && nxt.stop > nxt.start ? Math.round((nxt.stop - nxt.start) / 60) : 0;
+  var au = T && T.Skin && T.Skin.on() ? ' dir="auto"' : '';                              // the looks: a long Latin title is cut at its end, not at its beginning
   s.innerHTML = osdBadges(c) + '<div class="ibar"><div class="ib-lg"><div class="lgb"><span class="li">' + esc(c.name.charAt(0)) + '</span>' + imgTag(c.logo, '') + '</div><span class="ib-no">' + esc(c.number) + '</span></div>' +
     '<div class="ib-mid"><div class="ib-top"><span class="live">LIVE</span><span class="chn">' + esc(c.name) + '</span>' + (genreName(c) ? '<span class="grp">' + esc(genreName(c)) + '</span>' : '') + (S.favs[c.id] ? '<span class="ib-fav">★</span>' : '') + '</div>' +
-    '<div class="ib-title">' + (cur ? esc(cur.name) : '&nbsp;') + '</div>' +
+    '<div class="ib-title"' + au + '>' + (cur ? esc(cur.name) : '&nbsp;') + '</div>' +
     '<div class="ib-time">' + (cur && cur.start ? fmtTime(cur.start) + ' – ' + fmtTime(cur.stop) : '&nbsp;') + '</div>' +
-    '<div class="ib-next">' + (nxt ? '<b>' + esc(t('next')) + '</b><span class="nx">' + (nxt.start ? fmtTime(nxt.start) + ' – ' + fmtTime(nxt.stop) : '') + '</span><span class="nt2">' + esc(nxt.name) + '</span>' + (nl ? '<span class="nm">' + nl + ' ' + esc(t('minWord')) + '</span>' : '') : '&nbsp;') + '</div></div>' +
+    '<div class="ib-next">' + (nxt ? '<b>' + esc(t('next')) + '</b><span class="nx">' + (nxt.start ? fmtTime(nxt.start) + ' – ' + fmtTime(nxt.stop) : '') + '</span><span class="nt2"' + au + '>' + esc(nxt.name) + '</span>' + (nl ? '<span class="nm">' + nl + ' ' + esc(t('minWord')) + '</span>' : '') : '&nbsp;') + '</div></div>' +
     '<div class="ib-ring"><svg viewBox="0 0 100 100" width="150" height="150"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" transform="rotate(-90 50 50)" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg><span>' + (span ? '+' + left + ' ' + esc(t('minWord')) : '') + '</span></div>' +
     '<div class="ib-side"><div class="ib-clock">' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</div><div class="ib-date">' + esc(dateTxt()) + '</div>' + qHtml() + '</div></div>';
 }
@@ -1885,6 +1888,7 @@ function handle(k) {
     var c = Nav.cur; if (!c) return; var act = c.getAttribute('data-act'), id = c.getAttribute('data-id');
     if (k === 'ok') {
       if (act === 'add') showForm(null);
+      else if (act === 'restore') T.Backup.importFile(function () { showAccounts(); });
       else if (act === 'settings') showSettings(null);
       else if (act === 'qr') { if (T.openQr) T.openQr(); }
       else if (act === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; Store.set('lang', lang); renderAccounts(); Nav.init($('#s-accounts'), '[data-act="lang"]'); }

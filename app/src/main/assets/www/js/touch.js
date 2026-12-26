@@ -2,28 +2,39 @@
  *  tap        = open the thing under the finger directly (no need to focus it first)
  *  drag       = scroll the list / grid / row under the finger (one step per row/card of travel)
  *  full screen: tap = show info, swipe up/down = next/previous channel; movies: tap = show bar / pause, drag on the bar = seek, swipe sideways = seek
- *  a round back button replaces the TV remote's Back key */
+ *  a round back button replaces the TV remote's Back key
+ *  With a remote control (a TV box, a receiver) the app looks as on the Samsung TV instead: key hints, no round buttons, no larger phone texts */
 (function () {
 'use strict';
 var T = window.__tv; if (!T || !window.ANDROID_APP) return;
-var S = T.S, doc = document, html = doc.documentElement;
-html.classList.add('touch');
+var S = T.S, doc = document, html = doc.documentElement, Store = T.Store;
+/* a finger or a remote: the one used last. Android says it for a real TV; many boxes claim to have a touch screen, there the first arrow key tells. Remembered */
+var finger = Store.get('finger', null);
+if (finger === null) { finger = true; try { finger = !window.AndroidPlayer.isTv(); } catch (e0) {} }
 var st = doc.createElement('style');
-st.textContent = 'html.touch,html.touch *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+/* the original look has no fonts of its own, and Android's Arabic letters stand in lines 1.7 times their size: in the channel list the programme ran into the
+ * next channel's name. The compact Arabic letters of the package (Almarai) keep the lines as they are on the TV; Latin letters stay Android's own */
+var AR = 'U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC';
+st.textContent = [400, 700].map(function (w) { return "@font-face{font-family:'stv-ar';font-weight:" + w + ";font-display:block;src:url(fonts-android/almarai-ar-" + w + ".woff2) format('woff2');unicode-range:" + AR + '}'; }).join('') +
+  "html:not(.sk) body{font-family:Roboto,'stv-ar',sans-serif}html:not(.sk) #s-accounts .sub{top:304px}" +
+  'html.touch,html.touch *{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
   'html.touch input{-webkit-user-select:text;user-select:text}html.touch .hint,html.touch body.e2 .keys,html.touch .vhint{display:none!important}' +
   '#tbk{position:fixed;left:10px;top:10px;width:46px;height:46px;border-radius:23px;background:rgba(10,15,24,.78);border:2px solid rgba(34,211,238,.7);color:#e9f0fa;font:26px/42px sans-serif;text-align:center;z-index:99999;display:none}' +
   '#tbk.on{display:block}' +
   '#tmenu{position:fixed;right:10px;top:10px;width:46px;height:46px;border-radius:23px;background:rgba(10,15,24,.78);border:2px solid rgba(34,211,238,.7);color:#e9f0fa;font:24px/42px sans-serif;text-align:center;z-index:99999;display:none}' +
   '#tmenu.on{display:block}html.touch #pmenu .pmi{height:78px}html.touch #pmenu .pmmore{height:44px;line-height:44px;font-size:30px}' +
   'html.phone #pmenu{width:820px}html.phone #pmenu .pmi{height:84px}html.phone #pmenu .pmt{font-size:44px}' +
-  'html.phone #s-lib .sr{font-size:32px}html.phone #s-lib .sr .sc{font-size:28px}html.phone #s-lib .gn{font-size:31px;line-height:36px;height:72px}html.phone #s-lib .ltab{font-size:32px}' +
+  'html.phone #s-lib .sr{font-size:32px}html.phone #s-lib .sr .sc{font-size:28px}html.phone #s-lib .gn{margin-top:3px;font-size:27px;line-height:32px;height:64px}html.phone:not(.sk) #s-lib .gc.focus .gp{transform:none}html.phone #s-lib .ltab{font-size:32px}' +
   'html.phone #s-lib .lmeta{font-size:30px}html.phone #s-lib .lplot{font-size:28px;line-height:38px}html.phone #s-lib .lsearch input{font-size:30px}' +
-  'html.phone .pn{font-size:30px}html.phone body.e2 .ch .meta b{font-size:36px}html.phone body.e2 .ch .ev,html.phone .ch .ev{font-size:28px}' +
+  'html.phone .pn{font-size:30px}html.phone body.e2 .ch .meta b{font-size:34px;line-height:48px}html.phone body.e2 .ch .meta .ev{font-size:26px;line-height:36px;margin-top:0}' +
   'html.phone .dbtn{font-size:34px}html.phone .schip{font-size:30px}html.phone .eptx b{font-size:30px}html.phone .eptx i{font-size:26px}' +
   'html.phone .tile .tn{font-size:50px}html.phone .pmi{font-size:34px}html.phone .pmh{font-size:28px}html.phone .rt{font-size:24px!important}';
 doc.head.appendChild(st);
-function ph() { html.classList.toggle('phone', Math.min(window.innerWidth, window.innerHeight, screen.width, screen.height) < 600); }
+function ph() { html.classList.toggle('touch', finger); html.classList.toggle('phone', finger && Math.min(window.innerWidth, window.innerHeight, screen.width, screen.height) < 600); }
 ph(); window.addEventListener('resize', ph);
+function hand(f) { if (f === finger) return; finger = f; Store.set('finger', f); ph(); sync(); }
+doc.addEventListener('touchstart', function () { hand(true); }, true);
+doc.addEventListener('keydown', function (e) { if (e.isTrusted && e.keyCode >= 37 && e.keyCode <= 40 && !(doc.activeElement && doc.activeElement.tagName === 'INPUT')) hand(false); }, true);
 var bk = doc.createElement('div'); bk.id = 'tbk'; bk.textContent = '←'; doc.body.appendChild(bk);
 function key(k) { try { T.handleKey(k); } catch (e) {} }
 bk.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); key('back'); });
@@ -39,8 +50,8 @@ function touched() { bkOn = true; clearTimeout(bkT); bkT = setTimeout(function (
 function sync() {
   var scr = S.screen, play = scr === 'full' || scr === 'vod';
   var osd = !!doc.querySelector('#s-full.show,#s-vod.show');
-  bk.classList.toggle('on', scr !== 'accounts' && (bkOn || (play && (osd || T.menu.open))));
-  mb.classList.toggle('on', play && (T.menu.open || osd));
+  bk.classList.toggle('on', finger && scr !== 'accounts' && (bkOn || (play && (osd || T.menu.open))));
+  mb.classList.toggle('on', finger && play && osd && !T.menu.open);      // not over the open menu's own title: a tap beside the menu, or the back button, closes it
 }
 setInterval(sync, 400);
 

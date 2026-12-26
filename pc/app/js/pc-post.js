@@ -87,7 +87,7 @@ function vrect() {
   if (show) { var bb = vid.getBoundingClientRect(); r = { x: bb.left, y: bb.top, w: bb.width, h: bb.height }; if (r.w < 40 || r.h < 30) show = false; }
   if (show) {
     var L = r.x, R = r.x + r.w, Tp = r.y, B = r.y + r.h;
-    if (scr === 'full' && (o = document.querySelector('#s-full.show .ibar'))) B = Math.min(B, o.getBoundingClientRect().top - 8);
+    if (scr === 'full' && (o = document.querySelector('#s-full.show .ibar'))) { B = Math.min(B, o.getBoundingClientRect().top - 8); if ((o = document.querySelector('#s-full .ib-badges')) && o.offsetHeight) B = Math.min(B, o.getBoundingClientRect().top - 6); }
     if (scr === 'vod' && (o = document.querySelector('#s-vod.show .vp'))) B = Math.min(B, o.getBoundingClientRect().top - 8);
     var pm = document.getElementById('pmenu');
     if (pm && pm.style.display === 'block') { var pr = pm.getBoundingClientRect(); if (pr.left + pr.width / 2 > window.innerWidth / 2) R = Math.min(R, pr.left); else L = Math.max(L, pr.right); }
@@ -95,11 +95,11 @@ function vrect() {
     if (k < 0.3) show = false;
     else if (k < 1) { var nw = r.w * k, nh = r.h * k; r = { x: L + (R - L - nw) / 2, y: Tp + (B - Tp - nh) / 2, w: nw, h: nh }; }   // smaller, same shape
   }
-  var d = window.devicePixelRatio || 1;
-  var key = show ? [Math.round(r.x * d), Math.round(r.y * d), Math.round(r.w * d), Math.round(r.h * d)].join(',') : 'hide';
+  var d = window.devicePixelRatio || 1, rad = show && scr === 'browse' && T.skinId && T.skinId() === 'glass' ? 40 * T.scale() : 0;     // the small picture has round corners in that look (skins.js, frame)
+  var key = show ? [r.x, r.y, r.w, r.h, rad].map(function (v) { return Math.round(v * d); }).join(',') : 'hide';
   if (key === lastRect) return; lastRect = key;
-  var q = show ? key.split(',') : [0, 0, 0, 0];
-  vget('/vlc/rect?x=' + q[0] + '&y=' + q[1] + '&w=' + q[2] + '&h=' + q[3] + '&v=' + (show ? 1 : 0)).catch(function () { lastRect = ''; });
+  var q = show ? key.split(',') : [0, 0, 0, 0, 0];
+  vget('/vlc/rect?x=' + q[0] + '&y=' + q[1] + '&w=' + q[2] + '&h=' + q[3] + '&r=' + q[4] + '&v=' + (show ? 1 : 0)).catch(function () { lastRect = ''; });
 }
 var vPause = vid.pause, vPlay = vid.play;
 vid.pause = function () { if (V) { V.paused = true; vcmd('pause'); return; } return vPause.apply(this, arguments); };

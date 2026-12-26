@@ -91,6 +91,33 @@ var EN = {
   dgPicsD: 'From the lists opened since the app started. Zero means the server sends no picture address in its lists; the app then takes it from the title\'s details.'
 };
 (function () { var k; for (k in AR) T.I18N.ar[k] = AR[k]; for (k in EN) T.I18N.en[k] = EN[k]; })();
+/* the Android and PC versions: what is said above about a TV is different there (they send the MAC themselves, and a VPN on the device covers the app) */
+if (!(T.hasAV && !webapis.avplay.__info)) (function () {
+  var A = {
+    errParse: 'رد غير متوقع من البورتال. تأكد من الرابط والـ MAC. ولو البيانات صحيحة فالسيرفر ممكن يكون محجوب عندك: جرّب VPN.',
+    relayNote: 'الريلاي مش مطلوب على الجهاز ده: البرنامج بيبعت الـ MAC بنفسه. بينفع بس لو السيرفر محجوب عندك وعندك ريلاي شغّال في مكان تاني.',
+    perfNote: 'يوقف الحركات والانتقالات لتنقّل فوري، ويُنصح به في الأجهزة الضعيفة.',
+    vpnAbout: 'الأسهل: شغّل أي برنامج VPN على الجهاز نفسه، وهو بيغطّي التطبيق كمان. أو مرّر اتصالات التطبيق عبر خادم وسيط (ريلاي) تشغّله على جهاز/سيرفر داخل VPN أو في بلد آخر.',
+    imgProxyNote: 'لو سيرفر صور المزوّد مش بيرد، الصورة بتتجاب عن طريق wsrv.nl: خدمة مجانية بتجيب الصورة وتصغّرها وتخزّنها. بيوصلها لينك الصورة بس، من غير بيانات حسابك.',
+    startLastNote: 'التطبيق يفتح على آخر حساب وآخر قناة على طول. القائمة تظهر من المحفوظ على الجهاز وتتحدّث لوحدها في الخلفية.',
+    dgNote: 'أرقام من الجهاز نفسه: سرعة فتح القنوات، التقطيع، إعادة الاتصال، الكاش ومدة طلبات السيرفر. مفيهاش لينكات ولا باسوردات ولا MAC.',
+    dgProbeD: T.I18N.ar.dgProbeD.replace(' على الشاشة', ''),
+    scOff: 'لقطات الفيلم في الخلفية عملت مشكلة على الجهاز ده مرتين، فاتحوّلت لصور. تقدر ترجّعها من الإعدادات.',
+    scNone: 'لقطات الفيلم مش بتشتغل على الجهاز ده، فالخلفية بقت صور متحركة. تقدر تجربها تاني من الإعدادات.'
+  }, E = {
+    errParse: 'Unexpected reply from the portal. Check the URL and MAC. If they are right, the server may be blocked on your network: try a VPN.',
+    relayNote: 'No relay is needed on this device: the app sends the MAC itself. It only helps when the server is blocked on your network and you run a relay somewhere else.',
+    perfNote: 'Turns off animations and transitions for instant navigation; recommended on weaker devices.',
+    vpnAbout: 'The easiest way: turn on any VPN app on this device, it covers this app too. Or send the app\'s connections through a relay server that you run on a device/server behind a VPN or in another country.',
+    imgProxyNote: T.I18N.en.imgProxyNote.replace(' the TV,', ','),
+    startLastNote: 'The app opens straight on the last account and its last channel. The list comes from the copy saved on this device and refreshes itself in the background.',
+    dgNote: 'Numbers from this device: channel opening speed, stalls, reconnects, cache and server request times. No links, passwords or MAC are shown.',
+    dgProbeD: T.I18N.en.dgProbeD.replace(' the TV,', ','),
+    scOff: T.I18N.en.scOff.replace('this TV', 'this device'), scNone: T.I18N.en.scNone.replace('this TV', 'this device')
+  }, k;
+  if (window.ANDROID_APP) { A.scenesNote = T.I18N.ar.scenesNote + ' وعلى باقة الموبايل بتظهر صور بس.'; E.scenesNote = T.I18N.en.scenesNote + ' On mobile data there are pictures only.'; }
+  for (k in A) T.I18N.ar[k] = A[k]; for (k in E) T.I18N.en[k] = E[k];
+})();
 
 /* ======================================================================
  * helpers
@@ -328,7 +355,7 @@ function renderHub(pref) {
     hist.forEach(function (e) {
       var pg = e.d ? Math.min(100, Math.round(e.t / e.d * 100)) : 0;
       h += '<div class="cc f" data-act="resume" data-key="' + esc(e.key) + '"><div class="ccimg"><span class="ini">' + esc(e.name.charAt(0)) + '</span>' + T.imgTag(e.poster, 'w342', null, picInfo(e)) +
-        '</div><div class="ccn">' + esc(e.name) + (e.ep ? '<i>' + esc(t('sNum') + e.ep.season + ' ' + t('eNum') + e.ep.num) + '</i>' : '') + '</div><div class="pg"><u style="width:' + pg + '%"></u></div></div>';
+        '</div><div class="ccn" dir="auto">' + esc(e.name) + (e.ep ? '<i>' + esc(t('sNum') + e.ep.season + ' ' + t('eNum') + e.ep.num) + '</i>' : '') + '</div><div class="pg"><u style="width:' + pg + '%"></u></div></div>';
     });
     h += '</div>';
   }
@@ -472,7 +499,7 @@ function cardNode(it) {
   var n = el('div', 'pcw'), ch = it.kind === 'channel', r = Number(it.rating);
   n.innerHTML = '<div class="pc' + (ch ? ' chn' : '') + '"><div class="img"><span class="ini">' + esc(it.name.charAt(0)) + '</span>' + T.imgTag(it.poster, 'w342', null, ch ? null : picInfo(it)) + '</div>' +
     (r > 0 ? '<span class="rt">★ ' + esc(r.toFixed(1)) + '</span>' : '') + (Fav.has(it) ? '<span class="hf">♥</span>' : '') +
-    (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="pn">' + esc(it.name) + '</div>';
+    (it.cont && it.pos ? '<div class="pg"><u style="width:' + Math.round(it.pos * 100) + '%"></u></div>' : '') + '</div><div class="pn" dir="auto">' + esc(it.name) + '</div>';
   return n;
 }
 function layoutRow(i, nd) {
@@ -922,7 +949,7 @@ function renderVod() {
   var c = V.ctx, s = $('#s-vod'), m = vodMeta(), mh = vodMetaHtml(), d = new Date();
   s.innerHTML = '<div class="vcen" id="vcen">❚❚</div><div class="vp">' +
     '<div class="vp-ps"><span class="li">' + esc(c.title.charAt(0)) + '</span>' + T.imgTag(m.poster, 'w342', null, picInfo(c.item, V.info)) + '</div>' +
-    '<div class="vp-main"><div class="vp-t">' + esc(c.title) + '</div>' + (c.sub ? '<div class="vp-sub">' + esc(c.sub) + '</div>' : '') +
+    '<div class="vp-main"><div class="vp-t" dir="auto">' + esc(c.title) + '</div>' + (c.sub ? '<div class="vp-sub">' + esc(c.sub) + '</div>' : '') +
     '<div class="vp-meta" id="vmeta">' + mh.chips + '</div><div class="vp-plot" id="vplot">' + esc(mh.plot) + '</div>' +
     '<div class="vbar"><u id="vfill"></u><i id="vknob"></i></div>' +
     '<div class="vtimes"><span id="vcur">0:00</span><span class="vrem" id="vrem"></span><span id="vtot">0:00</span></div></div>' +

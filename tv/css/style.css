@@ -76,7 +76,7 @@ html.tv:not(.h5) #vid{display:none}
 .card .mc{font-size:19px;color:#6d768a;direction:ltr;text-align:right;margin-top:2px;letter-spacing:1px}
 .card.add{border:3px dashed rgba(255,255,255,.22);background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column}
 .card.add .plus{width:96px;height:96px;border-radius:50%;background:var(--panel2);font-size:64px;line-height:88px;text-align:center;color:var(--a1);margin-bottom:16px}
-.card.add .tx{font-size:28px;color:var(--dim)}
+.card.add .tx{font-size:28px;color:var(--dim);text-align:center;padding:0 14px}
 
 /* ---------- form ---------- */
 #s-form .panel{position:absolute;left:300px;right:300px;top:90px;border-radius:32px;padding:44px 52px 40px;
@@ -263,6 +263,7 @@ html.tv:not(.h5) #vid{display:none}
 .pc .rt{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.68);padding:2px 10px;border-radius:10px;font-size:19px;color:#ffd166}
 .pc .hf{position:absolute;top:6px;right:10px;color:#ff5d8f;font-size:30px;text-shadow:0 2px 8px rgba(0,0,0,.85)}
 .pn{margin-top:12px;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:200px}
+html[dir=rtl] .pn,html[dir=rtl] .ccn,html[dir=rtl] .vp-t{text-align:right}html[dir=ltr] .pn,html[dir=ltr] .ccn,html[dir=ltr] .vp-t{text-align:left}      /* these names have dir=auto: a long one is cut at its end */
 .pcw.focus .pn{color:var(--a1)}
 .skrow{position:absolute;left:0;right:0;top:56px;display:none;direction:rtl;white-space:nowrap}
 .skrow i{display:inline-block;width:200px;height:300px;margin-left:24px;border-radius:16px;background:linear-gradient(110deg,rgba(255,255,255,.05) 30%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 70%);background-size:200% 100%;animation:shim 1.3s linear infinite}

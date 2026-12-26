@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-25 · version 3.11.2
+Last update: 2026-12-26 · version 3.11.3
 
 ## Decision (2026-12-07)
 
@@ -23,8 +23,37 @@ XMLTV) is isolated enough to port.
 | 8-10 | Android / Tizen / Windows apps | existing apps updated; Windows installer added |
 | 11 | Players | AVPlay lifecycle work (3.7.0), ExoPlayer/libVLC, VLC/ffmpeg |
 | 12 | UI and navigation | connection manager on the accounts screen; remote navigation re-tested |
-| 13 | Tests and optimisation | simulated (see Documentation/TESTING.md); real-device checks are the owner's |
-| 14 | Packages and documentation | 3.8.0 wgt, APK, Windows zip + installer, this documentation |
+| 13 | Tests and optimisation | TV: simulated; Android and Windows: run on emulators and a real Windows by CI (3.11.3, see Documentation/TESTING.md); the owner's own devices are his |
+| 14 | Packages and documentation | 3.11.3 wgt, signed APK, Windows zip + installer, this documentation |
+
+## Done in 3.11.3 (2026-12-26)
+
+- "Now apply everything of the latest version to the Android and the PC version" (the owner; the last APK and PC package he had were 3.8.0).
+  The shared code was in both already. What was missing: an APK that can be installed next to or over an older one, and a look at both on their own
+  systems. Both now ran on GitHub's machines for the first time: Android 14 (a phone, by touch) and Android 9 (a TV box, by remote) in
+  emulators, and a real Windows, each with a test server that sends real live channels (HD, 4K, 4:3) and films, with pictures of the
+  screen in every look. What that showed is fixed:
+  - Android: "Restore a backup" brought the data back but the app did not start again with it. A WebView without a WebViewClient refuses the
+    page's own reload. It has one now, which lets only the app's own pages in, and starts the screen again when a weak box ends the page.
+  - Android with a remote: the phone layout (round buttons, larger phone texts, no key hints) also showed on TV boxes that claim to have a
+    touch screen. Now the hand used last decides: an arrow key gives the TV layout, a finger the phone layout. The remote's Menu key opens the
+    playback options (most box remotes have no yellow key), and the first press after the start is no longer lost.
+  - Android, original look: Android's own Arabic letters stand in lines 1.7 times their size, so in the channel list a programme ran into the next
+    channel's name, on phones and on boxes. It uses Almarai now (already in the package), with a compact line height. Black instead of dark blue
+    beside a picture that does not fill the screen.
+  - Android and Windows: texts that speak of the Samsung TV say what is true for them. Names under the phone's posters no longer touch the picture.
+  - Windows: the app's own server took 5 waiting connections, and Windows refuses the sixth, so a page could start without one of its files.
+    It takes 128. The small picture has the round corners of Glass and leaves the small signs under it free.
+- Android signing: every APK up to 3.8.0 had a throw-away key, and Android lets no other APK replace such an app. The new app has its own id
+  (`com.abdo.stalkertv3`, "Stalker TV 3") and one fixed key, so it installs beside the old one and nothing is lost; from here on versions install over it.
+  It is a release build (not debuggable). Steps in Documentation/MIGRATION.md.
+- A new install shows "Restore a backup" beside "Add account" on its first screen (Android, Windows).
+- Film scenes behind a title's page are the default on Android and Windows too; on mobile data Android shows the pictures.
+- Found on the Android 9 box, whose browser engine is the TV's (Chromium 69), and fixed on the TV too: in the new looks a name inside a sentence of the
+  home screen was written backwards ("DH" for HD, "vtpix" for xiptv). The isolation marks used there (U+2068) are unknown to that engine; embedding marks are not.
+- Also on the TV: a long Latin name in the Arabic interface was cut at its beginning (info bar and film bar, favourites, "continue watching"), now at its end;
+  the Save button of forms in Silk was stretched; "Add account" was hard to read when chosen in Glass, Marble and Silk.
+- CI: without the `STK_KEY_PASS` secret the APK is built unsigned (branch `apk-unsigned`) instead of failing, and is signed with the same key outside GitHub.
 
 ## Done in 3.11.2 (2026-12-25)
 
@@ -247,6 +276,6 @@ XMLTV) is isolated enough to port.
 - Platform-specific layouts (a desktop layout for mouse/keyboard, a phone layout beyond the current touch support).
 - Custom channel order, playlist editing inside the app (today: edit the account, refresh).
 - Secure storage of credentials at rest (Android Keystore / Windows DPAPI; Tizen web apps have no keystore).
-- Android: a non-debuggable release build (CI already signs the debug build with the fixed key).
+- Windows: mouse support (today: keyboard only).
 - `#EXTVLCOPT` / `#KODIPROP` headers (user-agent, referrer, DRM) are ignored; AVPlay has no per-stream header API we rely on.
 - Real-device verification of everything marked "simulated" in Documentation/TESTING.md.

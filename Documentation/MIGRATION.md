@@ -14,7 +14,7 @@
 | Posters found by title | IndexedDB `stalkertv` (`posters`) | yes (looked up again if missing) | no (cache) |
 | Picture servers that do not answer / need more time | `imgSlow`, `imgVia` | yes (7 days) | no (belong to this device) |
 | How the moving background behaves on this device | `scRun`, `scBad`, `scNo`, `scTry`, `scW` | yes | no (belong to this device) |
-| How the small picture is placed on this TV | `smH`, `smU` | yes | no (belong to this device) |
+| How the small picture, and 4K in full screen, is placed on this TV; finger or remote (Android) | `smH`, `smU`, `fuU`; `finger` | yes | no (belong to this device) |
 | M3U playlist chosen as a file | IndexedDB `m3ufile:<account>` | yes | no (choose the file again on a new device) |
 | Phone-mailbox key, crash notes, run state | `ghKey`, `crash`, `lastErr`, `run` | yes | no (belong to this device) |
 
@@ -23,12 +23,18 @@
 - **TV**: install the new `.wgt` over the old one, signed with the same certificate (Apps2Samsung: the same certificate
   profile as last time). Never uninstall first: uninstalling deletes the app's data. The app id has never changed.
   If the installer reports *author certificate not match*, stop: the old app was signed with another certificate.
-- **Android**: up to 3.8.0 every CI build was signed with its own throw-away debug key, so Android refused to install a
-  new APK over the old app, and uninstalling first deletes its data. From now on CI signs every APK with one fixed key
-  (`app/signing/stalkertv.p12.enc`, unlocked by the `STK_KEY_PASS` repository secret; the `signer.txt` next to the APK on
-  the `apk-build` branch shows SHA-256 `64:F0:18:DC:…:A3:3B`), so later versions install over it and keep the data.
-  Moving to it happens once: write down your accounts (Edit on each card shows them), uninstall the old app, install the
-  new APK, add the accounts again. Before any later update a backup (Settings → Backup) is enough.
+- **Android**: up to 3.8.0 every APK was signed with its own throw-away key, so Android refuses to install any other APK over
+  it, and uninstalling first deletes its data. From 3.11.3 on the app has an id of its own (`com.abdo.stalkertv3`, "Stalker TV 3")
+  and one fixed key (SHA-256 `64:F0:18:DC:…:A3:3B`), so it installs **beside** the old app and later versions install over it.
+  Moving to it happens once, and nothing is lost on the way:
+  1. install the new APK; the old app stays as it is;
+  2. old app (3.8.0): Settings → Backup → Save a backup, in a folder you choose (Downloads). Older versions have no backup: open
+     Edit on each account to see its data;
+  3. new app: "Restore a backup" on its first screen (it is there while no account is added; later it is under accounts screen → ⚙ and
+     Settings → Backup), and choose that file;
+  4. when the accounts are there, uninstall the old app.
+  The key is `app/signing/stalkertv.p12.enc`, unlocked by the `STK_KEY_PASS` repository secret. Without the secret GitHub builds the APK
+  unsigned (branch `apk-unsigned`), and it is signed with the same key elsewhere; the signed one is on the `apk-build` branch.
 - **Windows**: your data is the `profile` folder next to `StalkerTV.exe`. Unpacking a new zip over the old folder keeps
   it, and so does installing a new version with the installer over an earlier install.
   Moving from the zip folder to the installer (installed to `%LOCALAPPDATA%\Programs\StalkerTV`): from 3.8.0 on, save a
@@ -36,7 +42,7 @@
   the app, install, then copy the old `profile` folder into the install folder before the first start.
   The installer is not code-signed, so Windows SmartScreen may warn: *More info → Run anyway*.
 
-The data format did not change in 3.7.0 / 3.8.0 (only keys were added), so no migration step runs.
+The data format has not changed since 3.7.0 (only keys were added), so no migration step runs.
 
 ## Backup and restore
 

@@ -38,10 +38,11 @@ headers and DRM in playlists are ignored; codecs depend on the TV model, not on 
 |---|---|
 | minSdk / targetSdk | 21 (Android 5.0) / 34 |
 | Players | AndroidX Media3 ExoPlayer 1.4.1 (+HLS), libVLC 3.6.0; switchable in Settings |
-| Input | touch (phones/tablets), D-pad (Android TV, boxes) |
+| Input | touch (phones/tablets) or a remote (Android TV, boxes): the one used last decides the layout; the remote's Menu key opens the playback options |
 | Files | system document picker (no storage permission); boxes without a picker: backups go to the app folder, M3U files cannot be picked |
-| Signing | one fixed key from 3.8.0 on (CI secret `STK_KEY_PASS`); earlier CI builds each had a different debug key |
-| Status | owner-used up to 3.6.x; 3.8.0 build only (CI) |
+| App id | `com.abdo.stalkertv3` from 3.11.3 on (installs beside the older `com.abdo.stalkertv`) |
+| Signing | one fixed key from 3.11.3 on; every earlier APK had a different throw-away key |
+| Status | owner-used up to 3.6.x; 3.11.3 used on Android 14 (phone) and Android 9 (box) in Google's emulator with both players, not on real hardware |
 
 ## Windows
 
@@ -51,4 +52,4 @@ headers and DRM in playlists are ignored; codecs depend on the TV model, not on 
 | Players | VLC inside the window (bundled portable VLC) or ffmpeg |
 | Install | `StalkerTV-PC-Setup.exe` (per user, no admin) or the portable zip |
 | Data | app window: `profile` folder next to the exe; browser mode: your browser's storage for `http://127.0.0.1:8765` |
-| Status | CI self-test plays a file through VLC from the source and from the exe; the app UI is simulated |
+| Status | 3.11.3 used on a real Windows by CI (VLC and ffmpeg, all looks); every build also runs a self-test that plays a file through VLC |

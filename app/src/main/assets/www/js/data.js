@@ -245,7 +245,7 @@ T.M3U = M3U; T.parseM3U = parseM3U; T.Files = Files; T.fmt = fmt;
 /* ======================================================================
  * backup / restore
  * ==================================================================== */
-var SKIP = /^(run|crash|lastErr|liveChk_|h5fail_|osTok|osCache|__seeded|ghKey|restored|imgSlow|imgVia|imgLate|scRun|scBad|scNo|scTry|scW|smH|smU|new_)/;
+var SKIP = /^(run|crash|lastErr|liveChk_|h5fail_|osTok|osCache|__seeded|ghKey|restored|imgSlow|imgVia|imgLate|scRun|scBad|scNo|scTry|scW|smH|smU|fuU|finger|new_)/;
 function backupData() {
   var d = {}, i, k;
   for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && !SKIP.test(k)) d[k] = localStorage.getItem(k); }
@@ -364,6 +364,7 @@ T.qrbkAct = function (act) {
 };
 T.Backup = { exportFile: exportBackup, importFile: importBackup, make: makeBackup, read: readBackup, apply: applyBackup, data: backupData };
 
+if (S.screen === 'accounts' && !S.accounts.length && Files.canSave()) T.showAccounts();      // again, now with "restore a backup"
 /* a restore reloads the app; say what came back */
 (function () { var n = Store.get('restored', null); if (n != null) { Store.set('restored', null); setTimeout(function () { toast('✓ ' + fmt(t('bkDone'), n), 4500); }, 900); } })();
 })();

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies the shared app code from tv/ to the Android and PC versions (they run the very same files).
-# Platform-only files (android-shim.js, android-post.js, touch.js, pc-pre.js, pc-post.js, index.html) are not touched.
+# Platform-only files (android-shim.js, android-post.js, touch.js, fonts-android/, pc-pre.js, pc-post.js, index.html) are not touched.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 for f in app qr subs media extras osubs epg data posters scenes skins; do

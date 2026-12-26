@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 FROZEN = getattr(sys, 'frozen', False)          # True when packed as StalkerTV.exe (PyInstaller)
 HERE = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(getattr(sys, '_MEIPASS', HERE), 'app') if FROZEN else os.path.join(HERE, 'app')
-VERSION = '3.11.2-pc'
+VERSION = '3.11.3-pc'
 if sys.stdout is None or sys.stderr is None:    # windowless exe (no console): keep prints from crashing, log to a file instead
     try:
         _lf = open(os.path.join(HERE, 'StalkerTV.log'), 'w', encoding='utf-8', buffering=1)
@@ -651,13 +651,36 @@ def emb_aspect(force=False):
         log('aspect:', e)
 
 
-def emb_bounds(x, y, w, h, vis):
-    EMB['last'] = {'x': x, 'y': y, 'w': w, 'h': h, 'v': bool(vis)}
+def emb_round(pn, w, h, rad):
+    """round corners of the picture (the Glass look): the panel is cut to that shape, VLC's window inside it too"""
+    if (w, h, rad) == EMB.get('round') or (not rad and not EMB.get('round')):
+        return
+    EMB['round'] = (w, h, rad) if rad else None
+    if not rad:
+        pn.Region = None
+        return
+    from System.Drawing import Region
+    from System.Drawing.Drawing2D import GraphicsPath
+    p, d = GraphicsPath(), 2 * rad
+    p.AddArc(0, 0, d, d, 180, 90)
+    p.AddArc(w - d, 0, d, d, 270, 90)
+    p.AddArc(w - d, h - d, d, d, 0, 90)
+    p.AddArc(0, h - d, d, d, 90, 90)
+    p.CloseFigure()
+    pn.Region = Region(p)
+
+
+def emb_bounds(x, y, w, h, vis, rad=0):
+    EMB['last'] = {'x': x, 'y': y, 'w': w, 'h': h, 'v': bool(vis), 'r': rad}
     pn = EMB.get('panel')
     if pn is not None:
         def f():
             if vis:
                 pn.SetBounds(int(x), int(y), max(2, int(w)), max(2, int(h)))
+                try:
+                    emb_round(pn, max(2, int(w)), max(2, int(h)), int(rad))
+                except Exception as e:
+                    log('round corners:', e)
                 if not pn.Visible:
                     pn.Visible = True
                 pn.BringToFront()
@@ -907,7 +930,7 @@ class H(BaseHTTPRequestHandler):
                         return 0
                 if MODE['cur'] == 'emb' or (q.get('v') or ['0'])[0] == '0':
                     try:
-                        emb_bounds(num('x'), num('y'), num('w'), num('h'), (q.get('v') or ['0'])[0] == '1' and EMB['on'])
+                        emb_bounds(num('x'), num('y'), num('w'), num('h'), (q.get('v') or ['0'])[0] == '1' and EMB['on'], num('r'))
                     except Exception as e:
                         log('rect:', e)
                 return self.send_json({'ok': True})
@@ -1224,6 +1247,13 @@ class H(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
 
+class Server(ThreadingHTTPServer):
+    """The page asks for its scripts, styles, fonts and pictures all at once. Python keeps only 5 calls waiting, and Windows refuses the rest
+    ("connection refused"): now and then a script or a font was missing after a start."""
+    daemon_threads = True
+    request_queue_size = 128
+
+
 def browser_cmd(url):
     if '--app' not in sys.argv:        # default: your normal browser tab (accounts and settings live in that browser)
         return None
@@ -1318,6 +1348,11 @@ def run_window(url):
         return False
     os.environ.setdefault('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', '--autoplay-policy=no-user-gesture-required')
     os.environ.setdefault('PYWEBVIEW_GUI', 'edgechromium')      # the WinForms window: VLC draws into a panel inside it
+    if (os.environ.get('PC_DEBUG_PORT') or '').isdigit():       # test switch: lets the test script look into the page
+        try:
+            webview.settings['REMOTE_DEBUGGING_PORT'] = int(os.environ['PC_DEBUG_PORT'])
+        except Exception as e:
+            log('debug port: %s' % e)
     try:
         class _Api(object):
             # NOTE: no attribute here may hold the window object: pywebview walks the attributes of the js_api
@@ -1472,7 +1507,7 @@ def main():
         ensure_ffmpeg()
     url = 'http://127.0.0.1:%d/' % PORT
     try:
-        srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
+        srv = Server(('127.0.0.1', PORT), H)
     except OSError:
         try:
             urllib.request.urlopen(url + '__info', timeout=2).read()
@@ -1484,7 +1519,6 @@ def main():
         except Exception:
             log('Port %d is busy. Use:  python StalkerTV.py --port 8766' % PORT)
             return 1
-    srv.daemon_threads = True
     log('Stalker TV %s' % VERSION)
     log('  address : ' + url)
     log('  vlc     : ' + (VLC or 'not found') + (' (shipped with the app)' if VLC_BUNDLED else ''))

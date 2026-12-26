@@ -8,12 +8,13 @@
  *     3 films that did not start, one slow stop, or one title the server refused to play right after its scenes (twice: for good on
  *     that account). If the app died, or stopping a film froze it, twice while scenes were on, or none of the first 6 films played on
  *     this TV, the setting itself changes to pictures and a message says so.
- * Setting Prefs.scenes: 'video' (the Samsung TV's default), 'pics' (the other versions' default) or 'off' (the still picture). */
+ * On a phone's mobile data there are pictures only: 40 s of a film are too much of a data plan.
+ * Setting Prefs.scenes: 'video' (the default), 'pics' or 'off' (the still picture). */
 (function () {
 'use strict';
 var T = window.__tv, Store = T.Store, Prefs = T.Prefs, S = T.S, Player = T.Player, Diag = T.Diag;
-var MODES = ['video', 'pics', 'off'], TV = !!(T.hasAV && !webapis.avplay.__info);     // the Android and PC versions bring their own AVPlay stand-in
-if (MODES.indexOf(Prefs.scenes) < 0) Prefs.scenes = TV ? 'video' : 'pics';
+var MODES = ['video', 'pics', 'off'];
+if (MODES.indexOf(Prefs.scenes) < 0) Prefs.scenes = 'video';
 var K = { idle: 1500, show: 10000, total: 40000, start: 15000, jump: 9000, fade: 900, gap: 400, pic: 7000, pics: 8 };   // ms (pics: how many at most)
 var AT_FILM = [0.06, 0.14, 0.22, 0.3], AT_EP = [0.15, 0.35, 0.5, 0.65];                 // where the scenes are taken: a film's end is never shown
 var N = Diag.scenes = { ok: 0, bad: 0, n: 0, first: 0, stop: 0, why: '' };             // films that played / did not, scenes, ms to the first picture, slowest stop
@@ -108,7 +109,8 @@ function no(add) {
 function blame() { if (C.off !== 'refused') { C.off = N.why = 'refused'; no(true); } }
 /* '' or the reason why no film is opened for this page */
 function blocked() {
-  var it = C.it, inf = C.inf, p = S.portal, q = C.slots;
+  var it = C.it, inf = C.inf, p = S.portal, q = C.slots, net = window.ANDROID_APP && navigator.connection;
+  if (net && (net.type === 'cellular' || net.saveData)) return Promise.resolve('mobile data');
   if (C.off || no()) return Promise.resolve(C.off || 'refused');
   if (/\b(?:4k|uhd|2160p?|hdr)\b/i.test(it.name) || inf.vw >= 2560 || inf.kbps > 16000) return Promise.resolve('4K');
   if (it.kind === 'series' && !firstEp()) return Promise.resolve('no episode');
