@@ -1,0 +1,27 @@
+[0.2] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[0.2] ok: the app is up after 3 ms
+[0.2] host 5090860 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2412 grep -m2 qemu
+[2.7] ok: the app is up after 3 ms
+[5.6] shot b-norot-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[5.6] host 5091620 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2432 grep -m2 qemu
+[6.6] 0 host 5091672 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2436 grep -m2 qemu
+[7.7] 1 host 5091976 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2400 grep -m2 qemu
+[27.7] eval failed window.__stalker.S.screen+" "+document.querySelectorAll("#s-hub img").length no answer: Runtime.evaluate
+[27.7] page null
+[28.7] 2 host 5198824 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2396 grep -m2 qemu
+[29.7] 3 host 5198824 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2404 grep -m2 qemu
+[30.7] 4 host 5198824 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2392 grep -m2 qemu
+[31.7] 5 host 5198824 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2396 grep -m2 qemu
+[51.7] eval failed window.__stalker.S.screen+" "+document.querySelectorAll("#s-hub img").length no answer: Runtime.evaluate
+[51.7] page null
+[52.7] 6 host 5199288 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2400 grep -m2 qemu
+[53.7] 7 host 5199288 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2420 grep -m2 qemu
+[54.7] 8 host 5199288 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2420 grep -m2 qemu
+[55.8] 9 host 2444 grep -m2 qemu 2008 /bin/sh -c ps -eo rss,args --sort=-rss | grep -m2 qemu
+[56.8] 10 host 2416 grep -m2 qemu 2012 /bin/sh -c ps -eo rss,args --sort=-rss | grep -m2 qemu
+[57.8] 11 host 2404 grep -m2 qemu 2008 /bin/sh -c ps -eo rss,args --sort=-rss | grep -m2 qemu
+[57.8] no picture b-norot-hub Command failed: adb exec-out screencap -p
+error: device 'emulator-5554' not found
+
+[77.8] === DEAD norot the page does not answer; in front: ERR Command failed: adb shell dumpsys window | grep -m1 mCurrentFocus
+adb: device 'emulator-5554' not found host 2392 grep -m2 qemu 2008 /bin/sh -c ps -eo rss,args --sort=-rss | grep -m2 qemu
