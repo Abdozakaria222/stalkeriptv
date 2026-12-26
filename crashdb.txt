@@ -1,0 +1,29 @@
+/tmp/android-runner/emu-crash-37.3.10.db:
+total 28
+drwx------ 6 runner runner 4096 Dec 26 02:04 .
+drwxr--r-- 4 runner runner 4096 Dec 26 02:04 ..
+drwx------ 2 runner runner 4096 Dec 26 02:04 attachments
+drwx------ 2 runner runner 4096 Dec 26 02:04 completed
+drwx------ 2 runner runner 4096 Dec 26 02:04 new
+drwx------ 2 runner runner 4096 Dec 26 02:04 pending
+-rw------- 1 runner runner   40 Dec 26 02:04 settings.dat
+
+/tmp/android-runner/emu-crash-37.3.10.db/attachments:
+total 8
+drwx------ 2 runner runner 4096 Dec 26 02:04 .
+drwx------ 6 runner runner 4096 Dec 26 02:04 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/completed:
+total 8
+drwx------ 2 runner runner 4096 Dec 26 02:04 .
+drwx------ 6 runner runner 4096 Dec 26 02:04 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/new:
+total 8
+drwx------ 2 runner runner 4096 Dec 26 02:04 .
+drwx------ 6 runner runner 4096 Dec 26 02:04 ..
+
+/tmp/android-runner/emu-crash-37.3.10.db/pending:
+total 8
+drwx------ 2 runner runner 4096 Dec 26 02:04 .
+drwx------ 6 runner runner 4096 Dec 26 02:04 ..

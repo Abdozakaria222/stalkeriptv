@@ -1,0 +1,461 @@
+12-26 02:06:13.234 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.234 I/NamespaceManager( 5381): Package com.google.android.bt name not found! Using module version.
+12-26 02:06:13.234 I/NamespaceManager( 5381): Package com.google.android.nfcservices name not found! Using module version.
+12-26 02:06:13.234 I/NamespaceManager( 5381): Package com.google.android.webapp name not found! Using module version.
+12-26 02:06:13.235 I/NamespaceManager( 5381): Package com.google.android.telephonycore name not found! Using module version.
+12-26 02:06:13.235 E/TaskPersister(  547): File error accessing recents directory (directory doesn't exist?).
+12-26 02:06:13.235 I/NamespaceManager( 5381): Package com.google.android.uprobestats name not found! Using module version.
+12-26 02:06:13.237 D/nativeloader( 6139): Configuring clns-7 for other apk /data/app/~~ENt4fo9yeOY3sJJYTG_2fw==/com.google.android.webview-tqIlOWaeU_c_PfyuB3n38w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~ENt4fo9yeOY3sJJYTG_2fw==/com.google.android.webview-tqIlOWaeU_c_PfyuB3n38w==/lib/x86_64:/data/app/~~ENt4fo9yeOY3sJJYTG_2fw==/com.google.android.webview-tqIlOWaeU_c_PfyuB3n38w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~ze-T_FYggM-p-2b2O2kzcw==/com.google.android.trichromelibrary_567263637-GInWhVXfjvs6BwcxcK6jlg==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 02:06:13.237 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.246 V/GraphicsEnvironment( 6139): Currently set values for:
+12-26 02:06:13.246 V/GraphicsEnvironment( 6139):   angle_gl_driver_selection_pkgs=[]
+12-26 02:06:13.246 V/GraphicsEnvironment( 6139):   angle_gl_driver_selection_values=[]
+12-26 02:06:13.253 W/cr_media( 6046): BLUETOOTH_CONNECT permission is missing.
+12-26 02:06:13.255 W/cr_media( 6046): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-26 02:06:13.261 V/GraphicsEnvironment( 6139): ANGLE GameManagerService for com.google.android.webview: false
+12-26 02:06:13.261 V/GraphicsEnvironment( 6139): com.google.android.webview is not listed in per-application setting
+12-26 02:06:13.261 V/GraphicsEnvironment( 6139): Neither updatable production driver nor prerelease driver is supported.
+12-26 02:06:13.261 I/NamespaceManager( 5381): Package com.android.refreshratecontrol name not found! Using module version.
+12-26 02:06:13.263 I/NamespaceManager( 5381): Package com.google.oslo name not found! Using module version.
+12-26 02:06:13.263 I/NamespaceManager( 5381): Package com.android.media name not found! Using module version.
+12-26 02:06:13.263 I/NamespaceManager( 5381): Package com.android.media.swcodec name not found! Using module version.
+12-26 02:06:13.263 I/NamespaceManager( 5381): Package com.android.neuralnetworks name not found! Using module version.
+12-26 02:06:13.264 I/NamespaceManager( 5381): Package com.android.media name not found! Using module version.
+12-26 02:06:13.264 I/NamespaceManager( 5381): Package 1 name not found! Using module version.
+12-26 02:06:13.264 I/NamespaceManager( 5381): Package rkpd name not found! Using module version.
+12-26 02:06:13.264 I/NamespaceManager( 5381): Package android.companion name not found! Using module version.
+12-26 02:06:13.264 I/NamespaceManager( 5381): Package com.google.android.aicore name not found! Using module version.
+12-26 02:06:13.266 I/NamespaceManager( 5381): Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 02:06:13.266 I/NamespaceManager( 5381): Package com.google.android.audioproxy name not found! Using module version.
+12-26 02:06:13.266 I/NamespaceManager( 5381): Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 02:06:13.267 I/NamespaceManager( 5381): Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 02:06:13.269 D/CompatibilityChangeReporter( 6046): Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.crashrecovery name not found! Using module version.
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.270 W/OpenGLRenderer( 6046): Unknown dataspace 0
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.bt name not found! Using module version.
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.nfcservices name not found! Using module version.
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.webapp name not found! Using module version.
+12-26 02:06:13.270 I/NamespaceManager( 5381): Package com.google.android.telephonycore name not found! Using module version.
+12-26 02:06:13.271 I/NamespaceManager( 5381): Package com.google.android.uprobestats name not found! Using module version.
+12-26 02:06:13.271 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.273 W/WindowManager(  547): Failed looking up window session=Session{7f0084e 6046:u0a10192} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.updateRequestedVisibleTypes:690 android.view.IWindowSession$Stub.onTransact:1034 
+12-26 02:06:13.274 I/LoadedApk( 6139): No resource references to update in package com.google.android.trichromelibrary
+12-26 02:06:13.277 I/cr_LibraryLoader( 6100): Successfully loaded native library
+12-26 02:06:13.277 I/NamespaceManager( 5381): Package com.android.refreshratecontrol name not found! Using module version.
+12-26 02:06:13.277 I/NamespaceManager( 5381): Package com.google.oslo name not found! Using module version.
+12-26 02:06:13.277 I/NamespaceManager( 5381): Package com.android.media name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package com.android.media.swcodec name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package com.android.neuralnetworks name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package com.android.media name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package 1 name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package rkpd name not found! Using module version.
+12-26 02:06:13.278 I/NamespaceManager( 5381): Package android.companion name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.aicore name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.apps.agentunderstander name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.audioproxy name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.apps.pixel.psi name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.apps.safetycore name not found! Using module version.
+12-26 02:06:13.279 I/NamespaceManager( 5381): Package com.google.android.crashrecovery name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.bt name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.nfcservices name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.webapp name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.telephonycore name not found! Using module version.
+12-26 02:06:13.280 I/NamespaceManager( 5381): Package com.google.android.uprobestats name not found! Using module version.
+12-26 02:06:13.281 I/NamespaceManager( 5381): Package com.google.android.profiling name not found! Using module version.
+12-26 02:06:13.309 I/cr_VariationsUtils( 3429): Throttling seed download job
+12-26 02:06:13.309 I/cr_VariationsUtils( 3429): Writing new seed to app's data directory
+12-26 02:06:13.310 I/cr_CachingUmaRecorder( 6100): Flushed 2 samples from 2 histograms.
+12-26 02:06:13.312 I/cr_WebViewApkApp( 6139): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
+12-26 02:06:13.318 D/CompatibilityChangeReporter( 6046): Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-26 02:06:13.326 I/ActivityManager(  547): Flag disabled. Ignoring finishAttachApplication from uid: 10134. pid: 6139
+12-26 02:06:13.333 W/SystemServiceRegistry( 6100): No service published for: uimode
+12-26 02:06:13.368 I/cr_LibraryLoader( 6139): Successfully loaded native library
+12-26 02:06:13.373 D/CompatibilityChangeReporter( 6046): Compat change id reported: 193247900; UID 10192; state: ENABLED
+12-26 02:06:13.378 D/CoreBackPreview(  547): Window{7e94f05 u0 com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7e83c57, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:13.395 I/resolv  (  355): GetAddrInfoHandler::run: {101 101 101 983141 10134 0}
+12-26 02:06:13.396 I/resolv  (  355): res_nmkquery: (QUERY, IN, AAAA)
+12-26 02:06:13.396 I/resolv  (  355): res_nmkquery: (QUERY, IN, A)
+12-26 02:06:13.408 I/resolv  (  355): res_nsend: used send_dg 151 terrno: 0
+12-26 02:06:13.408 I/resolv  (  355): doQuery: rcode=0, ancount=4, return value=151
+12-26 02:06:13.408 I/resolv  (  355): res_nsend: used send_dg 135 terrno: 0
+12-26 02:06:13.408 I/resolv  (  355): doQuery: rcode=0, ancount=6, return value=135
+12-26 02:06:13.409 D/TrafficStats( 6139): tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:13.420 I/BpBinder(  421): onLastStrongRef automatically unlinking death recipients: 
+12-26 02:06:13.424 W/ServiceManagerCppClient(  421): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:13.424 D/PermissionCache(  421): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (726 us)
+12-26 02:06:13.425 W/ServiceManagerCppClient(  421): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 02:06:13.425 D/PermissionCache(  421): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (718 us)
+12-26 02:06:13.428 W/ServiceManagerCppClient(  421): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=6046
+12-26 02:06:13.428 D/PermissionCache(  421): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (2888 us)
+12-26 02:06:13.444 W/ServiceManagerCppClient(  421): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:13.444 D/PermissionCache(  421): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (18926 us)
+12-26 02:06:13.450 W/OpenGLRenderer( 6046): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 02:06:13.708 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-26 02:06:13.527 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 02:06:13.528 I/Gralloc4( 6046): mapper 4.x is not supported
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): IOException during downloadToFile.
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-26 02:06:13.598 W/cr_AWNetworkFetcherTask( 6139): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 02:06:13.598 I/resolv  (  355): GetAddrInfoHandler::run: {101 101 101 983141 10134 0}
+12-26 02:06:13.602 I/resolv  (  355): res_nmkquery: (QUERY, IN, AAAA)
+12-26 02:06:13.602 I/resolv  (  355): res_nmkquery: (QUERY, IN, A)
+12-26 02:06:13.615 I/resolv  (  355): res_nsend: used send_dg 64 terrno: 0
+12-26 02:06:13.615 I/resolv  (  355): doQuery: rcode=0, ancount=1, return value=64
+12-26 02:06:13.616 I/resolv  (  355): res_nsend: used send_dg 52 terrno: 0
+12-26 02:06:13.619 I/resolv  (  355): doQuery: rcode=0, ancount=1, return value=52
+12-26 02:06:13.620 D/TrafficStats( 6139): tagSocket(87) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:13.689 W/ProcessStats(  547): Tracking association SourceState{da6777d android.process.acore/10084 BFgs #11637} whose proc state 4 is better than process ProcessState{3ffbc8b com.google.android.contacts/10156 pkg=com.google.android.contacts} proc state 13 (2669 skipped)
+12-26 02:06:13.711 W/ServiceManagerCppClient(  547): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:13.711 D/PermissionCache(  547): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (116 us)
+12-26 02:06:13.711 W/ServiceManagerCppClient(  547): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 02:06:13.711 D/PermissionCache(  547): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (35 us)
+12-26 02:06:13.711 W/ServiceManagerCppClient(  547): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:13.711 D/PermissionCache(  547): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (20 us)
+12-26 02:06:13.715 W/ziparchive(  547): Unable to open '/data/app/~~tvhC1Fdr8XQ7YV5K-W6_lw==/com.abdo.stalkertv3-Ckl0WIG_g9FNN00PlZCjRw==/base.dm': No such file or directory
+12-26 02:06:13.716 I/ActivityTaskManager(  547): Displayed com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity for user 0: +3s550ms
+12-26 02:06:13.760 W/WindowOnBackDispatcher(  914): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@7d48636
+12-26 02:06:13.760 W/InputManager-JNI(  547): Input channel object 'ef5b102 Splash Screen com.abdo.stalkertv3 (client)' was disposed without first being removed with the input manager!
+12-26 02:06:13.794 W/WindowManager(  547): Failed looking up window session=Session{9a730e3 914:u0a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:944 android.view.IWindowSession$Stub.onTransact:1145 
+12-26 02:06:13.794 I/WindowManager(  547): setOnBackInvokedCallback(): No window state for package:com.android.systemui
+12-26 02:06:13.808 W/ActivityManager(  547): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+12-26 02:06:13.819 I/ActivityThread( 1184): Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
+12-26 02:06:13.820 I/ImeTracker( 1184): com.google.android.apps.nexuslauncher:15e02d9c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:13.823 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:15e02d9c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 02:06:13.830 D/b/254119092( 1184): clearActivity
+12-26 02:06:13.830 D/b/254119092( 1184): mActivity and mContext agree taskbarIsPresent=false
+12-26 02:06:13.835 D/SearchUiPerUserService(  547): Removing callback for session Id=com.google.android.apps.nexuslauncher:d79cb0bf-b4bd-41e6-b691-00452c71a33c,0 and callback=android.os.BinderProxy@2e29fcd
+12-26 02:06:13.836 D/SearchUiPerUserService(  547): Removing all callbacks for session Id=com.google.android.apps.nexuslauncher:d79cb0bf-b4bd-41e6-b691-00452c71a33c,0 and 0 callbacks.
+12-26 02:06:13.838 W/WindowOnBackDispatcher( 1184): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@50214dd
+12-26 02:06:13.841 D/OneSearchSuggestProvider( 1184): Shut down the binder channel
+12-26 02:06:13.841 D/CoreBackPreview(  547): Window{a4561c8 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-26 02:06:13.842 I/IPCThreadState( 1184): oneway function results for code 2 on binder at 0x7bd6c8eb7d20 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 02:06:13.848 W/WindowOnBackDispatcher( 1184): OnBackInvokedCallback is not enabled for the application.
+12-26 02:06:13.848 W/WindowOnBackDispatcher( 1184): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 02:06:13.859 D/CompatibilityChangeReporter(  547): Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-26 02:06:13.859 I/ImeTracker(  547): com.abdo.stalkertv3:277f4507: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 02:06:13.862 I/ImeTracker(  547): com.abdo.stalkertv3:277f4507: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 02:06:13.876 I/GoogleInputMethodService( 1686): GoogleInputMethodService.onFinishInput():3227 
+12-26 02:06:13.884 I/GoogleInputMethodService( 1686): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 02:06:13.884 I/GoogleInputMethodService( 1686): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.abdo.stalkertv3 fieldId=0 fieldName=null extras=null}, false)
+12-26 02:06:13.884 I/GoogleInputMethodService( 1686): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 02:06:13.888 I/GoogleInputMethodService( 1686): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 02:06:13.889 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.889 I/KeyboardModeManager( 1686): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-26 02:06:13.889 I/NormalModeController( 1686): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:13.889 I/KeyboardModeManager( 1686): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 02:06:13.890 I/StyledKeyboardTheme( 1686): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-26 02:06:13.891 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.894 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.895 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.895 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.895 I/GoogleInputMethodService( 1686): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-26 02:06:13.904 I/GoogleInputMethodService( 1686): GoogleInputMethodService.onCreateInputView():1768 onCreateInputView()
+12-26 02:06:13.907 I/KeyboardViewUtil( 1686): KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 02:06:13.913 I/DeviceModeUtil( 1686): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:13.913 I/KeyboardModeManager( 1686): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-26 02:06:13.913 I/AndroidIME( 1686): KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():357 Set background frame visibility. old:8, new:8
+12-26 02:06:13.913 I/NormalModeController( 1686): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:13.913 I/NormalModeController( 1686): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:13.913 I/KeyboardModeManager( 1686): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 02:06:13.928 I/netd    (  355): tetherGetStats() -> {[]} <0.39ms>
+12-26 02:06:13.946 I/FontLog ( 5381): Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-26 02:06:13.954 I/netd    (  355): bandwidthSetGlobalAlert(2097152) <0.17ms>
+12-26 02:06:13.957 I/FontLog ( 5381): Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-26 02:06:13.957 I/FontLog ( 5381): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:13.961 I/FontLog ( 5381): Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:13.964 I/FontLog ( 5381): Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:13.978 I/FontLog ( 5381): Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-26 02:06:13.979 I/putmethod.latin( 1686): JIT allocated 106KB for compiled code of boolean drz.a(ikb, java.lang.Object[])
+12-26 02:06:13.979 I/putmethod.latin( 1686): Compiler allocated 5216KB to compile boolean drz.a(ikb, java.lang.Object[])
+12-26 02:06:13.985 I/FontLog ( 5381): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:13.985 I/FontLog ( 5381): Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:13.987 I/FontLog ( 5381): Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:13.999 I/AiAiSuggestUi( 1184): Connecting to system intelligence module.
+12-26 02:06:14.000 I/FontLog ( 5381): Pulling font file for id = 2, cache size = 2 [CONTEXT service_id=132 ]
+12-26 02:06:14.010 I/FontLog ( 5381): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:14.010 I/FontLog ( 5381): Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:14.011 I/FontLog ( 5381): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:14.011 I/FontLog ( 5381): Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:14.020 I/AiAiSuggestUi( 1184): Successfully connected to system intelligence: 
+12-26 02:06:14.026 I/FontLog ( 5381): Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-26 02:06:14.040 I/FontLog ( 5381): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:14.040 I/FontLog ( 5381): Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:14.043 I/FontLog ( 5381): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:14.044 I/FontLog ( 5381): Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:14.046 I/FontLog ( 5381): Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-26 02:06:14.057 D/AutofillManager( 1184): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 02:06:14.064 D/DeviceSearchAlg( 1184): search timeout = %d200
+12-26 02:06:14.069 W/PageIndicator( 1184): Total number of pages invalid: 0. Assuming 1 page.
+12-26 02:06:14.069 W/BcSmartspaceView( 1184): Current card is not present in the Adapter; cannot log.
+12-26 02:06:14.072 I/OverviewComponentObserver( 1184): updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+12-26 02:06:14.107 D/SearchUiPerUserService(  547): Creating SearchSessionInfo for session Id=com.google.android.apps.nexuslauncher:f35dca2f-16d8-48f0-a136-80c08602b60b,0
+12-26 02:06:14.108 I/AiAiEcho( 1801): SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:f35dca2f-16d8-48f0-a136-80c08602b60b,0]
+12-26 02:06:14.114 D/SearchUiPerUserService(  547): Storing callback for session Id=com.google.android.apps.nexuslauncher:f35dca2f-16d8-48f0-a136-80c08602b60b,0 and callback=android.os.BinderProxy@798314b
+12-26 02:06:14.116 D/SearchTargetUtil( 1184):  query= size=1
+12-26 02:06:14.116 D/SearchTargetUtil( 1184): layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=124761,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
+12-26 02:06:14.120 D/AutofillManager( 1184): view is not autofillable - activity denied for autofill
+12-26 02:06:14.133 I/ContentCaptureHelper( 1184): Setting logging level to DEBUG
+12-26 02:06:14.133 D/ContentCaptureManager( 1184): setFlushViewTreeAppearingEventDisabled(): setting to false
+12-26 02:06:14.133 D/ContentCaptureManager( 1184): updateWindowAttributes(): window flags=-2137980672
+12-26 02:06:14.134 D/CompatibilityChangeReporter(  547): Compat change id reported: 168419799; UID 10132; state: DISABLED
+12-26 02:06:14.135 D/ContentCaptureManager( 1184): updateWindowAttributes(): window flags=-2137980672
+12-26 02:06:14.137 I/ImeTracker( 1184): com.google.android.apps.nexuslauncher:ee3bab2: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:14.137 D/MainContentCaptureSession( 1184): Destroying session (ctx=com.google.android.apps.nexuslauncher.NexusLauncherActivity@c9295af, id=-710039469) with 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false]
+12-26 02:06:14.138 D/CompatibilityChangeReporter(  547): Compat change id reported: 273564678; UID 10132; state: DISABLED
+12-26 02:06:14.144 W/InputMethodManagerService(  547): Ignoring hideSoftInput of uid 10169 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@591a36c
+12-26 02:06:14.145 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:ee3bab2: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-26 02:06:14.145 I/ImeTracker( 1184): com.google.android.apps.nexuslauncher:5aa40214: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:14.145 W/InputMethodManagerService(  547): Ignoring hideSoftInput of uid 10169 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@b3f15ca
+12-26 02:06:14.147 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:5aa40214: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-26 02:06:14.148 I/AiAiStatsd( 1801): Successfully logged feature usage for VISUAL_CORTEX.
+12-26 02:06:14.157 W/BcSmartspaceCard( 1184): No title view to update
+12-26 02:06:14.157 I/BcSmartspaceCard( 1184): setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-26 02:06:14.180 W/WindowOnBackDispatcher( 1947): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@50d3a19
+12-26 02:06:14.181 D/CoreBackPreview(  547): Window{579d706 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-26 02:06:14.182 W/InputManager-JNI(  547): Input channel object '579d706 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-26 02:06:14.183 D/TISBindHelper( 1184): TIS service connected
+12-26 02:06:14.183 D/b/254119092( 1184): Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@b3be56b
+12-26 02:06:14.183 D/b/254119092( 1184): mActivity and mContext agree taskbarIsPresent=false
+12-26 02:06:14.186 I/ActivityTaskManager(  547): Activity reported stop, but no longer stopping: ActivityRecord{40ae03d u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-26 02:06:14.221 D/CoreBackPreview(  547): Window{5369340 u0 Acetone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7b54c70, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:14.232 D/CoreBackPreview(  547): Window{a7af404 u0 Acetone}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@41bdbe9, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:14.241 I/GsaVoiceInteractionSrv( 1830): Handling ACTION_START_HOTWORD
+12-26 02:06:14.243 I/GsaVoiceInteractionSrv( 1830): disregardVoiceMatch: false
+12-26 02:06:14.243 I/GsaVoiceInteractionSrv( 1830): Cannot start hotword, hotword has been explicitly disabled.
+12-26 02:06:14.285 I/A       ( 1947): Constructor was called
+12-26 02:06:14.286 I/A       ( 1947): No savedInstanceState.
+12-26 02:06:14.286 I/A       ( 1947): makeRequest: subscribing to new source
+12-26 02:06:14.288 I/A       ( 1947): OnCreate Was Called
+12-26 02:06:14.289 I/A       ( 1947): getMinusOnePromotion
+12-26 02:06:14.293 I/earchbox:search( 1947): JIT allocated 64KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.ala.e()
+12-26 02:06:14.308 I/A       ( 1947): #enqueuePeriodicJob: running = false
+12-26 02:06:14.309 I/A       ( 1947): #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-26 02:06:14.314 I/A       ( 1947): loading data on surface MinusOne.
+12-26 02:06:14.316 I/GsaVoiceInteractionSrv( 1830): Handling ACTION_STOP_HOTWORD
+12-26 02:06:14.317 E/HwDetectorWithState( 1830): a: 3
+12-26 02:06:14.319 W/WindowOnBackDispatcher( 1947): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@194430b
+12-26 02:06:14.319 D/CoreBackPreview(  547): Window{5369340 u0 Acetone}: Setting back callback null
+12-26 02:06:14.339 W/InputManager-JNI(  547): Input channel object '5369340 Acetone (client)' was disposed without first being removed with the input manager!
+12-26 02:06:14.342 W/A       ( 1947): Didn't find the session (MAIN_FEED, false)
+12-26 02:06:14.372 I/A       ( 1947): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:14.373 I/A       ( 1947): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:14.389 W/A       ( 1947): Didn't find the session (MAIN_FEED, true)
+12-26 02:06:14.393 W/A       ( 1947): RenderableStreamDataSource#loadData - failed precheck
+12-26 02:06:14.393 W/A       ( 1947): DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@ab6ba18)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-26 02:06:14.393 W/A       ( 1947): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:14.393 W/A       ( 1947): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-26 02:06:14.393 W/A       ( 1947): 	at i.c.b.a.a.resumeWith(PG:4)
+12-26 02:06:14.393 W/A       ( 1947): 	at kotlinx.coroutines.ea.mn(PG:6)
+12-26 02:06:14.393 W/A       ( 1947): 	at kotlinx.coroutines.a.resumeWith(PG:3)
+12-26 02:06:14.393 W/A       ( 1947): 	at i.c.b.a.a.resumeWith(PG:9)
+12-26 02:06:14.393 W/A       ( 1947): 	at kotlinx.coroutines.bk.run(PG:14)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:14.393 W/A       ( 1947): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:14.393 W/A       ( 1947): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 02:06:14.393 W/A       ( 1947): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:14.393 W/A       ( 1947): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:14.440 I/earchbox:search( 1947): JIT allocated 50KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.mw.a()
+12-26 02:06:14.455 I/earchbox:search( 1947): JIT allocated 65KB for compiled code of java.lang.Object com.google.android.apps.gsa.binaries.velvet.app.ala.d()
+12-26 02:06:14.467 D/ActivityManager(  547): freezing 3342 com.google.android.apps.wallpaper
+12-26 02:06:14.628 W/YouTubeMusic( 1892): Could not register for notifications with InnerTube: 
+12-26 02:06:14.628 W/YouTubeMusic( 1892): abqx: zvm: Precondition check failed.
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at abqn.apply(Unknown Source:4)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at yyi.r(PG:5)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at yyi.b(PG:2)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at abqp.d(PG:4)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agsb.c(PG:63)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agsb.i(PG:4)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agsb.c(PG:92)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agsb.j(PG:38)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agsb.d(PG:3)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at agrz.run(Unknown Source:2)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at smg.run(PG:2)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at snu.run(PG:5)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): Caused by: zvm: Precondition check failed.
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at abpb.e(PG:5)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at zhp.f(PG:1)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at zhp.e(PG:1)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at zgl.run(PG:19)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at aosb.run(PG:3)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at yxr.run(PG:11)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): Caused by: efc
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	at zgl.run(PG:13)
+12-26 02:06:14.628 W/YouTubeMusic( 1892): 	... 5 more
+12-26 02:06:15.039 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:15.420 I/netd    (  355): tetherGetStats() -> {[]} <0.73ms>
+12-26 02:06:15.434 I/netd    (  355): bandwidthSetGlobalAlert(2097152) <0.10ms>
+12-26 02:06:15.440 I/netd    (  355): bandwidthRemoveInterfaceQuota(eth0) <2.11ms>
+12-26 02:06:15.442 I/netd    (  355): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <2.17ms>
+12-26 02:06:16.746 I/netd    (  355): tetherGetStats() -> {[]} <2.13ms>
+12-26 02:06:16.755 I/netd    (  355): bandwidthSetGlobalAlert(2097152) <0.41ms>
+12-26 02:06:16.950 D/EGL_emulation( 6046): app_time_stats: avg=1619.90ms min=143.22ms max=3096.58ms count=2
+12-26 02:06:16.951 I/Choreographer( 6046): Skipped 148 frames!  The application may be doing too much work on its main thread.
+12-26 02:06:17.131 I/OpenGLRenderer( 6046): Davey! duration=2550ms; Flags=0, FrameTimelineVsyncId=6278, IntendedVsync=125063001041, Vsync=125063001041, InputEventId=0, HandleInputStart=125068759278, AnimationStart=125068762734, PerformTraversalsStart=125071616197, DrawStart=125071808917, FrameDeadline=125079667707, FrameInterval=125068741014, FrameStartTime=16666666, SyncQueued=125078603903, SyncStart=125078703717, IssueDrawCommandsStart=125078857975, SwapBuffers=127470379154, FrameCompleted=127613222412, DequeueBufferDuration=3826, QueueBufferDuration=147746, GpuCompleted=127613222412, SwapBuffersCompleted=127597347669, DisplayPresentTime=0, CommandSubmissionCompleted=127470379154, 
+12-26 02:06:17.223 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.checkin.CheckinService started execution. cause:4 exec_start_elapsed_seconds: 127 [CONTEXT service_id=218 ]
+12-26 02:06:17.245 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.checkin.CheckinService finished executing. cause:4 result: 1 elapsed_millis: 43 uptime_millis: 43 exec_start_elapsed_seconds: 127 [CONTEXT service_id=218 ]
+12-26 02:06:17.255 I/OpenGLRenderer( 6046): Davey! duration=2565ms; Flags=0, FrameTimelineVsyncId=6306, IntendedVsync=125129667705, Vsync=127596334273, InputEventId=0, HandleInputStart=127599934265, AnimationStart=127599937081, PerformTraversalsStart=127601796630, DrawStart=127601951519, FrameDeadline=127829667597, FrameInterval=127599016153, FrameStartTime=16666666, SyncQueued=127603226356, SyncStart=127805243458, IssueDrawCommandsStart=127805297809, SwapBuffers=127858888593, FrameCompleted=127897042689, DequeueBufferDuration=3187, QueueBufferDuration=103653, GpuCompleted=127897042689, SwapBuffersCompleted=127879666677, DisplayPresentTime=0, CommandSubmissionCompleted=127858888593, 
+12-26 02:06:17.332 D/ActivityManager(  547): freezing 1892 com.google.android.apps.youtube.music
+12-26 02:06:17.333 D/ActivityManager(  547): freezing 2758 com.google.android.tts
+12-26 02:06:17.484 D/StatusBarIconController(  914): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 02:06:17.491 D/ActivityManager(  547): freezing 4794 com.google.android.googlequicksearchbox
+12-26 02:06:17.811 V/ContactsProvider( 1632): Scheduled notifyChange started.
+12-26 02:06:17.813 D/BluetoothPbapService( 1113):  onChange on contact uri 
+12-26 02:06:17.817 D/CompatibilityChangeReporter(  547): Compat change id reported: 261072174; UID 10192; state: ENABLED
+12-26 02:06:17.818 D/BluetoothPbapUtils( 1113): primaryVersionCounter = 0, secondaryVersionCounter=0
+12-26 02:06:17.850 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:9 exec_start_elapsed_seconds: 128 [CONTEXT service_id=218 ]
+12-26 02:06:17.860 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:9 result: 1 elapsed_millis: 22 uptime_millis: 22 exec_start_elapsed_seconds: 128 [CONTEXT service_id=218 ]
+12-26 02:06:17.899 D/ActivityManager(  547): freezing 1952 com.google.android.youtube
+12-26 02:06:17.933 D/ActivityManager(  547): freezing 4060 com.google.android.gm
+12-26 02:06:18.072 I/netd    (  355): tetherGetStats() -> {[]} <0.66ms>
+12-26 02:06:18.078 I/netd    (  355): bandwidthSetGlobalAlert(2097152) <0.09ms>
+12-26 02:06:18.081 I/netd    (  355): bandwidthRemoveInterfaceQuota(eth0) <1.48ms>
+12-26 02:06:18.082 I/netd    (  355): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.65ms>
+12-26 02:06:18.293 D/ActivityManager(  547): freezing 3073 com.android.chrome
+12-26 02:06:18.559 D/DownloadManager( 2253): [13] Finished with status SUCCESS
+12-26 02:06:18.566 W/BlobLobber( 1947): Not processing download id 13, not a BlobLobber blob
+12-26 02:06:18.566 W/BlobLobber( 1947): Notification for download id 13 which we didn't know or failed
+12-26 02:06:18.570 I/BgTaskExecutorImpl( 1947): Starting NONEXCLUSIVE background task ZIP_DOWNLOAD_PROCESSOR.
+12-26 02:06:18.572 I/ModelDnldProcssHelpr( 1947): #handleDownloadComplete, downloadId=13
+12-26 02:06:18.572 E/ModelDnldProcssHelpr( 1947): pending download info for pending_hotword_model_download_info is null
+12-26 02:06:18.572 E/ModelDnldProcssHelpr( 1947): pending download info for pending_xgoogle_hotword_model_download_info is null
+12-26 02:06:18.574 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:18.574 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:18.574 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:18.574 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:18.580 I/ZipDownloadProcessorTsk( 1947): cacheDestination: /data/user/0/com.google.android.googlequicksearchbox/app_g3_models/en-US.zip
+12-26 02:06:18.821 W/JobScheduler(  547): Job didn't exist in JobStore: da5f5fb #u0a156/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-26 02:06:19.336 I/netd    (  355): tetherGetStats() -> {[]} <0.49ms>
+12-26 02:06:19.339 I/netd    (  355): bandwidthSetGlobalAlert(2097152) <0.07ms>
+12-26 02:06:19.523 I/A       ( 1947): #handleLocale  en-US
+12-26 02:06:19.525 I/A       ( 1947): available language pack of en-US is version 1001
+12-26 02:06:19.528 V/DownloadManager( 2253): Deleting /storage/emulated/0/Android/data/com.google.android.googlequicksearchbox/files/download_cache/soda-en-US-v1001.zip via provider delete
+12-26 02:06:19.536 I/MediaProvider( 1793): Scanned external_primary due to REASON_DEMAND, found 0 items in 2ms, 0 inserts 0 updates 0 deletes
+12-26 02:06:19.541 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:19.541 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:19.541 W/SearchServiceCore( 1947): Abort, client detached.
+12-26 02:06:19.543 W/JobScheduler(  547): Job didn't exist in JobStore: af03978 #u0a132/-1000007 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-26 02:06:19.847 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 02:06:19.818 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:19.818 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:19.820 W/JobScheduler(  547): Job didn't exist in JobStore: 258e310 #u0a156/100008 com.google.android.contacts/androidx.work.impl.background.systemjob.SystemJobService
+12-26 02:06:19.822 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:19.822 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:19.825 I/IPCThreadState( 1801): oneway function results for code 2 on binder at 0x7bd6c8ebd450 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 02:06:20.201 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:20.211 I/ChimeraConfigurator( 5462): Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 02:06:20.220 I/ChimeraConfigurator( 5462): Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 02:06:20.224 I/GmsDebugLogger( 5462): [73] 1801
+12-26 02:06:20.226 W/ZappDownloader( 5462): No successful module downloads for requested features [vision.ocr].
+12-26 02:06:20.226 I/GmsDebugLogger( 5462): [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 02:06:20.229 W/ChimeraConfigService( 5462): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 02:06:20.229 I/GmsDebugLogger( 5462): [83] 1 [vision.ocr]
+12-26 02:06:20.230 W/Vision  ( 5462): Request for optional module download of ocr failed. Request again.
+12-26 02:06:20.230 W/Vision  ( 5462): Would have logged:
+12-26 02:06:20.230 W/Vision  ( 5462): # dsae@37884fe7
+12-26 02:06:20.230 I/Vision  ( 5462): Schedule retrying download ocr at 130878 with backoff 20 seconds
+12-26 02:06:20.291 D/ActivityManager(  547): freezing 1146 com.android.settings
+12-26 02:06:20.291 D/ActivityManager(  547): freezing 3925 com.google.android.configupdater
+12-26 02:06:20.616 I/keystore2(  176): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-26 02:06:20.820 I/AppsFilter(  547): interaction: PackageSetting{381d990 com.abdo.stalkertv3/10192} -> PackageSetting{e401769 com.google.android.contacts/10156} BLOCKED
+12-26 02:06:20.825 D/CarrierSvcBindHelper( 1145): onPackageModified: com.google.android.contacts
+12-26 02:06:20.826 D/CarrierSvcBindHelper( 1145): No carrier app for: 0
+12-26 02:06:20.828 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:20.828 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:20.828 I/PermissionControllerServiceImpl(  915): Updating user sensitive for uid 10156
+12-26 02:06:20.829 D/ControlsListingControllerImpl(  914): ServiceConfig reloaded, count: 0
+12-26 02:06:20.830 I/InputReader(  547): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 02:06:20.834 D/StylusManager(  914): Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 02:06:20.835 D/StylusManager(  914): Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 02:06:20.835 D/StylusManager(  914): Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 02:06:20.836 D/StylusManager(  914): Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 02:06:20.839 D/ImsResolver( 1145): maybeAddedImsService, packageName: com.google.android.contacts
+12-26 02:06:20.843 D/StylusManager(  914): Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 02:06:20.844 D/StylusManager(  914): Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 02:06:20.844 D/StylusManager(  914): Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 02:06:20.845 D/StylusManager(  914): Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 02:06:20.845 D/StylusManager(  914): Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 02:06:20.846 D/StylusManager(  914): Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 02:06:20.847 E/system_server(  547): No package ID 7f found for resource ID 0x7f080107.
+12-26 02:06:20.847 E/system_server(  547): No package ID 7f found for resource ID 0x7f150560.
+12-26 02:06:20.847 D/StylusManager(  914): Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 02:06:20.850 I/AiAiEcho( 1801): AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-26 02:06:20.850 I/AiAiEcho( 1801): AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-26 02:06:20.851 I/AiAiEcho( 1801): AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-26 02:06:21.322 I/Bugle   ( 4470): BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@f36582a
+12-26 02:06:21.332 I/Fitness ( 5381): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 02:06:21.340 W/ChimeraUtils( 5381): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:21.342 I/Fitness ( 5381): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 02:06:21.343 W/ChimeraUtils( 5381): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:21.348 I/Icing   ( 5462): Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 02:06:21.351 I/Icing   ( 5462): Indexing done com.google.android.gms-apps
+12-26 02:06:21.356 I/Icing   ( 5462): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 02:06:21.358 I/Icing   ( 5462): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 02:06:21.646 D/ActivityManager(  547): freezing 3222 com.google.android.gms.unstable
+12-26 02:06:21.917 D/CompatibilityChangeReporter(  547): Compat change id reported: 197654537; UID 10192; state: ENABLED
+12-26 02:06:22.390 D/EGL_emulation( 6046): app_time_stats: avg=1813.36ms min=74.44ms max=5157.77ms count=3
+12-26 02:06:23.417 D/StatusBarIconController(  914): ignoring old pipeline callback because the new wifi icon is enabled
+12-26 02:06:23.449 D/BoundBrokerSvc( 5462): onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-26 02:06:23.824 W/ProcessStats(  547): Tracking association SourceState{e82b91b android.process.acore/10084 BFgs #11811} whose proc state 4 is better than process ProcessState{3ffbc8b com.google.android.contacts/10156 pkg=com.google.android.contacts} proc state 14 (147 skipped)
+12-26 02:06:23.924 D/BoundBrokerSvc( 5381): onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 02:06:23.966 D/ActivityManager(  547): freezing 6139 com.google.android.webview:webview_apk
+12-26 02:06:23.966 D/ActivityManager(  547): freezing 3429 com.google.android.webview:webview_service
+12-26 02:06:24.922 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService started execution. cause:4 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-26 02:06:24.923 V/NFC     ( 5381): this device does not have NFC support
+12-26 02:06:24.923 W/TapAndPay( 5381): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-26 02:06:24.923 W/TapAndPay( 5381): java.lang.NullPointerException: NfcAdapter is null
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at cdoy.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at com.google.android.gms.tapandpay.hce.task.TapAndPayAidRegistrationTaskOperation.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskChimeraService.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at avzs.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:24.923 W/TapAndPay( 5381): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:24.925 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.tapandpay.gcmtask.TapAndPayGcmTaskService finished executing. cause:4 result: 3 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-26 02:06:24.936 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:5 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-26 02:06:24.939 I/NetworkScheduler.Stats( 5381): Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:5 result: 3 elapsed_millis: 6 uptime_millis: 6 exec_start_elapsed_seconds: 135 [CONTEXT service_id=218 ]
+12-26 02:06:25.391 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:25.392 D/BoundBrokerSvc( 5381): onUnbind: Intent { act=com.google.android.gms.tapandpay.service.BIND dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-26 02:06:26.044 D/EGL_emulation( 6046): app_time_stats: avg=1827.17ms min=355.75ms max=3298.59ms count=2
+12-26 02:06:26.557 W/BpBinder( 6242): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 02:06:26.558 W/ProcessState( 6242): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 02:06:26.559 W/ServiceManagerCppClient(  421): Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=6242
+12-26 02:06:26.559 D/PermissionCache(  421): checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (262 us)
+12-26 02:06:26.571 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 02:06:26.571 I/Gralloc4( 6242): mapper 4.x is not supported
+12-26 02:06:26.779 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-26 02:06:26.799 D/TaplEvents( 1184): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=2100.0, y[0]=571.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=137444, downTime=137444, deviceId=-1, source=0x1002, displayId=0, eventId=-56249035 }
+12-26 02:06:26.799 W/abdo.stalkertv3( 6046): Accessing hidden method Landroid/view/MotionEvent;->getEventTimeNano()J (unsupported, reflection, allowed)
+12-26 02:06:26.801 D/TaplEvents( 1184): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=2100.0, y[0]=571.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=137444, downTime=137444, deviceId=-1, source=0x1002, displayId=0, eventId=-942552723 }
+12-26 02:06:26.812 D/TrafficStats( 6046): tagSocket(232) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:27.013 D/BoundBrokerSvc( 5381): onUnbind: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 02:06:27.121 D/EGL_emulation( 6046): app_time_stats: avg=1076.70ms min=1076.70ms max=1076.70ms count=1
+12-26 02:06:27.416 D/TrafficStats( 6046): tagSocket(193) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:27.492 D/StatusBarIconController(  914): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 02:06:27.969 D/BoundBrokerSvc( 5381): onUnbind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
