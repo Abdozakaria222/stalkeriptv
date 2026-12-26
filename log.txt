@@ -1,0 +1,38 @@
+[0.5] install old.apk Success
+[12.2] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[12.2] ok: the old app is up after 6 ms
+[32.5] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[32.5] ok: the old app is up again after 2 ms
+[34.0] OLD {"n":["البيت/xtream","IPTV 2/stalker"],"fav":3,"scr":"accounts","ver":"","last":"a2"}
+[34.5] shot move-1-old {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"menu":false}
+[36.2] shot move-2-old-settings {"scr":"form","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"menu":false}
+[37.9] shot move-3-old-save {"scr":"form","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"menu":false}
+[42.1] shot move-4-picker {"scr":"form","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"menu":false}
+[44.2] tapped SAVE 928,2274
+[48.2] files /sdcard/Documents: total 0 /sdcard/Download: total 8 -rw-rw---- 1 u0_a186 media_rw 1999 2026-12-26 02:18 StalkerTV-backup-20261226-0217.json 
+[48.7] shot move-5-saved {"scr":"form","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"menu":false}
+[51.1] install new.apk Success
+[51.2] installed package:com.abdo.stalkertv package:com.abdo.stalkertv3 
+[62.3] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[62.3] ok: the new app is up after 2 ms
+[63.9] NEW {"n":[],"fav":0,"scr":"accounts","ver":"3.11.3","last":null}
+[64.3] shot move-6-new {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[69.6] shot move-7-picker {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[71.6] tapped StalkerTV-backup-20261226-0217.json 519,606
+[78.7] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[78.7] ok: the accounts are here after 1 ms
+[78.7] NEW {"n":["البيت/xtream","IPTV 2/stalker"],"fav":3,"scr":"accounts","ver":"3.11.3","last":"a2"}
+[79.1] shot move-8-restored {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[87.3] uninstall old: Success
+[89.1] install new.apk Success
+[99.8] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[99.8] ok: the new app is up after 2 ms
+[101.4] NEW {"n":["البيت/xtream","IPTV 2/stalker"],"fav":3,"scr":"accounts","ver":"3.11.3","last":"a2"}
+[101.8] shot move-9-after {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[101.8] certificate  versionCode=413 minSdk=21 targetSdk=34 versionName=3.11.3 signatures=PackageSignatures{7cada74 version:3, signatures:[ebcefafd], past signatures:[]} pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ] 
+[102.5] ok: screen hub after 597 ms
+[105.6] shot move-10-hub {"scr":"hub","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[105.8] ok: screen browse after 178 ms
+[108.2] ok: it plays after 2359 ms
+[113.3] shot move-11-live {"scr":"browse","ch":"وثائقي HD","cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"PLAYING","first":true,"pos":5465,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[113.3] page errors 0 []
