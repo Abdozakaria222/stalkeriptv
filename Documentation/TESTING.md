@@ -1,9 +1,11 @@
-# Testing matrix — 3.11.2
+# Testing matrix — 3.11.3
 
 **Simulated** = passed in `tv/test/run.js` (desktop Chromium 1920×1080, `avplay-sim.js` which throws on any call made in a
 state Samsung's AVPlay reference does not allow, `mock-server.js` Stalker / Xtream / M3U / XMLTV servers with 120 ms round
 trips). **PC server** = the real `pc/StalkerTV.py` server with the shared UI in Chromium. **Build only** = CI built it.
-**Not tested** = nobody ran it. Numbers are for comparing builds, not TV timings.
+**Not tested** = nobody ran it. Numbers are for comparing builds, not TV timings. **Emulator** = the app installed and used on a running
+Android (Google's system images on GitHub's machines); **real Windows** = the packaged program on a GitHub Windows machine. Both play real
+streams from a test server; nobody's account or provider was used.
 
 | Area | Test | Result | Status |
 |---|---|---|---|
@@ -30,15 +32,45 @@ trips). **PC server** = the real `pc/StalkerTV.py` server with the shared UI in 
 | Backup | save through the PC server into Downloads\StalkerTV, restore in an empty profile | pass | PC server |
 | Remote | tour of accounts, hub, list, categories, search, full screen, info, settings, diagnostics | all keys land on the expected screen | simulated |
 | Errors | JavaScript errors in all runs | 0 | simulated |
-| Android | APK built by CI | contains the same shared UI files as the tested build | build only |
+| Android | the app on Android 14 (phone) and Android 9 (TV box) | see "Android and Windows on running systems" | emulator |
 | TV | `.wgt` built by CI | identical, file by file, to the build tested above | build verified |
 | Windows | CI self-test of the exe and of the source on Windows: VLC plays a test file inside the window, switches audio and subtitle tracks, seeks, pauses, resizes, stops | `SELFTEST OK` for both (`selftest-*.txt` on the `pc-build` branch) | build + CI self-test |
-| Windows | installer | built by CI | build only |
-| Real devices | Samsung UA43TU7000 (Tizen 5.5), Android phone / TV box, Windows PC | — | not tested by the developer |
+| Windows | the program used on a real Windows; installer and zip over the real 3.8.0 | see "Android and Windows on running systems" | real Windows |
+| Real devices | the owner's Samsung UA43TU7000 (Tizen 5.5), Android phone / TV box / receiver, Windows PC | — | not tested by the developer |
 | Real providers | Stalker portals, Xtream panels, M3U providers | — | not tested by the developer |
 
 Unsupported: local M3U files on the TV (no file access), `#EXTVLCOPT` / `#KODIPROP` per-stream headers and DRM, TVs
 older than 2018 (Tizen < 4.0).
+
+## Android and Windows on running systems (3.11.3)
+
+Until 3.11.2 both were only built. For 3.11.3 the finished app was installed, used and photographed on GitHub's machines: **Android 14** (Google's emulator,
+phone 2400x1080, by touch), **Android 9** (emulator, 1920x1080, by a remote's keys; its browser engine, Chromium 69, is the one in the owner's TV) and a **real
+Windows** (Server 2025, 1920x1080, by keyboard). A server on the same machine played a provider: Xtream lists, live channels as endless MPEG-TS (1080p25, 2160p15, 720x576
+4:3), a 10-minute film and an episode with two sound tracks and two subtitles. The test pictures have a red line on their very edge and named corners, so a cut, a zoom or a
+wrong shape shows at once.
+
+| Test | Android 14 phone | Android 9 box | Windows |
+|---|---|---|---|
+| Starts; accounts, home, channel list, full screen, menu, library, film page, film, settings, looks | all pages, no crash, no page error | the same | the same |
+| Looks gone through | all seven | all seven | all seven |
+| Players | ExoPlayer and VLC | ExoPlayer and VLC | VLC in the window and ffmpeg |
+| Small picture in its place in the list; HD, 4K, 4:3 whole there and in full screen | yes, with both players | yes, with both players | yes, with both players |
+| Silent film scenes behind the title page, then the pictures; the film's connection is closed before the film plays | yes | yes | yes |
+| Resume at 3:54, jump to another place, back to the page | lands there; the page offers the new place | the same | the same |
+| Episode: sound tracks and subtitles found, Arabic subtitle chosen by itself | yes | yes | yes |
+| Hand: touch / remote (first press after the start, Menu key, arrows) / keyboard | yes | yes | yes |
+| Memory after the whole tour | — | 130 MB | — |
+
+| Test | Result | Status |
+|---|---|---|
+| Android: the real 3.8.0 APK with two accounts → Save a backup (system file picker, Downloads) → the signed 3.11.3 installed beside it → Restore a backup → 3.8.0 uninstalled → 3.11.3 installed over itself | accounts, favourites and last account there after each step; then a live channel plays | emulator (Android 14, with the 64-bit ARM libraries of the released APK) |
+| Windows: the real 3.8.0 with two accounts, by its installer and by its zip; then 3.11.3 over it the same way | accounts, favourites and last account there after both updates; the account opens | real Windows |
+| Android: the original look's channel list; "last channel: ... HD" on the new looks' home screens | name and programme in their own row; letters in the right order | emulator (pictures looked at one by one) |
+| Long Latin names in the Arabic interface: info bar, film bar, favourites, "continue watching" | cut at the end | seen in Chromium 69 (the TV's engine) and in a new one |
+| The Poster look's home screen with the emulator's older software graphics (SwiftShader OpenGL ES) | ended the whole emulator, twice; with its other graphics (SwANGLE) the look works, and without its gradients or its shadows the older one draws it too, so it is taken for a fault of that driver | emulator only; a phone has a driver of its own |
+| Signature of the APK | v1 + v2 + v3, SHA-256 `64:F0:18:DC:…:A3:3B`, not debuggable | checked with Google's apksigner |
+| Hardware decoders, sound, HDMI, real remotes, weak boxes, real providers, Android 5 to 8 and 15+ | — | not tested by the developer |
 
 ## Jumping in a movie (3.8.1)
 
@@ -205,7 +237,7 @@ Tizen 5.5, with a stand-in for the player.
 | Stalker and M3U accounts: home, live, a film, a series | pass in the three new looks | simulated |
 | Android page with a finger: every tile of the home screen, channels, categories, search, small picture, library, playing, settings, all seven looks | pass in Glass, Marble and Silk, Arabic and English | Android page in Chromium with a stand-in for the native player |
 | Windows: the real `pc/StalkerTV.py` server, seven looks, 71 fonts and pictures | all load | PC server (on Linux) |
-| The looks on the UA43TU7000, on a phone and on a Windows PC | — | not tested by the developer |
+| The looks on the UA43TU7000 (for Android and Windows see 3.11.3) | the owner's photo of 3.11.0 showed no background, see 3.11.1 | not tested by the developer |
 
 ## Looks of the app (3.10.0)
 
