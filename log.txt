@@ -1,0 +1,144 @@
+[0.2] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[0.2] ok: the app is up after 2 ms
+[0.2] version 3.11.3 agent Mozilla/5.0 (Linux; Android 14; sdk_gphone64_x86_64 Build/UE1A.230829.050; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/113.0.5672.136 Mobile Safari/537.36 connection wifi 4g
+[0.2] === poster:ar:full:vlc
+[2.7] ok: the app is up after 8 ms
+[4.5] shot poster-ar-vlc-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[5.1] ok: screen hub after 546 ms
+[8.7] shot poster-ar-vlc-hub {"scr":"hub","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[8.8] ok: screen browse after 57 ms
+[12.4] ok: it plays after 3628 ms
+[22.2] shot poster-ar-vlc-live-hd {"scr":"browse","ch":"وثائقي HD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"PLAYING","first":true,"pos":11553,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[25.1] ok: channel 12 after 1881 ms
+[28.8] ok: it plays after 3452 ms
+[41.4] shot poster-ar-vlc-live-4k {"scr":"browse","ch":"رياضة 1 4K","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"PLAYING","first":true,"pos":14632,"dur":0,"eng":"VLC","w":3840,"h":2160,"fps":15,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[45.2] ok: channel 13 after 2500 ms
+[48.0] ok: it plays after 2434 ms
+[56.9] shot poster-ar-vlc-live-sd {"scr":"browse","ch":"رياضة 2 SD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"PLAYING","first":true,"pos":9143,"dur":0,"eng":"VLC","w":720,"h":576,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[59.3] ok: channel 10 after 1910 ms
+[61.8] ok: it plays after 2172 ms
+[64.4] ok: screen full after 9 ms
+[68.6] shot poster-ar-vlc-full-hd {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":6990,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[78.4] shot poster-ar-vlc-full-hd-bare {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":17316,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[81.0] ok: channel 12 after 1846 ms
+[86.4] ok: it plays after 5161 ms
+[98.5] shot poster-ar-vlc-full-4k {"scr":"full","ch":"رياضة 1 4K","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":15532,"dur":0,"eng":"VLC","w":3840,"h":2160,"fps":15,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[100.9] ok: channel 13 after 1835 ms
+[103.7] ok: it plays after 2561 ms
+[115.4] shot poster-ar-vlc-full-sd {"scr":"full","ch":"رياضة 2 SD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":12470,"dur":0,"eng":"VLC","w":720,"h":576,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[121.0] shot poster-ar-vlc-menu {"scr":"full","ch":"رياضة 2 SD","cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":18274,"dur":0,"eng":"VLC","w":720,"h":576,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":true}
+[124.6] ok: screen lib after 10 ms
+[128.0] shot poster-ar-vlc-lib {"scr":"lib","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":20475,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[128.0] ok: screen detail after 13 ms
+[131.8] shot poster-ar-vlc-film-0 {"scr":"detail","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":20475,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[131.8] ok: scenes or pictures after 6 ms
+[138.9] shot poster-ar-vlc-film {"scr":"detail","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":20475,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2792,\"stop\":0,\"why\":\"\"}","menu":false}
+[153.3] shot poster-ar-vlc-film-2nd {"scr":"detail","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":20475,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":2,\"first\":2792,\"stop\":0,\"why\":\"\"}","menu":false}
+[153.3] server {"open":1,"most":1,"last":["closed live uhd.ts","live sd.ts bytes=0- [1]","closed live sd.ts","live hd.ts bytes=0- [1]","closed live hd.ts","live uhd.ts bytes=0- [1]","closed live uhd.ts","live sd.ts bytes=0- [1]","closed live sd.ts","film film.mp4 bytes=0- [1]","closed film film.mp4","film film.mp4 bytes=4980736- [1]","closed film film.mp4","film film.mp4 bytes=11141120- [1]"]}
+[154.5] ok: screen vod after 388 ms
+[157.7] ok: it plays after 3265 ms
+[164.8] shot poster-ar-vlc-vod {"scr":"vod","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":241773,"dur":600021,"eng":"VLC","w":1280,"h":720,"fps":24,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":2,\"first\":2792,\"stop\":4,\"why\":\"\"}","menu":false}
+[173.3] jump: from 241773 to 300226
+[173.7] shot poster-ar-vlc-vod-jump {"scr":"vod","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PAUSED","first":true,"pos":300226,"dur":600021,"eng":"VLC","w":1280,"h":720,"fps":24,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":2,\"first\":2792,\"stop\":4,\"why\":\"\"}","menu":false}
+[173.7] tracks [[{"index":0,"label":"Track 1 - [Arabic]"},{"index":1,"label":"Track 2 - [English]"}],[]]
+[173.7] server {"open":1,"most":2,"last":["live sd.ts bytes=0- [1]","closed live sd.ts","film film.mp4 bytes=0- [1]","closed film film.mp4","film film.mp4 bytes=4980736- [1]","closed film film.mp4","film film.mp4 bytes=11141120- [1]","closed film film.mp4","film film.mp4 bytes=0- [1]","416 film.mp4","closed film film.mp4","film film.mp4 bytes=645224- [1]","film film.mp4 bytes=30599282- [2]","closed film film.mp4"]}
+[174.6] ok: screen detail after 6 ms
+[177.8] shot poster-ar-vlc-film-back {"scr":"detail","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":300226,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":2,\"first\":2792,\"stop\":4,\"why\":\"\"}","menu":false}
+[180.4] ok: screen lib after 6 ms
+[182.2] ok: screen detail after 7 ms
+[184.1] ok: scenes or pictures after 1919 ms
+[190.9] shot poster-ar-vlc-series {"scr":"detail","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":300226,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":2,\"bad\":0,\"n\":3,\"first\":2046,\"stop\":4,\"why\":\"\"}","menu":false}
+[191.6] ok: screen vod after 333 ms
+[194.0] ok: it plays after 2411 ms
+[202.5] shot poster-ar-vlc-episode {"scr":"vod","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":9554,"dur":600021,"eng":"VLC","w":1280,"h":720,"fps":24.0003840061441,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":2,\"bad\":0,\"n\":3,\"first\":2046,\"stop\":4,\"why\":\"\"}","menu":false}
+[202.6] tracks [[{"index":0,"label":"Track 1 - [Arabic]"},{"index":1,"label":"Track 2 - [English]"}],[{"index":0,"label":"Track 1 - [English]"},{"index":1,"label":"Track 2 - [Arabic]"}]]
+[206.4] ok: screen settings after 11 ms
+[208.2] shot poster-ar-vlc-settings {"scr":"settings","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":9554,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":2,\"bad\":0,\"n\":3,\"first\":2046,\"stop\":4,\"why\":\"\"}","menu":false}
+[211.6] shot poster-ar-vlc-looks {"scr":"settings","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":9554,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":2,\"bad\":0,\"n\":3,\"first\":2046,\"stop\":4,\"why\":\"\"}","menu":false}
+[213.1] === done poster:ar:full:vlc 213 s
+[218.0] published to check-phone
+[218.0] === bars:ar:short
+[220.5] ok: the app is up after 2 ms
+[221.5] shot bars-ar-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[222.0] ok: screen hub after 509 ms
+[224.8] shot bars-ar-hub {"scr":"hub","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[224.9] ok: screen browse after 43 ms
+[228.9] ok: it plays after 3993 ms
+[234.5] shot bars-ar-live-hd {"scr":"browse","ch":"وثائقي HD","cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"PLAYING","first":true,"pos":7389,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[235.0] ok: screen full after 173 ms
+[240.2] shot bars-ar-full-hd {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":13497,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[250.3] shot bars-ar-full-hd-bare {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":23619,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[255.3] shot bars-ar-menu {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":28244,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":true}
+[259.5] ok: screen lib after 4 ms
+[262.4] shot bars-ar-lib {"scr":"lib","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":31632,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[262.4] ok: screen detail after 11 ms
+[265.7] shot bars-ar-film-0 {"scr":"detail","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":31632,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[265.7] ok: scenes or pictures after 4 ms
+[271.4] shot bars-ar-film {"scr":"detail","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":31632,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2640,\"stop\":0,\"why\":\"\"}","menu":false}
+[271.9] ok: screen vod after 184 ms
+[274.8] ok: it plays after 2919 ms
+[282.3] shot bars-ar-vod {"scr":"vod","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":241344,"dur":600021,"eng":"VLC","w":1280,"h":720,"fps":24,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2640,\"stop\":4,\"why\":\"\"}","menu":false}
+[286.0] ok: screen settings after 4 ms
+[287.2] shot bars-ar-settings {"scr":"settings","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":241779,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2640,\"stop\":4,\"why\":\"\"}","menu":false}
+[289.8] shot bars-ar-looks {"scr":"settings","ch":null,"cls":"wide tv perf sk-bars sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"64,72,992,558","st":"NONE","first":false,"pos":241779,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2640,\"stop\":4,\"why\":\"\"}","menu":false}
+[291.3] === done bars:ar:short 73 s
+[296.5] published to check-phone
+[296.5] === classic:en:short:vlc
+[299.0] ok: the app is up after 2 ms
+[300.3] shot classic-en-vlc-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[301.9] ok: screen hub after 1612 ms
+[305.3] shot classic-en-vlc-hub {"scr":"hub","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[305.6] ok: screen browse after 319 ms
+[308.5] ok: it plays after 2833 ms
+[313.6] shot classic-en-vlc-live-hd {"scr":"browse","ch":"وثائقي HD","cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"PLAYING","first":true,"pos":6329,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[313.8] ok: screen full after 18 ms
+[319.1] shot classic-en-vlc-full-hd {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":11314,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[329.2] shot classic-en-vlc-full-hd-bare {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":22057,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[335.7] shot classic-en-vlc-menu {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":27901,"dur":0,"eng":"VLC","w":1920,"h":1080,"fps":25,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":true}
+[339.5] ok: screen lib after 719 ms
+[342.5] shot classic-en-vlc-lib {"scr":"lib","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":30580,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[342.5] ok: screen detail after 8 ms
+[345.5] shot classic-en-vlc-film-0 {"scr":"detail","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":30580,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[345.9] ok: scenes or pictures after 361 ms
+[352.5] shot classic-en-vlc-film {"scr":"detail","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":30580,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":3463,\"stop\":0,\"why\":\"\"}","menu":false}
+[353.2] ok: screen vod after 277 ms
+[356.6] ok: it plays after 3365 ms
+[364.7] shot classic-en-vlc-vod {"scr":"vod","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":242272,"dur":600021,"eng":"VLC","w":1280,"h":720,"fps":24,"drop":0,"shown":0,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":3463,\"stop\":0,\"why\":\"\"}","menu":false}
+[368.7] ok: screen settings after 12 ms
+[370.2] shot classic-en-vlc-settings {"scr":"settings","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":242657,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":3463,\"stop\":0,\"why\":\"\"}","menu":false}
+[373.1] shot classic-en-vlc-looks {"scr":"settings","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":242657,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"vlc","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":3463,\"stop\":0,\"why\":\"\"}","menu":false}
+[374.7] === done classic:en:short:vlc 78 s
+[380.4] published to check-phone
+[380.4] === marble:ar:short:exo
+[383.0] ok: the app is up after 2 ms
+[384.4] shot marble-ar-exo-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[385.1] ok: screen hub after 649 ms
+[388.6] shot marble-ar-exo-hub {"scr":"hub","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[388.8] ok: screen browse after 116 ms
+[392.2] ok: it plays after 3442 ms
+[400.3] shot marble-ar-exo-live-hd {"scr":"browse","ch":"وثائقي HD","cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"PLAYING","first":true,"pos":6400,"dur":0,"eng":"ExoPlayer","w":1920,"h":1080,"fps":0,"drop":61,"shown":103,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[400.8] ok: screen full after 181 ms
+[406.9] shot marble-ar-exo-full-hd {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":10005,"dur":0,"eng":"ExoPlayer","w":1920,"h":1080,"fps":0,"drop":77,"shown":187,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[416.7] shot marble-ar-exo-full-hd-bare {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":18094,"dur":0,"eng":"ExoPlayer","w":1920,"h":1080,"fps":0,"drop":187,"shown":258,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[424.6] shot marble-ar-exo-menu {"scr":"full","ch":"وثائقي HD","cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":23210,"dur":0,"eng":"ExoPlayer","w":1920,"h":1080,"fps":0,"drop":281,"shown":297,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":true}
+[428.4] ok: screen lib after 10 ms
+[431.6] shot marble-ar-exo-lib {"scr":"lib","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":24874,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[431.6] ok: screen detail after 12 ms
+[436.0] shot marble-ar-exo-film-0 {"scr":"detail","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":24874,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"exo","sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[436.0] ok: scenes or pictures after 7 ms
+[441.5] shot marble-ar-exo-film {"scr":"detail","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":24874,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"exo","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2989,\"stop\":0,\"why\":\"\"}","menu":false}
+[442.0] ok: screen vod after 372 ms
+[448.0] ok: it plays after 6047 ms
+[455.1] shot marble-ar-exo-vod {"scr":"vod","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"0,0,2270,1080","st":"PLAYING","first":true,"pos":239295,"dur":600021,"eng":"ExoPlayer","w":1280,"h":720,"fps":23.99920082092285,"drop":29,"shown":100,"aeng":"exo","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2989,\"stop\":3,\"why\":\"\"}","menu":false}
+[458.9] ok: screen settings after 10 ms
+[460.7] shot marble-ar-exo-settings {"scr":"settings","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":239743,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"exo","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2989,\"stop\":3,\"why\":\"\"}","menu":false}
+[464.2] shot marble-ar-exo-looks {"scr":"settings","ch":null,"cls":"wide tv perf sk-marble sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"96,92,1024,576","st":"NONE","first":false,"pos":239743,"dur":600021,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"aeng":"exo","sen":"{\"ok\":1,\"bad\":0,\"n\":1,\"first\":2989,\"stop\":3,\"why\":\"\"}","menu":false}
+[466.2] === done marble:ar:short:exo 86 s
+[473.1] published to check-phone
+[473.1] === classic:ar:short
+[475.6] ok: the app is up after 2 ms
+[476.8] shot classic-ar-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[478.5] ok: screen hub after 1643 ms
+[481.8] shot classic-ar-hub {"scr":"hub","ch":null,"cls":"wide tv perf touch phone","sc":0.381,"win":[866,412,2.625],"rect":"1320,0,950,534","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[481.9] ok: screen browse after 29 ms
+[485.1] ok: it plays after 3203 ms
