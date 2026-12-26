@@ -1,0 +1,20 @@
+[0.0] === setup
+[6.7] setup StalkerTV-3.8.0-PC-Setup.exe exit 0 7 s true
+[30.9] left running: 0
+[30.9] data folder C:\Users\runneradmin\AppData\Local\Programs\StalkerTV\profile\EBWebView true edge true
+[74.4] left running: 0
+[79.5] setup StalkerTV-PC-Setup.exe exit 0 5 s true
+[95.5] ok: the app is up after 1 ms
+[97.0] SETUP after the update: {"n":["البيت/xtream","IPTV 2/stalker"],"fav":3,"scr":"accounts","ver":"3.11.3"}
+[97.4] ok: screen hub after 1 ms
+[108.1] left running: 0
+[108.1] === zip
+[132.2] left running: 0
+[132.2] data folder D:\a\stalkeriptv\stalkeriptv\z38\StalkerTV-PC\profile\EBWebView true edge true
+[175.4] left running: 0
+[175.5] unpacked over it 16293881
+[191.5] ok: the app is up after 1 ms
+[193.0] ZIP after the update: {"n":["البيت/xtream","IPTV 2/stalker"],"fav":3,"scr":"accounts","ver":"3.11.3"}
+[193.4] ok: screen hub after 1 ms
+[204.1] left running: 0
+[204.1] page errors 0 []
