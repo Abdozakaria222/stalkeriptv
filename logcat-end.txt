@@ -1,0 +1,476 @@
+88 W/NetworkScheduler( 5508): java.lang.IllegalArgumentException: Only the following extra parameter types are supported: Integer, Long, Double, String, Boolean, and nested Bundles with the same restrictions.
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at awaz.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):10)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at byui.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):44)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at bytb.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at bytb.u(:com.google.android.gms@231818047@23.18.18 (190800-535401451):20)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at bytb.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at byot.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.488 W/NetworkScheduler( 5508): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:40.499 I/AppLinksModuleInit( 5572): verifying requested domain links post-boot [CONTEXT service_id=244 ]
+12-26 02:06:40.508 I/AppLinksRequestHandler( 5572): Processing 0 input requests [CONTEXT service_id=244 ]
+12-26 02:06:40.508 I/AppLinksModuleInit( 5572): Rerunning all WIP verifications [CONTEXT service_id=244 ]
+12-26 02:06:40.508 I/SemanticLocation( 5508): [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 02:06:40.508 I/SemanticLocation( 5508): java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at bzxd.<init>(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at cadn.j(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at cadn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):36)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at cadn.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at com.google.android.gms.semanticlocation.service.SemanticLocationChimeraService.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):17)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at cacs.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):68)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:40.508 I/SemanticLocation( 5508): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.Linux.open(Native Method)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 02:06:40.508 I/SemanticLocation( 5508): 	... 22 more
+12-26 02:06:40.514 I/ChimeraConfigurator( 5572): Detected pending changes for urgent request: [mlkit.barcode.ui]. Pending module sets: container:2318189190800+mlkit.barcode.ui+vision.barcode,tflite_dynamite:2640104055100800+tflite_dynamite
+12-26 02:06:40.516 I/SemanticLocation( 5508): [MDD] ModelBundleMetadata: File not found [CONTEXT service_id=173 ]
+12-26 02:06:40.516 I/SemanticLocation( 5508): java.io.FileNotFoundException: /data/user/0/com.google.android.gms/files/model_bundle_metadata.pb: open failed: ENOENT (No such file or directory)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at android.app.ContextImpl.openFileInput(ContextImpl.java:745)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at android.content.ContextWrapper.openFileInput(ContextWrapper.java:249)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at bzxt.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at bzxd.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):9)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at cadb.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):8)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:40.516 I/SemanticLocation( 5508): Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.Linux.open(Native Method)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:8063)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-26 02:06:40.516 I/SemanticLocation( 5508): 	... 14 more
+12-26 02:06:40.523 I/AppLinksRequestHandler( 5572): Processing 0 WIP requests. [CONTEXT service_id=244 ]
+12-26 02:06:40.523 I/AppLinksModuleInit( 5572): Scheduling regular retry verifications. [CONTEXT service_id=244 ]
+12-26 02:06:40.524 I/AppLinksVerRegularRetry( 5572): Retries scheduled. [CONTEXT service_id=244 ]
+12-26 02:06:40.528 I/GmsDebugLogger( 5572): [73] 1801
+12-26 02:06:40.529 W/ZappDownloader( 5572): No successful module downloads for requested features [mlkit.barcode.ui].
+12-26 02:06:40.529 I/GmsDebugLogger( 5572): [30] [VisionBarcode.optional:231818100800],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitBarcodeUi.optional:231818100000]
+12-26 02:06:40.532 W/ChimeraConfigService( 5572): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 02:06:40.532 I/GmsDebugLogger( 5572): [83] 1 [mlkit.barcode.ui]
+12-26 02:06:40.534 I/ChimeraConfigurator( 5572): Starting update, reason: 4 urgentFeatures: tflite_dynamite:-1
+12-26 02:06:40.547 I/ChimeraConfigurator( 5572): Detected pending changes for urgent request: [tflite_dynamite]. Pending module sets: container:2318189190800,tflite_dynamite:2640104055100800+tflite_dynamite
+12-26 02:06:40.547 D/TrafficStats( 5508): tagSocket(116) with statsTag=0x1065fff, statsUid=-1
+12-26 02:06:40.555 I/GmsDebugLogger( 5572): [73] 1801
+12-26 02:06:40.559 W/ZappDownloader( 5572): No successful module downloads for requested features [tflite_dynamite].
+12-26 02:06:40.559 I/GmsDebugLogger( 5572): [30] [TfliteDynamiteDynamite.integ:264010405100800]
+12-26 02:06:40.562 W/ChimeraConfigService( 5572): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 02:06:40.563 I/GmsDebugLogger( 5572): [83] 1 [tflite_dynamite]
+12-26 02:06:40.568 W/libc    ( 3139): Access denied finding property "persist.adb.tls_server.enable"
+12-26 02:06:40.568 W/libc    ( 3139): Access denied finding property "service.adb.tls.port"
+12-26 02:06:40.559 W/IntentService[D( 3139): type=1400 audit(0.0:50): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 02:06:40.577 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.567 W/IntentService[D( 3139): type=1400 audit(0.0:51): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-26 02:06:40.585 W/SystemServiceRegistry( 3139): No service published for: persistent_data_block
+12-26 02:06:40.608 I/TelephonySpamInit( 5572): onModuleUpdated TelephonySpam module initialized [CONTEXT service_id=150 ]
+12-26 02:06:40.608 I/SpamListSync( 5572): scheduleSyncTasks [CONTEXT service_id=150 ]
+12-26 02:06:40.608 I/SpamListSync( 5572): schedulePeriodicTask [CONTEXT service_id=150 ]
+12-26 02:06:40.611 I/SpamListSync( 5572): scheduleOneTimeTask [CONTEXT service_id=150 ]
+12-26 02:06:40.613 I/ThreadNetworkModuleInit( 5572): Initializing runtime states: 12 [CONTEXT service_id=305 ]
+12-26 02:06:40.613 I/ThreadNetworkModuleInit( 5572): Enabled component com.google.android.gms.threadnetwork.ui.ShareCredentialsActivity [CONTEXT service_id=305 ]
+12-26 02:06:40.613 I/ThreadBrSynchronizer( 5572): Scheduled periodic Border Router sync task: PeriodicBrSync [CONTEXT service_id=305 ]
+12-26 02:06:40.617 I/TrustedTime( 5572): Skip initializing when trusted time feature disabled. [CONTEXT service_id=326 ]
+12-26 02:06:40.618 W/ActiveUnlock( 5572): Tried to set empty triggers [CONTEXT service_id=327 ]
+12-26 02:06:40.618 W/ChimeraUtils( 5572): Module com.google.android.gms.activeunlock_primary missing resource null(0)
+12-26 02:06:40.622 I/SnapshotHandler( 5572): Unable to retrieve flag snapshot for com.google.android.gms.trustlet_place, using defaults.
+12-26 02:06:40.623 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.623 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.626 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.626 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.627 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.627 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.627 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.627 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.627 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.627 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.634 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.634 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.634 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.634 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.634 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.634 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.638 I/resolv  (  359): GetAddrInfoHandler::run: {100 786532 100 983140 10128 0}
+12-26 02:06:40.638 D/TrafficStats( 3139): tagSocket(124) with statsTag=0x1809, statsUid=-1
+12-26 02:06:40.640 I/SystemUpdate( 5572): [Installation,ReceiverIntentOperation] Received intent: Intent { act=com.google.android.gms.update.BASE_MODULE_INIT cat=[targeted_intent_op_prefix:.update.control.ReceiverIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-26 02:06:40.640 D/TrafficStats( 3139): tagSocket(124) with statsTag=0x1809, statsUid=-1
+12-26 02:06:40.641 D/TrafficStats( 3139): tagSocket(124) with statsTag=0x1809, statsUid=-1
+12-26 02:06:40.643 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.643 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.648 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.648 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.657 I/ChimeraConfigurator( 5572): Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 02:06:40.660 I/Wear_Controller( 5572): Wearable module requires a companion app to be installed.
+12-26 02:06:40.660 I/Wear_Controller( 5572): onStartup - Wear is not available on this device.
+12-26 02:06:40.676 I/ChimeraConfigurator( 5572): Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 02:06:40.677 I/SystemUpdate( 5572): [Execution,InstallationEventIntentOperation] Handling event of type 1.
+12-26 02:06:40.681 I/GmsDebugLogger( 5572): [73] 1801
+12-26 02:06:40.682 W/ZappDownloader( 5572): No successful module downloads for requested features [vision.ocr].
+12-26 02:06:40.682 I/GmsDebugLogger( 5572): [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 02:06:40.685 W/ChimeraConfigService( 5572): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 02:06:40.685 I/GmsDebugLogger( 5572): [83] 1 [vision.ocr]
+12-26 02:06:40.687 W/Vision  ( 5572): Request for optional module download of ocr failed. Request again.
+12-26 02:06:40.687 W/Vision  ( 5572): Would have logged:
+12-26 02:06:40.687 W/Vision  ( 5572): # dsae@44f943d5
+12-26 02:06:40.687 I/Vision  ( 5572): Schedule retrying download ocr at 157599 with backoff 10 seconds
+12-26 02:06:40.689 I/SystemUpdate( 5572): [Execution,InstallationIntentOperation] Received intent: Intent { act=com.google.android.gms.update.INSTALL_UPDATE cat=[targeted_intent_op_prefix:.update.execution.InstallationIntentOperation] cmp=com.google.android.gms/.chimera.GmsIntentOperationService }.
+12-26 02:06:40.690 I/SystemUpdate( 5572): [Execution,ExecutionManager] Action finished-execution executed for 0.00 seconds.
+12-26 02:06:40.697 D/CompatibilityChangeReporter( 5572): Compat change id reported: 119147584; UID 10128; state: ENABLED
+12-26 02:06:40.711 E/WorkSourceUtil( 5572): Could not find package: com.google.android.gms.westworld
+12-26 02:06:40.741 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.741 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.742 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.742 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.743 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.743 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.744 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.744 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.748 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:40.748 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:40.749 I/GCoreUlr( 5508): WorldUpdater received intent Intent { act=com.google.android.location.reporting.ACTION_UPDATE_WORLD cmp=com.google.android.gms/com.google.android.location.reporting.service.DispatchingService (has extras) } with receiverAction init
+12-26 02:06:40.750 W/ChimeraUtils( 5508): Module com.google.android.gms.location__nonwearable missing resource location_module_display_name(0)
+12-26 02:06:40.753 I/NewModuleComplete( 5572): Received com.google.android.chimera.IntentOperation.NEW_MODULE(com.google.android.gms.chimera.GmsIntentOperationService,2,true)
+12-26 02:06:40.761 I/GCoreUlr( 5508): WorldUpdater:init: Ensuring that reporting is stopped because of reasons: (no Google accounts)
+12-26 02:06:40.767 I/NewModuleHelper( 5572): Received com.google.android.chimera.container.NEW_MODULE_FINALIZE(2/0): com.google.android.gms.chimera.GmsIntentOperationService,2,true
+12-26 02:06:40.767 I/NewModuleHelper( 5572): Completed all new module init intents for all processes.
+12-26 02:06:40.768 I/GCoreUlr( 5508): Unbound from all signal providers.
+12-26 02:06:40.779 I/GCoreUlr( 5508): Unbound from all signal providers.
+12-26 02:06:40.779 I/GCoreUlr( 5508): Stopping handler for UlrDispSvcFast
+12-26 02:06:40.804 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.chimera.container.ConfigService finished executing. cause:5 result: 2 elapsed_millis: 123 uptime_millis: 123 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.873 I/d.process.acore( 1607): Compiler allocated 4139KB to compile android.database.Cursor com.android.providers.contacts.ContactsProvider2.queryLocal(android.net.Uri, java.lang.String[], java.lang.String, java.lang.String[], java.lang.String, long, android.os.CancellationSignal)
+12-26 02:06:40.895 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.896 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.icing.proxy.IcingInternalCorporaUpdateService finished executing. cause:5 result: 1 elapsed_millis: 14 uptime_millis: 14 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.913 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.914 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.928 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.929 I/Pay     ( 5572): Device does not support HCE. [CONTEXT service_id=198 ]
+12-26 02:06:40.930 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 7 uptime_millis: 7 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.948 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.950 W/Pay     ( 5572): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 02:06:40.950 E/Pay     ( 5572): [Migration operation] Active tapandpay account not found! [CONTEXT service_id=198 ]
+12-26 02:06:40.951 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.954 I/Pay     ( 5572): Migration already completed. [CONTEXT service_id=198 ]
+12-26 02:06:40.956 I/Pay     ( 5572): Migration already completed. [CONTEXT service_id=198 ]
+12-26 02:06:40.956 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.956 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.956 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.956 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.957 I/Pay     ( 5572): [SeTosMigration] walletJpEligibility is not enabled [CONTEXT service_id=198 ]
+12-26 02:06:40.958 I/Pay     ( 5572): Wallet install state NOT_INSTALLED [CONTEXT service_id=198 ]
+12-26 02:06:40.959 I/Pay     ( 5572): Migration flag not enabled. [CONTEXT service_id=198 ]
+12-26 02:06:40.960 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 18 uptime_millis: 18 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.977 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.979 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 10 uptime_millis: 10 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:40.984 I/RoleService(  547): Granting default roles...
+12-26 02:06:40.986 I/PermissionControllerServiceImpl(  918): Updating user sensitive for uid 10128
+12-26 02:06:40.987 D/CarrierSvcBindHelper( 1141): onPackageModified: com.google.android.gms
+12-26 02:06:40.988 D/CarrierSvcBindHelper( 1141): No carrier app for: 0
+12-26 02:06:40.988 I/InputReader(  547): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 02:06:40.989 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:40.989 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:40.993 D/StylusManager(  913): Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 02:06:40.995 D/StylusManager(  913): Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 02:06:40.996 E/WakeLock( 5572): DG:service ** IS FORCE-RELEASED ON TIMEOUT **
+12-26 02:06:41.003 D/ControlsListingControllerImpl(  913): ServiceConfig reloaded, count: 0
+12-26 02:06:41.005 D/StylusManager(  913): Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 02:06:41.007 D/StylusManager(  913): Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 02:06:41.009 D/ImsResolver( 1141): maybeAddedImsService, packageName: com.google.android.gms
+12-26 02:06:41.009 D/StylusManager(  913): Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 02:06:41.009 D/StylusManager(  913): Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 02:06:41.010 D/StylusManager(  913): Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 02:06:41.011 D/StylusManager(  913): Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 02:06:41.012 D/StylusManager(  913): Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 02:06:41.012 D/StylusManager(  913): Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 02:06:41.013 D/StylusManager(  913): Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 02:06:41.015 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.019 W/Pay     ( 5572): Active account was null, notification task will be cancelled. [CONTEXT service_id=198 ]
+12-26 02:06:41.019 W/Pay     ( 5572): No account found on the task or the device. Notification task will not be rescheduled. [CONTEXT service_id=198 ]
+12-26 02:06:41.021 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 2 elapsed_millis: 18 uptime_millis: 18 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.025 I/CredManSysServiceImpl(  547): CredentialManagerServiceImpl constructed for: com.google.android.gms/.auth.api.credentials.credman.service.PasswordAndPasskeyService
+12-26 02:06:41.025 I/CredManSysServiceImpl(  547): newServiceInfoLocked, mInfo null, com.google.android.gms/com.google.android.gms.auth.api.credentials.credman.service.PasswordAndPasskeyService
+12-26 02:06:41.029 I/AiAiEcho( 1791): AppFetcherImpl onPackageChanged com.google.android.gms.
+12-26 02:06:41.030 I/AiAiEcho( 1791): AppIndexer Package:[com.google.android.gms] UserProfile:[0] Enabled:[true].
+12-26 02:06:41.030 I/AiAiEcho( 1791): AppFetcherImplV2 updateApps package:[com.google.android.gms], userId:[0], reason:[package is updated.].
+12-26 02:06:41.044 E/RoleControllerServiceImpl(  918): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms.supervision, role: android.app.role.SYSTEM_SUPERVISION
+12-26 02:06:41.046 I/Role    (  918): com.google.android.gms not qualified for android.app.role.SYSTEM_CALL_STREAMING due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.telecom.CallStreamingService', mCategories='[]', mDataScheme='null', mDataType='null'}, mMinTargetSdkVersion=1, mFlags='0', mPermission='android.permission.BIND_CALL_STREAMING_SERVICE', mQueryFlags=0, mMetaData=[]}
+12-26 02:06:41.046 E/RoleControllerServiceImpl(  918): Default/fallback role holder package doesn't qualify for the role, package: com.google.android.gms, role: android.app.role.SYSTEM_CALL_STREAMING
+12-26 02:06:41.047 W/Role    (  918): Default holder doesn't have required signing certificate: com.google.android.apps.work.clouddpc:23962F4B43B9857638EA66F4D419518EAE282491ACDA4B94707BD59003C45E58
+12-26 02:06:41.054 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.057 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 12 uptime_millis: 12 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.079 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService started execution. cause:5 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.082 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.pay.gcmtask.PayGcmTaskService finished executing. cause:5 result: 1 elapsed_millis: 9 uptime_millis: 9 exec_start_elapsed_seconds: 157 [CONTEXT service_id=218 ]
+12-26 02:06:41.094 D/TrafficStats( 5508): tagSocket(6) with statsTag=0x1065fff, statsUid=10142
+12-26 02:06:41.099 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService started execution. cause:5 exec_start_elapsed_seconds: 158 [CONTEXT service_id=218 ]
+12-26 02:06:41.110 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.udc.service.UdcContextInitService finished executing. cause:5 result: 1 elapsed_millis: 16 uptime_millis: 16 exec_start_elapsed_seconds: 158 [CONTEXT service_id=218 ]
+12-26 02:06:41.165 D/TrafficStats( 5508): tagSocket(153) with statsTag=0x1065fff, statsUid=10131
+12-26 02:06:41.257 I/Fitness ( 5508): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 02:06:41.261 W/ChimeraUtils( 5508): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:41.263 I/Fitness ( 5508): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 02:06:41.265 W/ChimeraUtils( 5508): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:41.266 I/Icing   ( 5572): updateResources: need to parse arkh{com.google.android.gms}
+12-26 02:06:41.281 I/Icing   ( 5572): Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 02:06:41.282 I/Icing   ( 5572): Indexing done com.google.android.gms-apps
+12-26 02:06:41.315 W/A       ( 1911): Batch timed out; batchId=1 taskId=-1000006
+12-26 02:06:41.318 W/JobScheduler(  547): Job didn't exist in JobStore: 364d959 #u0a132/-1000006 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-26 02:06:41.339 D/t       ( 1911): Starting download: https://www.gstatic.com/federated_assistant/policy_config_federated_hotword-v610555528.binarypb
+12-26 02:06:41.339 V/t       ( 1911): Is http uri, downloading (uri: https://www.gstatic.com/federated_assistant/policy_config_federated_hotword-v610555528.binarypb)
+12-26 02:06:41.341 D/t       ( 1911): Starting download: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb
+12-26 02:06:41.341 V/t       ( 1911): Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb)
+12-26 02:06:41.343 I/A       ( 1911): NGA Sync: MDD Task: MDD.CHARGING.PERIODIC.TASK done.
+12-26 02:06:41.344 I/A       ( 1911): NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-26 02:06:41.344 I/A       ( 1911): Refresh account policy.
+12-26 02:06:41.345 W/SearchServiceCore( 1911): Abort, client detached.
+12-26 02:06:41.345 W/SearchServiceCore( 1911): Abort, client detached.
+12-26 02:06:41.347 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719015
+12-26 02:06:41.351 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719013
+12-26 02:06:41.362 D/t       ( 1911): Starting download: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb
+12-26 02:06:41.362 V/t       ( 1911): Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb)
+12-26 02:06:41.373 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719014
+12-26 02:06:41.373 W/JobScheduler(  547): Job didn't exist in JobStore: 1b63b5e #u0a154/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-26 02:06:41.374 D/t       ( 1911): Starting download: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz
+12-26 02:06:41.374 V/t       ( 1911): Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz)
+12-26 02:06:41.380 D/t       ( 1911): Starting download: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz
+12-26 02:06:41.380 V/t       ( 1911): Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz)
+12-26 02:06:41.396 E/SingleDataFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.399 E/d       ( 1911): RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@2546965} with executor MoreExecutors.directExecutor()
+12-26 02:06:41.399 E/d       ( 1911): java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.h.e(PG:2)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.j.run(PG:9)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.common.util.concurrent.do.run(PG:4)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:41.399 E/d       ( 1911): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:41.399 E/d       ( 1911): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 02:06:41.399 E/d       ( 1911): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:41.399 E/d       ( 1911): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:41.400 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.400 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.400 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.400 I/A       ( 1911): Starting new batch; batchId=2 corpus=1008
+12-26 02:06:41.400 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1014
+12-26 02:06:41.401 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1015
+12-26 02:06:41.403 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1004
+12-26 02:06:41.403 I/A       ( 1911): Download file group for language pack: en-US
+12-26 02:06:41.403 W/A       ( 1911): Locale en-US is not compatible, please check manifest exists
+12-26 02:06:41.404 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.404 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.404 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.405 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.405 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.405 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.405 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.405 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.405 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.405 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.406 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.406 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.406 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.407 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.407 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.407 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.407 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.407 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.407 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.408 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.408 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.408 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.408 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.408 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.408 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.408 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.408 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.409 D/PhFileGroupPop( 1911): Added file groups assistant_appintegration_appactions_config
+12-26 02:06:41.413 D/PhFileGroupPop( 1911): Added file groups fedass_policy_config_group
+12-26 02:06:41.415 D/PhFileGroupPop( 1911): Added file groups tapas_cortex
+12-26 02:06:41.426 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.426 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.427 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.430 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:41.432 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:41.433 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:41.460 D/StatusBarIconController(  913): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 02:06:41.479 I/PeopleGalProvider( 5572): Gal directories started.
+12-26 02:06:41.480 I/PeopleGalProvider( 5572): Method 1 completed.
+12-26 02:06:41.480 I/PeopleGalProvider( 5572): Method 1 finished successfully.
+12-26 02:06:41.480 I/Bugle   ( 4595): BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@c182d78
+12-26 02:06:41.483 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719016_1d48ae4b292cd15bc945ae5ddedb9565d268f7e2
+12-26 02:06:41.684 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719017_a64a3f98d26fa7e7180cd6d29bf44fced216fc32
+12-26 02:06:41.689 D/t       ( 1911): Starting download: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz
+12-26 02:06:41.689 V/t       ( 1911): Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz)
+12-26 02:06:41.696 D/t       ( 1911): Starting download: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz
+12-26 02:06:41.696 V/t       ( 1911): Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz)
+12-26 02:06:41.714 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719018_5e9da2701f510020f2592c1e5b468922569445d7
+12-26 02:06:41.772 E/MDD     ( 1911): DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719019_b56351a773b9354cf1ebcacf86f309b6489173ac
+12-26 02:06:41.781 D/EGL_emulation(  913): app_time_stats: avg=13991.03ms min=517.86ms max=27464.20ms count=2
+12-26 02:06:41.836 I/NetworkScheduler.Stats( 5508): Task com.google.android.gms/com.google.android.gms.clearcut.uploader.QosUploaderService finished executing. cause:5 result: 1 elapsed_millis: 1750 uptime_millis: 1750 exec_start_elapsed_seconds: 156 [CONTEXT service_id=218 ]
+12-26 02:06:41.890 E/SingleDataFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.890 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/d       ( 1911): RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@876e033} with executor MoreExecutors.directExecutor()
+12-26 02:06:41.891 E/d       ( 1911): java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.d.i(PG:1)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.h.e(PG:2)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.j.run(PG:9)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.common.util.concurrent.do.run(PG:4)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:41.891 E/d       ( 1911): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:41.891 E/d       ( 1911): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.i.i.run(PG:2)
+12-26 02:06:41.891 E/d       ( 1911): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:41.891 E/d       ( 1911): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.891 E/PhFileGroupPop( 1911): Failed to add file group 
+12-26 02:06:41.892 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1015
+12-26 02:06:41.892 I/A       ( 1911): Download file group for language pack: en-US
+12-26 02:06:41.892 W/A       ( 1911): Locale en-US is not compatible, please check manifest exists
+12-26 02:06:41.892 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.892 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.892 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1014
+12-26 02:06:41.893 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.893 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.893 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.893 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.893 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.893 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.893 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.893 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.893 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.894 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.894 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.894 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.894 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.894 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.894 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.894 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.894 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.894 I/A       ( 1911): Using proto config with mendel
+12-26 02:06:41.895 I/A       ( 1911): Merging legacy hotword config map with new proto.
+12-26 02:06:41.895 I/A       ( 1911): Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.895 I/A       ( 1911): Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-26 02:06:41.895 I/A       ( 1911): Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-26 02:06:41.895 I/A       ( 1911): Skipping. Expected model: 2 Found: 1
+12-26 02:06:41.895 I/A       ( 1911): Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-26 02:06:41.895 I/HotwordModelPopulator( 1911): #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-26 02:06:41.895 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1004
+12-26 02:06:41.895 D/PhFileGroupPop( 1911): Added file groups assistant_appintegration_appactions_config
+12-26 02:06:41.896 D/PhFileGroupPop( 1911): Added file groups fedass_policy_config_group
+12-26 02:06:41.896 D/PhFileGroupPop( 1911): Added file groups tapas_cortex
+12-26 02:06:41.897 I/A       ( 1911): Joining existing batch; batchId=2 corpus=1008
+12-26 02:06:41.898 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.898 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.898 I/MicroModelsUtil( 1911): #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798250719012]
+12-26 02:06:41.899 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:41.900 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:41.900 I/HotwordModelPopulator( 1911): Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-26 02:06:42.351 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:42.351 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:42.353 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:42.353 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:42.403 I/A       ( 1911): Scheduled one-off task for batch; batchId=2 taskId=-1000008 corpora=[1004,1008,1014,1015]
+12-26 02:06:42.403 I/A       ( 1911): Pending callbacks: 1
+12-26 02:06:42.451 W/BpBinder( 6500): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 02:06:42.451 W/ProcessState( 6500): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 02:06:42.490 I/hwservicemanager(  154): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 02:06:42.490 I/Gralloc4( 6500): mapper 4.x is not supported
+12-26 02:06:42.664 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-26 02:06:42.640 I/netd    (  359): tetherGetStats() -> {[]} <0.49ms>
+12-26 02:06:42.645 I/netd    (  359): bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-26 02:06:42.647 I/netd    (  359): bandwidthRemoveInterfaceQuota(eth0) <0.59ms>
+12-26 02:06:42.648 I/netd    (  359): bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.55ms>
+12-26 02:06:42.934 D/StatusBarIconController(  913): ignoring old pipeline callback because the new wifi icon is enabled
+12-26 02:06:43.355 I/AppsFilter(  547): interaction: PackageSetting{1511475 com.abdo.stalkertv3/10192} -> PackageSetting{732b01c com.google.android.contacts/10154} BLOCKED
+12-26 02:06:43.362 D/CarrierSvcBindHelper( 1141): onPackageModified: com.google.android.contacts
+12-26 02:06:43.362 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:43.363 V/MediaPlayerList( 1113): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:43.364 D/CarrierSvcBindHelper( 1141): No carrier app for: 0
+12-26 02:06:43.365 I/InputReader(  547): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 02:06:43.368 D/ControlsListingControllerImpl(  913): ServiceConfig reloaded, count: 0
+12-26 02:06:43.378 D/StylusManager(  913): Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 02:06:43.379 I/PermissionControllerServiceImpl(  918): Updating user sensitive for uid 10154
+12-26 02:06:43.395 D/StylusManager(  913): Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 02:06:43.399 D/StylusManager(  913): Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 02:06:43.399 D/StylusManager(  913): Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 02:06:43.403 D/StylusManager(  913): Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 02:06:43.404 D/StylusManager(  913): Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 02:06:43.404 D/StylusManager(  913): Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 02:06:43.405 D/StylusManager(  913): Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 02:06:43.407 E/system_server(  547): No package ID 7f found for resource ID 0x7f080107.
+12-26 02:06:43.407 E/system_server(  547): No package ID 7f found for resource ID 0x7f150560.
+12-26 02:06:43.407 D/StylusManager(  913): Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 02:06:43.407 D/StylusManager(  913): Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 02:06:43.415 I/AiAiEcho( 1791): AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-26 02:06:43.417 I/AiAiEcho( 1791): AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-26 02:06:43.417 I/AiAiEcho( 1791): AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-26 02:06:43.420 D/StylusManager(  913): Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 02:06:43.427 D/ImsResolver( 1141): maybeAddedImsService, packageName: com.google.android.contacts
+12-26 02:06:43.857 I/Bugle   ( 4595): BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@c182d78
+12-26 02:06:43.863 I/Fitness ( 5508): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 02:06:43.868 I/Fitness ( 5508): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 02:06:43.868 W/ChimeraUtils( 5508): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:43.871 W/ChimeraUtils( 5508): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:43.879 I/Icing   ( 5572): Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 02:06:43.882 I/Icing   ( 5572): Indexing done com.google.android.gms-apps
+12-26 02:06:43.884 I/Icing   ( 5572): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 02:06:43.886 I/Icing   ( 5572): Indexing done com.google.android.gms-internal.3p:MobileApplication
