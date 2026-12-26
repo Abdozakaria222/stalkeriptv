@@ -1,0 +1,432 @@
+12-26 02:15:44.995 W/GCM     ( 2109): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.abdo.stalkertv3 flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-26 02:15:44.996 W/GCM     ( 2109): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.abdo.stalkertv3 flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-26 02:15:45.005 D/ImsResolver( 2245): maybeAddedImsService, packageName: com.abdo.stalkertv3
+12-26 02:15:45.008 I/ActivityManager( 1941): START u0 {flg=0x10000000 cmp=com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity} from uid 2000
+12-26 02:15:45.053 I/abdo.stalkertv( 5545): Late-enabling -Xcheck:jni
+12-26 02:15:45.081 W/abdo.stalkertv( 5545): Unexpected CPU variant for X86 using defaults: x86_64
+12-26 02:15:45.079 I/ChromeSync( 2440): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.abdo.stalkertv3 flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+12-26 02:15:45.104 I/ActivityManager( 1941): Start proc 5545:com.abdo.stalkertv3/u0a86 for activity com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity
+12-26 02:15:45.105 I/FontLog ( 2440): Package com.abdo.stalkertv3 has no metadata [CONTEXT service_id=132 ]
+12-26 02:15:45.246 I/ChromeSync( 2440): [Persistence,AffiliationManager] One of affiliation or grouping data for android://iru0SEaMRA1tvv1rppBDaP4cqfMf95DyEFBwDtWLWabUYFYnomtnZXK5gObRKyGWei8ErRDfjtXDpgUfQvN77g==@com.abdo.stalkertv3/ was not found. Marking affiliation data as stale...
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/FontFamily;-><init>()V (light greylist, reflection)
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/FontFamily;->addFontFromAssetManager(Landroid/content/res/AssetManager;Ljava/lang/String;IZIII[Landroid/graphics/fonts/FontVariationAxis;)Z (light greylist, reflection)
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/FontFamily;->addFontFromBuffer(Ljava/nio/ByteBuffer;I[Landroid/graphics/fonts/FontVariationAxis;II)Z (light greylist, reflection)
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/FontFamily;->freeze()Z (light greylist, reflection)
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/FontFamily;->abortCreation()V (light greylist, reflection)
+12-26 02:15:45.449 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/graphics/Typeface;->createFromFamiliesWithDefault([Landroid/graphics/FontFamily;Ljava/lang/String;II)Landroid/graphics/Typeface; (light greylist, reflection)
+12-26 02:15:45.537 I/abdo.stalkertv( 5545): The ClassLoaderContext is a special shared library.
+12-26 02:15:45.576 E/cr_VariationsUtils( 5545): Failed reading seed file "/data/user/0/com.abdo.stalkertv3/app_webview/variations_seed_new": /data/user/0/com.abdo.stalkertv3/app_webview/variations_seed_new (No such file or directory)
+12-26 02:15:45.576 E/cr_VariationsUtils( 5545): Failed reading seed file "/data/user/0/com.abdo.stalkertv3/app_webview/variations_seed": /data/user/0/com.abdo.stalkertv3/app_webview/variations_seed (No such file or directory)
+12-26 02:15:45.583 I/chromium( 5545): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 02:15:45.591 I/ActivityManager( 1941): Start proc 5584:com.android.chrome:webview_service/u0a73 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-26 02:15:45.598 I/cr_BrowserStartup( 5545): Initializing chromium process, singleProcess=false
+12-26 02:15:45.608 I/ActivityManager( 1941): Start proc 5602:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.abdo.stalkertv3/org.chromium.content.app.SandboxedProcessService0
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker;-><init>(Landroid/content/Context;I)V (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker;->logEvent(Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;)V (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionStarted(I)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionModified(II)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionModified(IILandroid/view/textclassifier/TextClassification;)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionModified(IILandroid/view/textclassifier/TextSelection;)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionAction(III)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.673 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent;->selectionAction(IIILandroid/view/textclassifier/TextClassification;)Landroid/view/textclassifier/logging/SmartSelectionEventTracker$SelectionEvent; (light greylist, reflection)
+12-26 02:15:45.747 I/chromium( 5602): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-26 02:15:45.783 W/cr_MediaCodecUtil( 5545): HW encoder for video/avc is not available on this device.
+12-26 02:15:45.976 I/ActivityManager( 1941): Displayed com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity: +943ms
+12-26 02:15:46.027 W/cr_CrashFileManager( 5545): /data/user/0/com.abdo.stalkertv3/cache/WebView/Crash Reports does not exist or is not a directory
+12-26 02:16:00.962 D/VLC/JNI/VLCObject( 5545): JNI interface loaded.
+12-26 02:16:00.970 E/VLC     ( 5545): [0000759d11e94790/15a9] libvlc audio output: GetStaticFieldID(AudioFormat.ENCODING_PCM_32BIT) failed
+12-26 02:16:01.036 D/SurfaceFlinger( 1776): duplicate layer name: changing SurfaceView - com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity to SurfaceView - com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity#1
+12-26 02:16:01.054 D/SurfaceFlinger( 1776): duplicate layer name: changing Background for -SurfaceView - com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity to Background for -SurfaceView - com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity#1
+12-26 02:16:01.238 I/VLC     ( 5545): [0000759d127a3d90/1660] libvlc packetizer: AAC channels: 1 samplerate: 48000
+12-26 02:16:01.363 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:01.477 I/abdo.stalkertv( 5545): Background concurrent copying GC freed 34369(5MB) AllocSpace objects, 19(1120KB) LOS objects, 49% free, 2MB/4MB, paused 9.529ms total 131.311ms
+12-26 02:16:01.524 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 0 not implemented
+12-26 02:16:01.524 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 0 not implemented
+12-26 02:16:01.526 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:01.527 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:01.963 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:02.130 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:02.160 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:02.417 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 3 not implemented
+12-26 02:16:03.412 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:03.748 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 15 lines
+12-26 02:16:04.412 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 28 lines
+12-26 02:16:05.412 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 48 lines
+12-26 02:16:05.950 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 25 lines
+12-26 02:16:06.253 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:16:06.486 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:06.549 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:06.672 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:06.762 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:07.418 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 24 lines
+12-26 02:16:08.388 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:16:09.417 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 36 lines
+12-26 02:16:10.155 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 30 lines
+12-26 02:16:10.451 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 12 lines
+12-26 02:16:11.294 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:16:12.435 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 44 lines
+12-26 02:16:13.294 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:16:13.429 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:16:14.426 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 44 lines
+12-26 02:16:14.587 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:16:15.417 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 33 lines
+12-26 02:16:15.582 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:16:15.692 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:16.302 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 23 lines
+12-26 02:16:16.532 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:17.452 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 37 lines
+12-26 02:16:17.906 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 18 lines
+12-26 02:16:18.419 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 15 lines
+12-26 02:16:18.627 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:18.879 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:16:19.419 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 18 lines
+12-26 02:16:19.752 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:19.796 E/VLC     ( 5545): [0000759d084fc3d0/1668] libvlc window: request 1 not implemented
+12-26 02:16:19.861 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:16:19.938 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:20.440 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 23 lines
+12-26 02:16:20.510 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:20.622 E/VLC-std ( 5545): [h264 @ 0x759d12776c00] get_buffer() failed
+12-26 02:16:20.622 E/VLC-std ( 5545): [h264 @ 0x759d12776c00] thread_get_buffer() failed
+12-26 02:16:20.622 E/VLC-std ( 5545): [h264 @ 0x759d12776c00] decode_slice_header error
+12-26 02:16:20.622 E/VLC-std ( 5545): [h264 @ 0x759d12776c00] no frame!
+12-26 02:16:20.623 E/VLC-std ( 5545): [h264 @ 0x759d0f759000] get_buffer() failed
+12-26 02:16:20.623 E/VLC-std ( 5545): [h264 @ 0x759d0f759000] thread_get_buffer() failed
+12-26 02:16:20.623 E/VLC-std ( 5545): [h264 @ 0x759d0f759000] decode_slice_header error
+12-26 02:16:20.623 E/VLC-std ( 5545): [h264 @ 0x759d0f759000] no frame!
+12-26 02:16:26.963 I/cr_MediaCodecBridge( 5545): create MediaCodec video decoder, mime video/avc
+12-26 02:16:27.032 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678081
+12-26 02:16:27.122 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:16:27.440 I/abdo.stalkertv( 5545): WaitForGcToComplete blocked HeapTrim on None for 6.858ms
+12-26 02:16:30.606 W/cr_MediaCodecBridge( 5545): Releasing: OMX.google.h264.decoder
+12-26 02:16:30.700 W/cr_MediaCodecBridge( 5545): Codec released
+12-26 02:16:31.269 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 1 not implemented
+12-26 02:16:31.402 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 0 not implemented
+12-26 02:16:31.402 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 0 not implemented
+12-26 02:16:31.437 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:31.438 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 1 not implemented
+12-26 02:16:31.452 E/VLC     ( 5545): [0000759d1613e610/17f1] libvlc decoder: Timestamp conversion failed for 1: no reference clock
+12-26 02:16:31.452 E/VLC     ( 5545): [0000759d1613e610/17f1] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:16:31.846 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:31.949 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 1 not implemented
+12-26 02:16:31.953 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:32.010 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 1 not implemented
+12-26 02:16:32.221 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:16:32.269 E/VLC     ( 5545): [0000759cfc3016d0/17f2] libvlc window: request 3 not implemented
+12-26 02:16:32.420 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:16:33.283 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 36 lines
+12-26 02:16:33.424 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:34.408 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 43 lines
+12-26 02:16:34.763 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 13 lines
+12-26 02:16:35.111 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:16:35.422 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 14 lines
+12-26 02:16:35.587 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:16:35.779 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 7 lines
+12-26 02:16:36.392 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 20 lines
+12-26 02:16:36.552 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:36.622 E/VLC-std ( 5545): [h264 @ 0x759d11e54500] get_buffer() failed
+12-26 02:16:36.622 E/VLC-std ( 5545): [h264 @ 0x759d11e54500] thread_get_buffer() failed
+12-26 02:16:36.622 E/VLC-std ( 5545): [h264 @ 0x759d11e54500] decode_slice_header error
+12-26 02:16:36.622 E/VLC-std ( 5545): [h264 @ 0x759d11e54500] no frame!
+12-26 02:16:36.705 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:16:55.825 I/VLC     ( 5545): [0000759cfcbf2c90/1890] libvlc packetizer: AAC channels: 1 samplerate: 48000
+12-26 02:16:55.874 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:16:56.054 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 0 not implemented
+12-26 02:16:56.054 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 0 not implemented
+12-26 02:16:56.073 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:16:56.079 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:16:56.599 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:16:56.827 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:16:56.876 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 3 not implemented
+12-26 02:16:56.921 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:16:57.008 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:16:57.975 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:16:58.327 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:16:58.447 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:16:59.447 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 48 lines
+12-26 02:17:00.425 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 47 lines
+12-26 02:17:00.567 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:17:00.865 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 12 lines
+12-26 02:17:01.000 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:01.096 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:01.189 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:17:01.220 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:01.284 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:17:01.391 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:17:02.444 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 43 lines
+12-26 02:17:03.100 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 28 lines
+12-26 02:17:03.335 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:17:03.411 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:03.501 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:04.453 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 36 lines
+12-26 02:17:05.418 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 45 lines
+12-26 02:17:06.002 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 25 lines
+12-26 02:17:06.452 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 19 lines
+12-26 02:17:06.976 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 23 lines
+12-26 02:17:07.446 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 20 lines
+12-26 02:17:08.467 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 44 lines
+12-26 02:17:09.266 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 37 lines
+12-26 02:17:09.454 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 7 lines
+12-26 02:17:10.164 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 31 lines
+12-26 02:17:10.382 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:17:10.453 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:10.763 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 11 lines
+12-26 02:17:10.973 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:17:11.389 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:17:11.469 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:12.332 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 39 lines
+12-26 02:17:12.457 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:17:12.543 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:17:13.116 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 22 lines
+12-26 02:17:13.343 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:17:13.447 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:14.015 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 25 lines
+12-26 02:17:14.281 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:17:14.328 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:17:14.364 E/VLC     ( 5545): [0000759cfca0f250/1898] libvlc window: request 1 not implemented
+12-26 02:17:15.074 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 28 lines
+12-26 02:17:15.175 E/VLC-std ( 5545): [h264 @ 0x759d121fb400] get_buffer() failed
+12-26 02:17:15.175 E/VLC-std ( 5545): [h264 @ 0x759d121fb400] thread_get_buffer() failed
+12-26 02:17:15.175 E/VLC-std ( 5545): [h264 @ 0x759d121fb400] decode_slice_header error
+12-26 02:17:15.175 E/VLC-std ( 5545): [h264 @ 0x759d121fb400] no frame!
+12-26 02:17:15.176 E/VLC-std ( 5545): [h264 @ 0x759d12130700] get_buffer() failed
+12-26 02:17:15.176 E/VLC-std ( 5545): [h264 @ 0x759d12130700] thread_get_buffer() failed
+12-26 02:17:15.176 E/VLC-std ( 5545): [h264 @ 0x759d12130700] decode_slice_header error
+12-26 02:17:15.176 E/VLC-std ( 5545): [h264 @ 0x759d12130700] no frame!
+12-26 02:17:21.639 I/cr_MediaCodecBridge( 5545): create MediaCodec video decoder, mime video/avc
+12-26 02:17:21.659 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678082
+12-26 02:17:21.738 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:17:25.720 W/cr_MediaCodecBridge( 5545): Releasing: OMX.google.h264.decoder
+12-26 02:17:25.758 W/cr_MediaCodecBridge( 5545): Codec released
+12-26 02:17:26.417 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 1 not implemented
+12-26 02:17:26.521 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 0 not implemented
+12-26 02:17:26.521 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 0 not implemented
+12-26 02:17:26.522 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:26.577 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 1 not implemented
+12-26 02:17:26.648 E/VLC     ( 5545): [0000759cfcbf2210/1a36] libvlc decoder: Timestamp conversion failed for 1: no reference clock
+12-26 02:17:26.648 E/VLC     ( 5545): [0000759cfcbf2210/1a36] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:17:26.648 E/VLC     ( 5545): [0000759cfcbf1e90/1a35] libvlc decoder: Timestamp conversion failed for 63001: no reference clock
+12-26 02:17:26.648 E/VLC     ( 5545): [0000759cfcbf1e90/1a35] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:17:27.013 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:17:27.071 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 1 not implemented
+12-26 02:17:27.383 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 12 lines
+12-26 02:17:27.424 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 3 not implemented
+12-26 02:17:27.449 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:17:27.469 E/VLC     ( 5545): [0000759cf5c13d10/1a39] libvlc window: request 1 not implemented
+12-26 02:17:28.471 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 42 lines
+12-26 02:17:29.474 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 44 lines
+12-26 02:17:29.889 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 16 lines
+12-26 02:17:30.442 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:17:30.965 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 20 lines
+12-26 02:17:31.474 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 14 lines
+12-26 02:17:31.588 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:17:31.726 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:17:31.995 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:17:51.525 I/ExoPlayerImpl( 5545): Init e784a18 [AndroidXMedia3/1.4.1] [generic_x86_64, Android SDK built for x86_64, Google, 28]
+12-26 02:17:51.585 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/media/AudioTrack;->getLatency()I (light greylist, reflection)
+12-26 02:17:52.084 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678083
+12-26 02:17:52.242 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:17:52.251 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/media/AudioTrack$Builder;->setOffloadedPlayback(Z)Landroid/media/AudioTrack$Builder; (dark greylist, linking)
+12-26 02:17:52.251 W/abdo.stalkertv( 5545): Accessing hidden method Landroid/media/AudioTrack$Builder;->setOffloadedPlayback(Z)Landroid/media/AudioTrack$Builder; (dark greylist, linking)
+12-26 02:17:52.306 I/abdo.stalkertv( 5545): Background concurrent copying GC freed 9330(783KB) AllocSpace objects, 2(56KB) LOS objects, 49% free, 4MB/8MB, paused 1.522ms total 164.599ms
+12-26 02:18:12.122 I/ExoPlayerImpl( 5545): Release e784a18 [AndroidXMedia3/1.4.1] [generic_x86_64, Android SDK built for x86_64, Google, 28] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-26 02:18:12.193 W/ExoPlayerImplInternal( 5545): Ignoring messages sent after release.
+12-26 02:18:18.679 I/cr_MediaCodecBridge( 5545): create MediaCodec video decoder, mime video/avc
+12-26 02:18:18.699 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678084
+12-26 02:18:18.754 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:18:22.872 W/cr_MediaCodecBridge( 5545): Releasing: OMX.google.h264.decoder
+12-26 02:18:22.935 W/cr_MediaCodecBridge( 5545): Codec released
+12-26 02:18:23.271 I/ExoPlayerImpl( 5545): Init 94fc963 [AndroidXMedia3/1.4.1] [generic_x86_64, Android SDK built for x86_64, Google, 28]
+12-26 02:18:23.665 I/abdo.stalkertv( 5545): Background concurrent copying GC freed 10878(1005KB) AllocSpace objects, 39(4MB) LOS objects, 49% free, 4MB/8MB, paused 3.713ms total 247.097ms
+12-26 02:18:23.795 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678085
+12-26 02:18:23.929 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:18:24.499 I/abdo.stalkertv( 5545): Background concurrent copying GC freed 2259(282KB) AllocSpace objects, 10(1200KB) LOS objects, 43% free, 7MB/13MB, paused 1.415ms total 328.033ms
+12-26 02:18:29.964 I/ExoPlayerImpl( 5545): Release 94fc963 [AndroidXMedia3/1.4.1] [generic_x86_64, Android SDK built for x86_64, Google, 28] [media3.common, media3.ui, media3.exoplayer, media3.decoder, media3.datasource, media3.extractor]
+12-26 02:18:30.048 W/ExoPlayerImplInternal( 5545): Ignoring messages sent after release.
+12-26 02:18:50.007 I/VLC     ( 5545): [0000759d08298490/2257] libvlc packetizer: AAC channels: 1 samplerate: 48000
+12-26 02:18:50.118 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:50.267 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 0 not implemented
+12-26 02:18:50.267 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 0 not implemented
+12-26 02:18:50.278 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:18:50.281 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:50.713 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:18:50.785 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:18:50.819 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:50.937 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:51.165 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 3 not implemented
+12-26 02:18:52.166 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:52.518 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:18:53.518 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 48 lines
+12-26 02:18:54.508 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 47 lines
+12-26 02:18:54.559 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:18:55.199 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 28 lines
+12-26 02:18:55.449 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:18:55.588 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:55.667 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:18:56.521 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 36 lines
+12-26 02:18:57.487 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 40 lines
+12-26 02:18:58.521 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 39 lines
+12-26 02:18:59.526 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 40 lines
+12-26 02:19:00.444 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:19:00.534 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:01.495 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 41 lines
+12-26 02:19:02.514 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 41 lines
+12-26 02:19:03.525 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 42 lines
+12-26 02:19:03.732 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:03.873 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:19:04.069 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:19:04.533 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 15 lines
+12-26 02:19:04.743 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:19:05.327 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:19:05.484 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:05.885 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:06.518 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 23 lines
+12-26 02:19:06.704 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:19:07.291 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 24 lines
+12-26 02:19:07.394 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:07.512 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:07.769 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:19:07.925 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:19:08.300 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 10 lines
+12-26 02:19:08.420 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:09.118 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 22 lines
+12-26 02:19:09.331 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:19:09.399 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:09.677 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:09.712 E/VLC     ( 5545): [0000759d153d66d0/225f] libvlc window: request 1 not implemented
+12-26 02:19:09.957 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 10 lines
+12-26 02:19:10.103 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:10.163 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:10.438 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 13 lines
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da700] get_buffer() failed
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da700] thread_get_buffer() failed
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da700] decode_slice_header error
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da700] no frame!
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da200] get_buffer() failed
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da200] thread_get_buffer() failed
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da200] decode_slice_header error
+12-26 02:19:10.578 E/VLC-std ( 5545): [h264 @ 0x759d0f6da200] no frame!
+12-26 02:19:16.893 I/cr_MediaCodecBridge( 5545): create MediaCodec video decoder, mime video/avc
+12-26 02:19:16.950 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678086
+12-26 02:19:17.096 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:19:22.275 W/cr_MediaCodecBridge( 5545): Releasing: OMX.google.h264.decoder
+12-26 02:19:22.327 W/cr_MediaCodecBridge( 5545): Codec released
+12-26 02:19:22.970 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 1 not implemented
+12-26 02:19:23.041 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 0 not implemented
+12-26 02:19:23.042 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 0 not implemented
+12-26 02:19:23.059 E/VLC     ( 5545): [0000759cfcbf3710/2422] libvlc decoder: Timestamp conversion failed for 1: no reference clock
+12-26 02:19:23.059 E/VLC     ( 5545): [0000759cfcbf3710/2422] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:19:23.060 E/VLC     ( 5545): [0000759cfcbf2c90/2421] libvlc decoder: Timestamp conversion failed for 63001: no reference clock
+12-26 02:19:23.060 E/VLC     ( 5545): [0000759cfcbf2c90/2421] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:19:23.066 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 1 not implemented
+12-26 02:19:23.067 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 1 not implemented
+12-26 02:19:23.547 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:19:23.857 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 7 lines
+12-26 02:19:23.883 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 1 not implemented
+12-26 02:19:23.946 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:23.994 E/VLC     ( 5545): [0000759d127d77d0/2425] libvlc window: request 3 not implemented
+12-26 02:19:24.552 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 24 lines
+12-26 02:19:25.543 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:19:26.177 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 26 lines
+12-26 02:19:26.278 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:26.545 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:27.363 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 32 lines
+12-26 02:19:27.536 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:19:27.751 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:19:28.188 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 16 lines
+12-26 02:19:28.297 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:28.442 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:19:49.776 I/VLC     ( 5545): [0000759d084f3d10/24cb] libvlc packetizer: AAC channels: 1 samplerate: 48000
+12-26 02:19:49.914 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:49.949 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 0 not implemented
+12-26 02:19:49.952 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 0 not implemented
+12-26 02:19:49.965 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:49.968 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:50.322 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:50.950 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 3 not implemented
+12-26 02:19:50.962 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:51.055 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:52.541 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 31 lines
+12-26 02:19:53.550 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 48 lines
+12-26 02:19:54.484 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 45 lines
+12-26 02:19:55.273 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 33 lines
+12-26 02:19:55.519 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:19:55.612 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:55.669 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:19:56.569 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 40 lines
+12-26 02:19:57.449 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 35 lines
+12-26 02:19:58.574 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 42 lines
+12-26 02:19:59.563 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:19:59.964 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 16 lines
+12-26 02:20:00.369 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 12 lines
+12-26 02:20:00.561 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 5 lines
+12-26 02:20:01.580 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 42 lines
+12-26 02:20:02.581 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 42 lines
+12-26 02:20:03.526 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 41 lines
+12-26 02:20:03.942 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 16 lines
+12-26 02:20:04.384 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:20:04.556 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:20:05.214 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 24 lines
+12-26 02:20:05.383 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:05.547 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:20:06.501 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 38 lines
+12-26 02:20:06.575 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:20:06.857 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 10 lines
+12-26 02:20:07.170 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:20:07.416 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 8 lines
+12-26 02:20:07.813 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 9 lines
+12-26 02:20:08.367 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 21 lines
+12-26 02:20:08.693 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:20:08.699 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:08.725 E/VLC     ( 5545): [0000759d0572f4d0/24d3] libvlc window: request 1 not implemented
+12-26 02:20:08.741 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:08.822 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:09.046 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 10 lines
+12-26 02:20:09.430 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 17 lines
+12-26 02:20:09.574 E/VLC-std ( 5545): [h264 @ 0x759d12777600] get_buffer() failed
+12-26 02:20:09.574 E/VLC-std ( 5545): [h264 @ 0x759d12777600] thread_get_buffer() failed
+12-26 02:20:09.574 E/VLC-std ( 5545): [h264 @ 0x759d12777600] decode_slice_header error
+12-26 02:20:09.574 E/VLC-std ( 5545): [h264 @ 0x759d12777600] no frame!
+12-26 02:20:09.575 E/VLC-std ( 5545): [h264 @ 0x759d0f6d7f00] get_buffer() failed
+12-26 02:20:09.575 E/VLC-std ( 5545): [h264 @ 0x759d0f6d7f00] thread_get_buffer() failed
+12-26 02:20:09.575 E/VLC-std ( 5545): [h264 @ 0x759d0f6d7f00] decode_slice_header error
+12-26 02:20:09.575 E/VLC-std ( 5545): [h264 @ 0x759d0f6d7f00] no frame!
+12-26 02:20:16.067 I/cr_MediaCodecBridge( 5545): create MediaCodec video decoder, mime video/avc
+12-26 02:20:16.102 I/MediaCodec( 5545): [OMX.google.h264.decoder] setting surface generation to 5678087
+12-26 02:20:16.175 D/MediaCodec( 5545): [OMX.google.h264.decoder] setting dataspace on output surface to #104
+12-26 02:20:20.951 W/chromium( 5545): [WARNING:audio_sync_reader.cc(187)] ASR: No room in socket buffer.: Broken pipe (32)
+12-26 02:20:20.953 E/VLC-std ( 5545): [WARNING:audio_sync_reader.cc(187)] ASR: No room in socket buffer.: Broken pipe (32)
+12-26 02:20:21.053 W/cr_MediaCodecBridge( 5545): Releasing: OMX.google.h264.decoder
+12-26 02:20:21.111 W/cr_MediaCodecBridge( 5545): Codec released
+12-26 02:20:21.519 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 1 not implemented
+12-26 02:20:21.674 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 0 not implemented
+12-26 02:20:21.674 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 0 not implemented
+12-26 02:20:21.695 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:21.702 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 1 not implemented
+12-26 02:20:22.001 E/VLC     ( 5545): [0000759cfcbf1090/2689] libvlc decoder: Timestamp conversion failed for 271001: no reference clock
+12-26 02:20:22.008 E/VLC     ( 5545): [0000759cfcbf1090/2689] libvlc decoder: Could not convert timestamp 0 for FFmpeg
+12-26 02:20:22.125 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 1 not implemented
+12-26 02:20:22.486 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 14 lines
+12-26 02:20:22.529 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 3 not implemented
+12-26 02:20:22.572 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 2 lines
+12-26 02:20:22.662 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 3 lines
+12-26 02:20:22.719 E/VLC     ( 5545): [0000759cf5c140d0/268b] libvlc window: request 1 not implemented
+12-26 02:20:23.566 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 36 lines
+12-26 02:20:24.576 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 40 lines
+12-26 02:20:24.733 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:20:24.921 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 6 lines
+12-26 02:20:25.559 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 20 lines
+12-26 02:20:25.931 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 12 lines
+12-26 02:20:26.073 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:26.573 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 16 lines
+12-26 02:20:26.670 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 1 line
+12-26 02:20:26.838 E/VLC-std ( 5545): [h264 @ 0x759d11ff4800] get_buffer() failed
+12-26 02:20:26.838 E/VLC-std ( 5545): [h264 @ 0x759d11ff4800] thread_get_buffer() failed
+12-26 02:20:26.838 E/VLC-std ( 5545): [h264 @ 0x759d11ff4800] decode_slice_header error
+12-26 02:20:26.838 E/VLC-std ( 5545): [h264 @ 0x759d11ff4800] no frame!
+12-26 02:20:26.923 I/chatty  ( 5545): uid=10086(com.abdo.stalkertv3) AWindowHandler identical 4 lines
+12-26 02:20:41.119 I/abdo.stalkertv( 5545): Explicit concurrent copying GC freed 11901(975KB) AllocSpace objects, 5(460KB) LOS objects, 49% free, 2MB/5MB, paused 744us total 6.188ms
+12-26 02:20:41.145 I/ActivityManager( 1941): Force stopping com.abdo.stalkertv3 appid=10086 user=0: from pid 9981
+12-26 02:20:41.146 I/ActivityManager( 1941): Killing 5545:com.abdo.stalkertv3/u0a86 (adj 0): stop com.abdo.stalkertv3
+12-26 02:20:41.147 W/ActivityManager( 1941): Force removing ActivityRecord{ab6be6b u0 com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity t6}: app died, no saved state
+12-26 02:20:41.168 W/SurfaceFlinger( 1776): Attempting to destroy on removed layer: AppWindowToken{d128e61 token=Token{f95ddc8 ActivityRecord{ab6be6b u0 com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity t6}}}#0

@@ -1,0 +1,40 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 471032 Realtime: 471032
+
+** MEMINFO in pid 5545 [com.abdo.stalkertv3] **
+                   Pss  Private  Private  SwapPss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------
+  Native Heap    37362    37264        0        0    86016    39935    46080
+  Dalvik Heap     3001     2936        0        0     5303     2652     2651
+ Dalvik Other     2848     2848        0        0                           
+        Stack       76       76        0        0                           
+       Ashmem     1549     1480        0        0                           
+    Other dev      120        0      120        0                           
+     .so mmap    22760     1628    17536        0                           
+    .apk mmap    40150    10512    27648        0                           
+    .dex mmap     7965      320     5628        0                           
+    .oat mmap       84        0        0        0                           
+    .art mmap     6793     6276        0        0                           
+   Other mmap     1612        4     1580        0                           
+      Unknown     2190     2188        0        0                           
+        TOTAL   126510    65532    52512        0    91319    42587    48731
+ 
+ App Summary
+                       Pss(KB)
+                        ------
+           Java Heap:     9212
+         Native Heap:    37264
+                Code:    63272
+               Stack:       76
+            Graphics:        0
+       Private Other:     8220
+              System:     8466
+ 
+               TOTAL:   126510       TOTAL SWAP PSS:        0
+ 
+ Objects
+               Views:       52         ViewRootImpl:        1
+         AppContexts:        4           Activities:        1
+              Assets:        5        AssetManagers:        0
+       Local Binders:       37        Proxy Binders:       33
