@@ -1,0 +1,27 @@
+[0.3] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[0.3] ok: the app is up after 7 ms
+[0.4] host 5202592 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2444 grep -m2 qemu
+[2.9] ok: the app is up after 3 ms
+[6.2] shot b-plain-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[6.2] host 5203312 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2424 grep -m2 qemu
+[7.3] 0 host 5203448 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2424 grep -m2 qemu
+[8.4] 1 host 5203676 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2436 grep -m2 qemu
+[28.4] eval failed window.__stalker.S.screen+" "+document.querySelectorAll("#s-hub img").length no answer: Runtime.evaluate
+[28.4] page null
+[29.4] 2 host 5310804 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2436 grep -m2 qemu
+[30.4] 3 host 5310804 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2440 grep -m2 qemu
+[31.4] 4 host 5310804 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2412 grep -m2 qemu
+[32.4] 5 host 5310804 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2408 grep -m2 qemu
+[52.4] eval failed window.__stalker.S.screen+" "+document.querySelectorAll("#s-hub img").length no answer: Runtime.evaluate
+[52.4] page null
+[53.4] 6 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2444 grep -m2 qemu
+[54.5] 7 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2408 grep -m2 qemu
+[55.5] 8 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2444 grep -m2 qemu
+[56.5] 9 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2392 grep -m2 qemu
+[57.5] 10 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2432 grep -m2 qemu
+[58.5] 11 host 5311560 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2420 grep -m2 qemu
+[82.2] no picture b-plain-hub Command failed: adb exec-out screencap -p
+error: closed
+
+[102.3] === DEAD plain the page does not answer; in front: ERR Command failed: adb shell dumpsys window | grep -m1 mCurrentFocus
+adb: device 'emulator-5554' not found host 2440 grep -m2 qemu 1992 /bin/sh -c ps -eo rss,args --sort=-rss | grep -m2 qemu
