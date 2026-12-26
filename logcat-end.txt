@@ -1,0 +1,424 @@
+tion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=peta norad santa tracker,group_id=web37269,response_id=6438d267-1a4f-4154-878c-da27340085f6,support_query_builder=false,} searchAction=peta norad santa tracker searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7d27927d-dc21-405a-9313-b2744d079db0
+12-26 02:06:31.792 D/SearchTargetUtil( 1182): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=review hbo harry potter series,group_id=web37269,response_id=6438d267-1a4f-4154-878c-da27340085f6,support_query_builder=false,} searchAction=review hbo harry potter series searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 31db97c3-73a3-4838-8ec1-eb98f9c70cea
+12-26 02:06:31.792 D/SearchTargetUtil( 1182): layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=orlando health cyber attack,group_id=web37269,response_id=6438d267-1a4f-4154-878c-da27340085f6,support_query_builder=false,} searchAction=orlando health cyber attack searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 59b614b6-3ea9-48a1-a53a-cd3570b9bcf7
+12-26 02:06:31.793 I/A       ( 1894): Constructor was called
+12-26 02:06:31.795 E/iew:webview_apk( 6137): Not starting debugger since process cannot load the jdwp agent.
+12-26 02:06:31.796 I/A       ( 1894): No savedInstanceState.
+12-26 02:06:31.797 I/A       ( 1894): makeRequest: subscribing to new source
+12-26 02:06:31.798 I/A       ( 1894): OnCreate Was Called
+12-26 02:06:31.800 I/A       ( 1894): getMinusOnePromotion
+12-26 02:06:31.802 D/ConnectivityService(  547): requestNetwork for uid/pid:10192/6039 activeRequest: null callbackRequest: 142 [NetworkRequest [ REQUEST id=143, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.abdo.stalkertv3 UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 02:06:31.803 D/WifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=143, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.abdo.stalkertv3 UnderlyingNetworks: Null] ]
+12-26 02:06:31.805 D/UntrustedWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=143, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.abdo.stalkertv3 UnderlyingNetworks: Null] ]
+12-26 02:06:31.805 D/OemPaidWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=143, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.abdo.stalkertv3 UnderlyingNetworks: Null] ]
+12-26 02:06:31.805 D/MultiInternetWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=143, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.abdo.stalkertv3 UnderlyingNetworks: Null] ]
+12-26 02:06:31.805 D/CompatibilityChangeReporter(  547): Compat change id reported: 168419799; UID 10133; state: DISABLED
+12-26 02:06:31.805 D/ConnectivityService(  547): NetReassign [143 : null → 101] [c 0] [a 0] [i 1]
+12-26 02:06:31.806 W/A       ( 1894): Couldn't calculate ClientInstanceId, no account name
+12-26 02:06:31.807 D/CompatibilityChangeReporter(  547): Compat change id reported: 273564678; UID 10133; state: DISABLED
+12-26 02:06:31.807 D/ConnectivityService(  547): NetReassign [no changes] [c 0] [a 1] [i 1]
+12-26 02:06:31.817 I/cr_CronetUrlRequestContext( 5464): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@96a82f7
+12-26 02:06:31.820 I/A       ( 1894): #enqueuePeriodicJob: running = false
+12-26 02:06:31.827 D/CompatibilityChangeReporter( 6137): Compat change id reported: 171979766; UID 10133; state: ENABLED
+12-26 02:06:31.828 I/A       ( 1894): #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-26 02:06:31.828 D/CompatibilityChangeReporter( 6137): Compat change id reported: 242716250; UID 10133; state: ENABLED
+12-26 02:06:31.831 D/AutofillManager( 6039): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 02:06:31.834 D/CompatibilityChangeReporter(  547): Compat change id reported: 170503758; UID 10133; state: ENABLED
+12-26 02:06:31.834 I/A       ( 1894): loading data on surface MinusOne.
+12-26 02:06:31.837 W/ziparchive( 6137): Unable to open '/data/app/~~g3wDgmvkSSr_OungbZoquQ==/com.google.android.trichromelibrary_567263637-unZIaxJFGY53FBiYcP__TA==/TrichromeLibrary.dm': No such file or directory
+12-26 02:06:31.837 W/ziparchive( 6137): Unable to open '/data/app/~~g3wDgmvkSSr_OungbZoquQ==/com.google.android.trichromelibrary_567263637-unZIaxJFGY53FBiYcP__TA==/TrichromeLibrary.dm': No such file or directory
+12-26 02:06:31.837 W/iew:webview_apk( 6137): Entry not found
+12-26 02:06:31.838 I/A       ( 1894): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:31.838 D/nativeloader( 6137): Configuring clns-6 for other apk /data/app/~~g3wDgmvkSSr_OungbZoquQ==/com.google.android.trichromelibrary_567263637-unZIaxJFGY53FBiYcP__TA==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~XoEE27H6zKt8KnY5Rhm7KQ==/com.google.android.webview-mpP8AH4wzKMHU7JKgB481w==/lib/x86_64:/data/app/~~XoEE27H6zKt8KnY5Rhm7KQ==/com.google.android.webview-mpP8AH4wzKMHU7JKgB481w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~g3wDgmvkSSr_OungbZoquQ==/com.google.android.trichromelibrary_567263637-unZIaxJFGY53FBiYcP__TA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 02:06:31.839 I/A       ( 1894): onApplyWindowInsets: Adjusting for display cutouts. Safe insets: left=128, top=0, right=0, bottom=0
+12-26 02:06:31.840 I/A       ( 1894): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:31.844 D/nativeloader( 6137): Configuring clns-7 for other apk /data/app/~~XoEE27H6zKt8KnY5Rhm7KQ==/com.google.android.webview-mpP8AH4wzKMHU7JKgB481w==/WebViewGoogle.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~XoEE27H6zKt8KnY5Rhm7KQ==/com.google.android.webview-mpP8AH4wzKMHU7JKgB481w==/lib/x86_64:/data/app/~~XoEE27H6zKt8KnY5Rhm7KQ==/com.google.android.webview-mpP8AH4wzKMHU7JKgB481w==/WebViewGoogle.apk!/lib/x86_64:/data/app/~~g3wDgmvkSSr_OungbZoquQ==/com.google.android.trichromelibrary_567263637-unZIaxJFGY53FBiYcP__TA==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.webview
+12-26 02:06:31.850 V/GraphicsEnvironment( 6137): Currently set values for:
+12-26 02:06:31.851 V/GraphicsEnvironment( 6137):   angle_gl_driver_selection_pkgs=[]
+12-26 02:06:31.851 V/GraphicsEnvironment( 6137):   angle_gl_driver_selection_values=[]
+12-26 02:06:31.852 V/GraphicsEnvironment( 6137): ANGLE GameManagerService for com.google.android.webview: false
+12-26 02:06:31.853 W/cr_media( 6039): BLUETOOTH_CONNECT permission is missing.
+12-26 02:06:31.854 V/GraphicsEnvironment( 6137): com.google.android.webview is not listed in per-application setting
+12-26 02:06:31.854 V/GraphicsEnvironment( 6137): Neither updatable production driver nor prerelease driver is supported.
+12-26 02:06:31.854 W/cr_media( 6039): registerBluetoothIntentsIfNeeded: Requires BLUETOOTH permission
+12-26 02:06:31.856 I/LoadedApk( 6137): No resource references to update in package com.google.android.trichromelibrary
+12-26 02:06:31.857 I/cr_WebViewApkApp( 6137): Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:webview_apk
+12-26 02:06:31.860 I/ActivityManager(  547): Flag disabled. Ignoring finishAttachApplication from uid: 10133. pid: 6137
+12-26 02:06:31.874 I/cr_LibraryLoader( 6098): Successfully loaded native library
+12-26 02:06:31.880 D/CompatibilityChangeReporter( 6039): Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-26 02:06:31.881 W/OpenGLRenderer( 6039): Unknown dataspace 0
+12-26 02:06:31.885 W/WindowManager(  547): Failed looking up window session=Session{ca9e361 6039:u0a10192} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6034 com.android.server.wm.Session.updateRequestedVisibleTypes:690 android.view.IWindowSession$Stub.onTransact:1034 
+12-26 02:06:31.886 D/CompatibilityChangeReporter(  547): Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-26 02:06:31.886 D/CompatibilityChangeReporter(  547): Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-26 02:06:31.888 I/cr_LibraryLoader( 6137): Successfully loaded native library
+12-26 02:06:31.889 I/cr_CachingUmaRecorder( 6098): Flushed 2 samples from 2 histograms.
+12-26 02:06:31.898 D/CompatibilityChangeReporter( 6039): Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-26 02:06:31.903 I/resolv  (  356): GetAddrInfoHandler::run: {101 101 101 983141 10133 0}
+12-26 02:06:31.905 I/resolv  (  356): res_nmkquery: (QUERY, IN, AAAA)
+12-26 02:06:31.911 I/resolv  (  356): res_nmkquery: (QUERY, IN, A)
+12-26 02:06:31.928 I/resolv  (  356): res_nsend: used send_dg 151 terrno: 0
+12-26 02:06:31.928 I/resolv  (  356): doQuery: rcode=0, ancount=4, return value=151
+12-26 02:06:31.929 I/resolv  (  356): res_nsend: used send_dg 135 terrno: 0
+12-26 02:06:31.929 I/resolv  (  356): doQuery: rcode=0, ancount=6, return value=135
+12-26 02:06:31.935 I/FontLog ( 5378): Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-26 02:06:31.937 I/FontLog ( 5378): Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:31.938 I/FontLog ( 5378): Query [Google Sans] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:31.942 D/TrafficStats( 6137): tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:31.947 I/FontLog ( 5378): Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:31.947 I/FontLog ( 5378): Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:31.948 W/SystemServiceRegistry( 6098): No service published for: uimode
+12-26 02:06:31.959 W/JobScheduler(  547): Job didn't exist in JobStore: e12d364 #u0a155/7 com.google.android.contacts/com.google.android.apps.contacts.shortcut.ShortcutJobService
+12-26 02:06:31.962 I/FontLog ( 5378): Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-26 02:06:31.978 I/cr_VariationsUtils( 3509): Throttling seed download job
+12-26 02:06:31.978 I/cr_VariationsUtils( 3509): Writing new seed to app's data directory
+12-26 02:06:31.991 I/FontLog ( 5378): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:31.993 I/FontLog ( 5378): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:31.993 I/FontLog ( 5378): Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:31.999 I/FontLog ( 5378): Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-26 02:06:32.007 I/FontLog ( 5378): Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:32.013 I/FontLog ( 5378): Pulling font file for id = 2, cache size = 2 [CONTEXT service_id=132 ]
+12-26 02:06:32.026 I/A       ( 1894): Using proto config with mendel
+12-26 02:06:32.032 D/CompatibilityChangeReporter( 6039): Compat change id reported: 193247900; UID 10192; state: ENABLED
+12-26 02:06:32.034 D/CoreBackPreview(  547): Window{9ff3ce3 u0 com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5e8657d, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:32.043 I/BpBinder(  425): onLastStrongRef automatically unlinking death recipients: 
+12-26 02:06:32.045 W/ServiceManagerCppClient(  425): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:32.045 D/PermissionCache(  425): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (177 us)
+12-26 02:06:32.045 W/ServiceManagerCppClient(  425): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=6039
+12-26 02:06:32.045 D/PermissionCache(  425): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (194 us)
+12-26 02:06:32.045 W/ServiceManagerCppClient(  425): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 02:06:32.045 D/PermissionCache(  425): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (202 us)
+12-26 02:06:32.045 W/ServiceManagerCppClient(  425): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:32.045 D/PermissionCache(  425): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (211 us)
+12-26 02:06:32.045 W/ServiceManagerCppClient(  425): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=6039
+12-26 02:06:32.045 D/PermissionCache(  425): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (344 us)
+12-26 02:06:32.047 I/A       ( 1894): Using proto config with mendel
+12-26 02:06:32.050 I/A       ( 1894): group apa_head_suggest not present without account in *
+12-26 02:06:32.051 I/A       ( 1894): incrementApaDataDownloadStoreStatus(latency = PT0.023S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT1M27.379S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT55.377S (THIRTY_SECONDS_TO_ONE_MINUTE))
+12-26 02:06:32.057 I/A       ( 1894): incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-26 02:06:32.062 W/SQLiteLog( 1894): (28) double-quoted string literal: "MAIN_FEED"
+12-26 02:06:32.062 W/SQLiteLog( 1894): (28) double-quoted string literal: "Session::Current"
+12-26 02:06:32.062 W/SQLiteLog( 1894): (28) double-quoted string literal: "MAIN_FEED"
+12-26 02:06:32.062 W/SQLiteLog( 1894): (28) double-quoted string literal: "Session::Current"
+12-26 02:06:32.067 W/OpenGLRenderer( 6039): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-26 02:06:32.103 W/A       ( 1894): Didn't find the session (MAIN_FEED, true)
+12-26 02:06:32.104 W/A       ( 1894): Didn't find the session (MAIN_FEED, false)
+12-26 02:06:32.107 W/A       ( 1894): RenderableStreamDataSource#loadData - failed precheck
+12-26 02:06:32.107 W/A       ( 1894): DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a8606f2)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-26 02:06:32.107 W/A       ( 1894): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:32.107 W/A       ( 1894): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-26 02:06:32.107 W/A       ( 1894): 	at i.c.b.a.a.resumeWith(PG:4)
+12-26 02:06:32.107 W/A       ( 1894): 	at kotlinx.coroutines.ea.mn(PG:6)
+12-26 02:06:32.107 W/A       ( 1894): 	at kotlinx.coroutines.a.resumeWith(PG:3)
+12-26 02:06:32.107 W/A       ( 1894): 	at i.c.b.a.a.resumeWith(PG:9)
+12-26 02:06:32.107 W/A       ( 1894): 	at kotlinx.coroutines.bk.run(PG:14)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:32.107 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:32.107 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 02:06:32.107 W/A       ( 1894): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:32.107 W/A       ( 1894): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:32.110 I/A       ( 1894): StreamFragmentPeer#onPending
+12-26 02:06:32.111 I/A       ( 1894): #fetchAndStoreData() on surface MinusOne.
+12-26 02:06:32.117 W/A       ( 1894): Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-26 02:06:32.117 W/A       ( 1894): DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a8606f2)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-26 02:06:32.117 W/A       ( 1894): 	at i.c.b.a.a.resumeWith(PG:4)
+12-26 02:06:32.117 W/A       ( 1894): 	at kotlinx.coroutines.bk.run(PG:14)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:32.117 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:32.117 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 02:06:32.117 W/A       ( 1894): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:32.117 W/A       ( 1894): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:32.121 W/A       ( 1894): Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+12-26 02:06:32.121 W/A       ( 1894): com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a8606f2)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+12-26 02:06:32.121 W/A       ( 1894): 	at i.c.b.a.a.resumeWith(PG:4)
+12-26 02:06:32.121 W/A       ( 1894): 	at kotlinx.coroutines.bk.run(PG:14)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.libraries.i.ae.run(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-26 02:06:32.121 W/A       ( 1894): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.libraries.i.k.run(PG:2)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.libraries.i.p.run(PG:4)
+12-26 02:06:32.121 W/A       ( 1894): 	at java.lang.Thread.run(Thread.java:1012)
+12-26 02:06:32.121 W/A       ( 1894): Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@a8606f2)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at kotlinx.coroutines.f.b.a(PG:1)
+12-26 02:06:32.121 W/A       ( 1894): 	at kotlinx.coroutines.m.a(PG:11)
+12-26 02:06:32.121 W/A       ( 1894): 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-26 02:06:32.121 W/A       ( 1894): 	... 9 more
+12-26 02:06:32.346 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-26 02:06:32.147 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 02:06:32.150 I/Gralloc4( 6039): mapper 4.x is not supported
+12-26 02:06:32.174 E/TaskPersister(  547): File error accessing recents directory (directory doesn't exist?).
+12-26 02:06:32.210 I/FontLog ( 5378): Received query name=Google Sans&weight=700&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:32.210 I/FontLog ( 5378): Query [name=Google Sans&weight=700&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.213 I/FontLog ( 5378): Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:32.219 W/View    ( 1894): requestLayout() improperly called by android.widget.FrameLayout{e39670d V.E...... ......ID 0,0-2272,525 #7f0b0fee app:id/googleapp_discover_header_container} during layout: running second layout pass
+12-26 02:06:32.220 I/FontLog ( 5378): Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-26 02:06:32.221 I/A       ( 1894): Successfully updated last shown time for signed out error.
+12-26 02:06:32.223 I/FontLog ( 5378): Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:32.223 I/FontLog ( 5378): Query [name=Noto Color Emoji Compat&weight=400&besteffort=false] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.225 I/FontLog ( 5378): Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:32.229 I/FontLog ( 5378): Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-26 02:06:32.231 I/FontLog ( 5378): Received query name=Google Sans&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:32.231 I/FontLog ( 5378): Query [name=Google Sans&weight=400&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.232 I/FontLog ( 5378): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.232 I/FontLog ( 5378): Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:32.236 I/FontLog ( 5378): Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-26 02:06:32.239 I/FontLog ( 5378): Received query name=Google Sans&weight=500&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-26 02:06:32.239 I/FontLog ( 5378): Query [name=Google Sans&weight=500&besteffort=false] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.240 I/FontLog ( 5378): Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-26 02:06:32.240 I/FontLog ( 5378): Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-26 02:06:32.241 I/FontLog ( 5378): Pulling font file for id = 6, cache size = 6 [CONTEXT service_id=132 ]
+12-26 02:06:32.279 I/earchbox:search( 1894): Background concurrent copying GC freed 179636(12MB) AllocSpace objects, 7(1032KB) LOS objects, 50% free, 18MB/37MB, paused 46us,45us total 136.276ms
+12-26 02:06:32.313 W/ServiceManagerCppClient(  547): Permission failure: android.permission.ROTATE_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:32.313 D/PermissionCache(  547): checking android.permission.ROTATE_SURFACE_FLINGER for uid=10192 => denied (208 us)
+12-26 02:06:32.313 W/ServiceManagerCppClient(  547): Permission failure: android.permission.INTERNAL_SYSTEM_WINDOW from uid=10192 pid=0
+12-26 02:06:32.313 D/PermissionCache(  547): checking android.permission.INTERNAL_SYSTEM_WINDOW for uid=10192 => denied (23 us)
+12-26 02:06:32.313 W/ServiceManagerCppClient(  547): Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10192 pid=0
+12-26 02:06:32.313 D/PermissionCache(  547): checking android.permission.ACCESS_SURFACE_FLINGER for uid=10192 => denied (14 us)
+12-26 02:06:32.319 W/ziparchive(  547): Unable to open '/data/app/~~uwoa_bbb_4c0o9YN8oHo3g==/com.abdo.stalkertv3-IQgniTY5XcwSDkhfvIwbsQ==/base.dm': No such file or directory
+12-26 02:06:32.321 I/ActivityTaskManager(  547): Displayed com.abdo.stalkertv3/com.abdo.stalkertv.MainActivity for user 0: +3s184ms
+12-26 02:06:32.364 W/WindowOnBackDispatcher(  913): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@4b3fc1b
+12-26 02:06:32.364 D/CoreBackPreview(  547): Window{349fe94 u0 Splash Screen com.abdo.stalkertv3 EXITING}: Setting back callback null
+12-26 02:06:32.365 W/InputManager-JNI(  547): Input channel object '349fe94 Splash Screen com.abdo.stalkertv3 (client)' was disposed without first being removed with the input manager!
+12-26 02:06:32.400 I/ActivityThread( 1182): Schedule relaunch activity: com.google.android.apps.nexuslauncher.NexusLauncherActivity
+12-26 02:06:32.405 D/OneSearchSuggestProvider( 1182): Shut down the binder channel
+12-26 02:06:32.407 I/ImeTracker( 1182): com.google.android.apps.nexuslauncher:54a5445a: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:32.409 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:54a5445a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 02:06:32.413 I/IPCThreadState( 1182): oneway function results for code 2 on binder at 0x70684b672400 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 02:06:32.428 I/PBSessionCacheImpl( 1894): Deleted sessionId[8331698342738207] from persistence.
+12-26 02:06:32.431 I/A       ( 1894): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:32.431 I/A       ( 1894): onApplyWindowInsets: Adjusting for display cutouts. Safe insets: left=128, top=0, right=0, bottom=0
+12-26 02:06:32.431 I/A       ( 1894): onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=63, right=0, bottom=63}
+12-26 02:06:32.440 D/CompatibilityChangeReporter(  547): Compat change id reported: 214016041; UID 10192; state: ENABLED
+12-26 02:06:32.440 I/ImeTracker(  547): com.abdo.stalkertv3:3a16d422: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 02:06:32.440 I/ImeTracker(  547): com.abdo.stalkertv3:3a16d422: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.443 W/SearchServiceCore( 1894): Abort, client detached.
+12-26 02:06:32.453 D/b/254119092( 1182): clearActivity
+12-26 02:06:32.453 D/b/254119092( 1182): mActivity and mContext agree taskbarIsPresent=false
+12-26 02:06:32.482 D/SearchUiPerUserService(  547): Removing callback for session Id=com.google.android.apps.nexuslauncher:5b38ae59-f9ae-4f0d-a1aa-352bfd9db660,0 and callback=android.os.BinderProxy@81033dc
+12-26 02:06:32.490 D/SearchUiPerUserService(  547): Removing all callbacks for session Id=com.google.android.apps.nexuslauncher:5b38ae59-f9ae-4f0d-a1aa-352bfd9db660,0 and 0 callbacks.
+12-26 02:06:32.505 I/GoogleInputMethodService( 1669): GoogleInputMethodService.onFinishInput():3227 
+12-26 02:06:32.513 I/GoogleInputMethodService( 1669): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-26 02:06:32.513 W/WindowOnBackDispatcher( 1182): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@8346e75
+12-26 02:06:32.513 D/CoreBackPreview(  547): Window{3bdcf11 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-26 02:06:32.513 I/GoogleInputMethodService( 1669): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.abdo.stalkertv3 fieldId=0 fieldName=null extras=null}, false)
+12-26 02:06:32.513 I/GoogleInputMethodService( 1669): GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-26 02:06:32.514 I/GoogleInputMethodService( 1669): GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-26 02:06:32.514 W/WindowOnBackDispatcher( 1182): OnBackInvokedCallback is not enabled for the application.
+12-26 02:06:32.514 W/WindowOnBackDispatcher( 1182): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-26 02:06:32.514 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.514 I/KeyboardModeManager( 1669): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-26 02:06:32.514 I/NormalModeController( 1669): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:32.514 I/KeyboardModeManager( 1669): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 02:06:32.516 I/StyledKeyboardTheme( 1669): StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-26 02:06:32.518 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.518 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.519 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.519 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.519 I/GoogleInputMethodService( 1669): GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-26 02:06:32.520 I/GoogleInputMethodService( 1669): GoogleInputMethodService.onCreateInputView():1768 onCreateInputView()
+12-26 02:06:32.579 I/KeyboardViewUtil( 1669): KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-26 02:06:32.588 I/DeviceModeUtil( 1669): DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-26 02:06:32.589 I/KeyboardModeManager( 1669): KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-26 02:06:32.590 I/AndroidIME( 1669): KeyboardViewManager.updateKeyboardBackgroundFrameVisibility():357 Set background frame visibility. old:8, new:8
+12-26 02:06:32.590 I/NormalModeController( 1669): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:32.590 I/NormalModeController( 1669): NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-26 02:06:32.591 I/KeyboardModeManager( 1669): KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-26 02:06:32.632 I/AiAiSuggestUi( 1182): Connecting to system intelligence module.
+12-26 02:06:32.642 I/AiAiSuggestUi( 1182): Successfully connected to system intelligence: 
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): IOException during downloadToFile.
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): java.io.IOException: Cleartext HTTP traffic to edgedl.me.gvt1.com not permitted
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): 	at com.android.okhttp.HttpHandler$CleartextURLFilter.checkURLPermitted(HttpHandler.java:127)
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.execute(HttpURLConnectionImpl.java:462)
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponse(HttpURLConnectionImpl.java:411)
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): 	at com.android.okhttp.internal.huc.HttpURLConnectionImpl.getResponseCode(HttpURLConnectionImpl.java:542)
+12-26 02:06:32.652 W/cr_AWNetworkFetcherTask( 6137): 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 02:06:32.663 I/resolv  (  356): GetAddrInfoHandler::run: {101 101 101 983141 10133 0}
+12-26 02:06:32.664 I/resolv  (  356): res_nmkquery: (QUERY, IN, AAAA)
+12-26 02:06:32.664 I/resolv  (  356): res_nmkquery: (QUERY, IN, A)
+12-26 02:06:32.677 I/resolv  (  356): res_nsend: used send_dg 52 terrno: 0
+12-26 02:06:32.678 I/resolv  (  356): doQuery: rcode=0, ancount=1, return value=52
+12-26 02:06:32.687 I/resolv  (  356): res_nsend: used send_dg 64 terrno: 0
+12-26 02:06:32.687 I/resolv  (  356): doQuery: rcode=0, ancount=1, return value=64
+12-26 02:06:32.688 D/TrafficStats( 6137): tagSocket(87) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:32.696 D/AutofillManager( 1182): Fill dialog is enabled:false, hints=[password, passwordAuto, creditCardNumber, creditCardSecurityCode, creditCardExpirationDate]
+12-26 02:06:32.700 D/DeviceSearchAlg( 1182): search timeout = %d200
+12-26 02:06:32.701 W/PageIndicator( 1182): Total number of pages invalid: 0. Assuming 1 page.
+12-26 02:06:32.701 W/BcSmartspaceView( 1182): Current card is not present in the Adapter; cannot log.
+12-26 02:06:32.711 I/OverviewComponentObserver( 1182): updateOverviewTargets: mIsHomeDisabled=false, isDefaultHomeNull=false, mIsDefaultHome=true
+12-26 02:06:32.725 D/SearchUiPerUserService(  547): Creating SearchSessionInfo for session Id=com.google.android.apps.nexuslauncher:98f383d1-1f82-43ff-880a-495adaf2cdcb,0
+12-26 02:06:32.725 I/AiAiEcho( 1782): SearchContextManagerImpl::setSearchContext resultTypes=[141151] extras=[Bundle[mParcelledData.dataSize=684]] sessionId=[com.google.android.apps.nexuslauncher:98f383d1-1f82-43ff-880a-495adaf2cdcb,0]
+12-26 02:06:32.726 D/SearchUiPerUserService(  547): Storing callback for session Id=com.google.android.apps.nexuslauncher:98f383d1-1f82-43ff-880a-495adaf2cdcb,0 and callback=android.os.BinderProxy@1064664
+12-26 02:06:32.727 D/SearchTargetUtil( 1182):  query= size=1
+12-26 02:06:32.727 D/SearchTargetUtil( 1182): layoutType=icon_row resultType=4096 packageName= extras=Bundle{icon_container_enabled=true,zero_state_all_apps_web_suggest_count=3,rank=1.0,key_ipc_start=120769,hide_subtitle=true,zero_state_qsb_web_suggest_count=10,}ParentID: null targetID: SESSION_INFO:0::zero_state_flags
+12-26 02:06:32.731 D/AutofillManager( 1182): view is not autofillable - activity denied for autofill
+12-26 02:06:32.738 W/A       ( 1894): Detected orientation mismatch: DisplayMetrics{density=2.625, width=2272, height=1017, scaledDensity=2.625, xdpi=420.0, ydpi=420.0} config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0}
+12-26 02:06:32.739 W/A       ( 1894): Detected orientation mismatch: DisplayMetrics{density=2.625, width=2272, height=1017, scaledDensity=2.625, xdpi=420.0, ydpi=420.0} config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.7 fontWeightAdjustment=0}
+12-26 02:06:32.742 I/ContentCaptureHelper( 1182): Setting logging level to DEBUG
+12-26 02:06:32.742 D/ContentCaptureManager( 1182): setFlushViewTreeAppearingEventDisabled(): setting to false
+12-26 02:06:32.742 D/ContentCaptureManager( 1182): updateWindowAttributes(): window flags=-2137980672
+12-26 02:06:32.746 D/ContentCaptureManager( 1182): updateWindowAttributes(): window flags=-2137980672
+12-26 02:06:32.748 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:32.748 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:32.750 I/ImeTracker( 1182): com.google.android.apps.nexuslauncher:dd536ca5: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:32.750 W/InputMethodManagerService(  547): Ignoring hideSoftInput of uid 10168 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@e0c0ce7
+12-26 02:06:32.750 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:dd536ca5: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-26 02:06:32.754 I/ImeTracker( 1182): com.google.android.apps.nexuslauncher:48722f78: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:32.756 W/InputMethodManagerService(  547): Ignoring hideSoftInput of uid 10168 : com.android.internal.inputmethod.IInputMethodClient$Stub$Proxy@ebe573d
+12-26 02:06:32.756 I/ImeTracker(  547): com.google.android.apps.nexuslauncher:48722f78: onCancelled at PHASE_SERVER_CLIENT_FOCUSED
+12-26 02:06:32.756 I/AiAiStatsd( 1782): Successfully logged feature usage for VISUAL_CORTEX.
+12-26 02:06:32.760 W/BcSmartspaceCard( 1182): No title view to update
+12-26 02:06:32.760 I/BcSmartspaceCard( 1182): setFormattedContentDescription: text=null, iconDescription=null, contentDescription=null
+12-26 02:06:32.763 D/PackageManager(  547): Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-26 02:06:32.763 D/PackageManager(  547): Clear ephemeral installer activity
+12-26 02:06:32.767 I/ImeTracker( 1894): com.google.android.googlequicksearchbox:search:89897473: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:32.767 I/ImeTracker( 1894): com.google.android.googlequicksearchbox:search:89897473: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 02:06:32.779 D/CompatibilityChangeReporter(  547): Compat change id reported: 168419799; UID 10132; state: DISABLED
+12-26 02:06:32.780 D/CompatibilityChangeReporter(  547): Compat change id reported: 273564678; UID 10132; state: DISABLED
+12-26 02:06:32.785 D/TISBindHelper( 1182): TIS service connected
+12-26 02:06:32.788 D/b/254119092( 1182): Set mActivity=com.google.android.apps.nexuslauncher.NexusLauncherActivity@4e383c8
+12-26 02:06:32.788 D/b/254119092( 1182): mActivity and mContext agree taskbarIsPresent=false
+12-26 02:06:32.788 D/MainContentCaptureSession( 1182): handleScheduleFlush(act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=1 (WAITING_FOR_SERVER), disabled=false], reason=FORCE_FLUSH): not a timeout reason because mDirectServiceInterface is not ready yet
+12-26 02:06:32.790 I/ActivityTaskManager(  547): Activity reported stop, but no longer stopping: ActivityRecord{93ca949 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t7} STOPPED
+12-26 02:06:32.832 I/ImeTracker( 1894): com.google.android.googlequicksearchbox:search:762849b9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-26 02:06:32.833 I/ImeTracker( 1894): com.google.android.googlequicksearchbox:search:762849b9: onFailed at PHASE_CLIENT_VIEW_SERVED
+12-26 02:06:32.844 W/WindowOnBackDispatcher( 1894): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@45d5c8
+12-26 02:06:32.845 D/CoreBackPreview(  547): Window{9368f8e u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}: Setting back callback null
+12-26 02:06:32.846 W/InputManager-JNI(  547): Input channel object '9368f8e com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity (client)' was disposed without first being removed with the input manager!
+12-26 02:06:32.856 D/CoreBackPreview(  547): Window{5e1b118 u0 com.google.android.googlequicksearchbox/android.app.ContextImpl}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2318b30, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:32.873 W/WindowOnBackDispatcher( 1894): sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@19df012
+12-26 02:06:32.875 D/ActivityManager(  547): freezing 4212 com.google.android.gm
+12-26 02:06:32.880 D/CoreBackPreview(  547): Window{65889ad u0 com.google.android.googlequicksearchbox/android.app.ContextImpl}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ea113a9, mPriority=0, mIsAnimationCallback=false}
+12-26 02:06:32.880 D/CoreBackPreview(  547): Window{5e1b118 u0 com.google.android.googlequicksearchbox/android.app.ContextImpl}: Setting back callback null
+12-26 02:06:32.883 W/InputManager-JNI(  547): Input channel object '5e1b118 com.google.android.googlequicksearchbox/android.app.ContextImpl (client)' was disposed without first being removed with the input manager!
+12-26 02:06:33.341 D/CompatibilityChangeReporter(  547): Compat change id reported: 265195908; UID 10133; state: ENABLED
+12-26 02:06:33.424 I/IPCThreadState( 1782): oneway function results for code 2 on binder at 0x70684b6a2e80 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-26 02:06:33.512 I/ChimeraConfigurator( 5464): Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-26 02:06:33.533 I/ChimeraConfigurator( 5464): Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-26 02:06:33.541 I/GmsDebugLogger( 5464): [73] 1801
+12-26 02:06:33.544 W/ZappDownloader( 5464): No successful module downloads for requested features [vision.ocr].
+12-26 02:06:33.545 I/GmsDebugLogger( 5464): [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-26 02:06:33.549 W/ChimeraConfigService( 5464): Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-26 02:06:33.550 I/GmsDebugLogger( 5464): [83] 1 [vision.ocr]
+12-26 02:06:33.553 W/Vision  ( 5464): Request for optional module download of ocr failed. Request again.
+12-26 02:06:33.553 W/Vision  ( 5464): Would have logged:
+12-26 02:06:33.553 W/Vision  ( 5464): # dsae@37884fe7
+12-26 02:06:33.553 I/Vision  ( 5464): Schedule retrying download ocr at 121595 with backoff 20 seconds
+12-26 02:06:33.750 I/AppsFilter(  547): interaction: PackageSetting{b8d29a6 com.abdo.stalkertv3/10192} -> PackageSetting{7c20ac7 com.google.android.contacts/10155} BLOCKED
+12-26 02:06:33.757 D/CarrierSvcBindHelper( 1143): onPackageModified: com.google.android.contacts
+12-26 02:06:33.758 D/CarrierSvcBindHelper( 1143): No carrier app for: 0
+12-26 02:06:33.759 V/MediaPlayerList( 1115): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:33.759 V/MediaPlayerList( 1115): mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-26 02:06:33.761 I/PermissionControllerServiceImpl(  916): Updating user sensitive for uid 10155
+12-26 02:06:33.774 I/InputReader(  547): Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-26 02:06:33.775 D/ControlsListingControllerImpl(  913): ServiceConfig reloaded, count: 0
+12-26 02:06:33.782 D/StylusManager(  913): Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-26 02:06:33.788 E/system_server(  547): No package ID 7f found for resource ID 0x7f080107.
+12-26 02:06:33.788 E/system_server(  547): No package ID 7f found for resource ID 0x7f150560.
+12-26 02:06:33.792 D/StylusManager(  913): Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-26 02:06:33.795 I/AiAiEcho( 1782): AppFetcherImpl onPackageChanged com.google.android.contacts.
+12-26 02:06:33.796 I/AiAiEcho( 1782): AppIndexer Package:[com.google.android.contacts] UserProfile:[0] Enabled:[true].
+12-26 02:06:33.796 I/AiAiEcho( 1782): AppFetcherImplV2 updateApps package:[com.google.android.contacts], userId:[0], reason:[package is updated.].
+12-26 02:06:33.802 D/StylusManager(  913): Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-26 02:06:33.802 D/StylusManager(  913): Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-26 02:06:33.803 D/StylusManager(  913): Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-26 02:06:33.803 D/StylusManager(  913): Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-26 02:06:33.803 D/StylusManager(  913): Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-26 02:06:33.804 D/StylusManager(  913): Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-26 02:06:33.804 D/StylusManager(  913): Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-26 02:06:33.805 D/StylusManager(  913): Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-26 02:06:33.806 D/StylusManager(  913): Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-26 02:06:33.817 D/ImsResolver( 1143): maybeAddedImsService, packageName: com.google.android.contacts
+12-26 02:06:34.257 I/Bugle   ( 4517): BroadcastReceiverAsyncWorkTracker: Acknowledging broadcast of bdxy@3ff2239
+12-26 02:06:34.312 I/Fitness ( 5378): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x45000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-26 02:06:34.321 I/Fitness ( 5378): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-26 02:06:34.327 W/resolv  (  356): SSL_connect ssl error =5, mark 0xf0065: Connection refused
+12-26 02:06:34.327 W/resolv  (  356): TLS Handshake failed
+12-26 02:06:34.327 W/resolv  (  356): query failed
+12-26 02:06:34.327 W/resolv  (  356): validateDnsTlsServer returned 0 for 10.0.2.3
+12-26 02:06:34.327 W/resolv  (  356): Validation failed
+12-26 02:06:34.341 W/ChimeraUtils( 5378): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:34.341 W/ChimeraUtils( 5378): Module com.google.android.gms.nearby_en missing resource null(0)
+12-26 02:06:34.357 D/EGL_emulation( 6039): app_time_stats: avg=1024.47ms min=68.17ms max=1980.77ms count=2
+12-26 02:06:34.360 I/Choreographer( 6039): Skipped 86 frames!  The application may be doing too much work on its main thread.
+12-26 02:06:34.399 W/gle.android.gms( 5464): Suspending all threads took: 5.070ms
+12-26 02:06:34.409 I/gle.android.gms( 5464): Background young concurrent copying GC freed 191466(8731KB) AllocSpace objects, 40(1556KB) LOS objects, 42% free, 13MB/23MB, paused 6.645ms,9.672ms total 84.972ms
+12-26 02:06:34.443 I/Icing   ( 5464): Indexing com.google.android.gms-apps from com.google.android.gms
+12-26 02:06:34.448 I/Icing   ( 5464): Indexing done com.google.android.gms-apps
+12-26 02:06:34.465 I/Icing   ( 5464): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-26 02:06:34.473 I/Icing   ( 5464): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-26 02:06:34.581 I/OpenGLRenderer( 6039): Davey! duration=1550ms; Flags=0, FrameTimelineVsyncId=6241, IntendedVsync=120859710712, Vsync=120859710712, InputEventId=0, HandleInputStart=120865871271, AnimationStart=120865874957, PerformTraversalsStart=120867610572, DrawStart=120867819309, FrameDeadline=120876377378, FrameInterval=120865842929, FrameStartTime=16666666, SyncQueued=120873590355, SyncStart=120873618551, IssueDrawCommandsStart=120873788217, SwapBuffers=122289855195, FrameCompleted=122409952456, DequeueBufferDuration=4804, QueueBufferDuration=192501, GpuCompleted=122409952456, SwapBuffersCompleted=122400171209, DisplayPresentTime=0, CommandSubmissionCompleted=122289855195, 
+12-26 02:06:34.788 I/OpenGLRenderer( 6039): Davey! duration=1557ms; Flags=0, FrameTimelineVsyncId=6343, IntendedVsync=120959710708, Vsync=122393043984, InputEventId=0, HandleInputStart=122405677686, AnimationStart=122405681565, PerformTraversalsStart=122407438999, DrawStart=122407556034, FrameDeadline=122676377306, FrameInterval=122402767701, FrameStartTime=16666666, SyncQueued=122407814015, SyncStart=122634013610, IssueDrawCommandsStart=122634141453, SwapBuffers=122723781938, FrameCompleted=122743251609, DequeueBufferDuration=3633, QueueBufferDuration=331342, GpuCompleted=122743251609, SwapBuffersCompleted=122733943069, DisplayPresentTime=0, CommandSubmissionCompleted=122723781938, 
+12-26 02:06:35.526 W/ProcessStats(  547): Tracking association SourceState{d38b70c android.process.acore/10084 BFgs #11235} whose proc state 4 is better than process ProcessState{df19686 com.google.android.contacts/10155 pkg=com.google.android.contacts} proc state 14 (1200 skipped)
+12-26 02:06:35.846 D/ActivityManager(  547): freezing 3240 com.google.android.apps.wallpaper
+12-26 02:06:36.349 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:36.904 I/netd    (  356): setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.11ms>
+12-26 02:06:36.904 I/netd    (  356): setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-26 02:06:36.904 I/netd    (  356): setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.03ms>
+12-26 02:06:36.904 I/netd    (  356): setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.03ms>
+12-26 02:06:38.307 D/BoundBrokerSvc( 5464): onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-26 02:06:39.500 D/ActivityManager(  547): freezing 1156 com.android.settings
+12-26 02:06:39.501 D/ActivityManager(  547): freezing 4048 com.google.android.configupdater
+12-26 02:06:39.533 I/keystore2(  177): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-26 02:06:40.069 D/ActivityManager(  547): freezing 2822 com.google.android.gms.unstable
+12-26 02:06:40.131 D/StatusBarIconController(  913): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-26 02:06:40.664 D/StatusBarIconController(  913): ignoring old pipeline callback because the new wifi icon is enabled
+12-26 02:06:41.020 D/EGL_emulation( 6039): app_time_stats: avg=1665.66ms min=102.11ms max=6221.01ms count=4
+12-26 02:06:41.364 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:42.197 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-26 02:06:43.350 D/ActivityManager(  547): freezing 6137 com.google.android.webview:webview_apk
+12-26 02:06:43.351 D/ActivityManager(  547): freezing 3509 com.google.android.webview:webview_service
+12-26 02:06:43.430 D/ActivityManager(  547): freezing 2397 com.google.android.as.oss
+12-26 02:06:45.254 W/BpBinder( 6226): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-26 02:06:45.254 W/ProcessState( 6226): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-26 02:06:45.256 W/ServiceManagerCppClient(  425): Permission failure: android.permission.CAPTURE_BLACKOUT_CONTENT from uid=2000 pid=6226
+12-26 02:06:45.256 D/PermissionCache(  425): checking android.permission.CAPTURE_BLACKOUT_CONTENT for uid=2000 => denied (544 us)
+12-26 02:06:45.270 I/hwservicemanager(  159): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-26 02:06:45.271 I/Gralloc4( 6226): mapper 4.x is not supported
+12-26 02:06:45.474 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-26 02:06:46.203 D/BoundBrokerSvc( 5378): onUnbind: Intent { act=com.google.android.gms.nearby.exposurenotification.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiServiceNoInstantApps }
+12-26 02:06:46.224 D/TaplEvents( 1182): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=2100.0, y[0]=571.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=134264, downTime=134264, deviceId=-1, source=0x1002, displayId=0, eventId=-962781119 }
+12-26 02:06:46.225 W/abdo.stalkertv3( 6039): Accessing hidden method Landroid/view/MotionEvent;->getEventTimeNano()J (unsupported, reflection, allowed)
+12-26 02:06:46.228 D/TaplEvents( 1182): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=2100.0, y[0]=571.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=134264, downTime=134264, deviceId=-1, source=0x1002, displayId=0, eventId=-187904742 }
+12-26 02:06:46.245 D/TrafficStats( 6039): tagSocket(227) with statsTag=0xffffffff, statsUid=-1
+12-26 02:06:46.482 D/OomAdjuster(  547): Not killing cached processes
+12-26 02:06:46.548 D/EGL_emulation( 6039): app_time_stats: avg=2763.52ms min=312.42ms max=5214.61ms count=2
+12-26 02:06:46.629 D/BoundBrokerSvc( 5378): onUnbind: Intent { act=com.google.android.gms.auth.account.data.service.START pkg=com.google.android.gms }
+12-26 02:06:46.676 D/StatusBarIconController(  913): ignoring old pipeline callback because the new wifi icon is enabled
+12-26 02:06:46.821 D/TrafficStats( 6039): tagSocket(221) with statsTag=0xffffffff, statsUid=-1
