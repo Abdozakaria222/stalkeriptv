@@ -1,0 +1,22 @@
+[0.2] screen 1080x2400 mCurrentRotation=ROTATION_90 page 2273 px wide, begins at 127
+[0.2] ok: the app is up after 2 ms
+[0.2] host 5177652 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2352 grep -m2 qemu
+[2.7] ok: the app is up after 3 ms
+[5.7] shot b-nograd-accounts {"scr":"accounts","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[5.8] host 5177828 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2332 grep -m2 qemu
+[6.8] 0 host 5177856 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2352 grep -m2 qemu
+[7.8] 1 host 5177876 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2380 grep -m2 qemu
+[7.8] page hub 5
+[8.8] 2 host 5177876 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2376 grep -m2 qemu
+[9.9] 3 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2384 grep -m2 qemu
+[10.9] 4 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2332 grep -m2 qemu
+[11.9] 5 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2360 grep -m2 qemu
+[11.9] page hub 5
+[13.0] 6 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2372 grep -m2 qemu
+[14.0] 7 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2320 grep -m2 qemu
+[15.0] 8 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2332 grep -m2 qemu
+[16.0] 9 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2368 grep -m2 qemu
+[17.0] 10 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2316 grep -m2 qemu
+[18.0] 11 host 5177772 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_6 2380 grep -m2 qemu
+[19.0] shot b-nograd-hub {"scr":"hub","ch":null,"cls":"wide tv perf sk-poster sk touch phone","sc":0.381,"win":[866,412,2.625],"rect":"108,84,960,540","st":"NONE","first":false,"pos":0,"dur":0,"eng":"","w":0,"h":0,"fps":0,"drop":-1,"shown":-1,"sen":"{\"ok\":0,\"bad\":0,\"n\":0,\"first\":0,\"stop\":0,\"why\":\"\"}","menu":false}
+[19.0] === ALIVE nograd
