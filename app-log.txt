@@ -1,0 +1,30 @@
+  downloading https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip
+Stalker TV 3.11.3-pc
+  address : http://127.0.0.1:8765/
+  vlc     : D:\a\stalkeriptv\stalkeriptv\app-out\StalkerTV-PC\vlc\vlc.exe (shipped with the app)
+  ffmpeg  : NOT FOUND (only mp4/webm files will play - put ffmpeg.exe and ffprobe.exe in the "ffmpeg" folder)
+  close the window (or press Ctrl+C) to quit
+opening native window...
+window created, starting GUI loop
+    0 MB / 113 MB
+    40 MB / 113 MB
+  ffmpeg installed
+VLC inside the window: ready (D:\a\stalkeriptv\stalkeriptv\app-out\StalkerTV-PC\vlc)
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1012.ts
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1013.ts
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1012.ts
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1013.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
+vlc (in window): http://127.0.0.1:8799/xt/series/***/***/8001106.mkv
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
+vlc (in window): http://127.0.0.1:8799/xt/live/***/***/1010.ts
+vlc (in window): http://127.0.0.1:8799/xt/movie/***/***/5001.mp4
